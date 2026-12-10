@@ -1,5 +1,28 @@
 package org.sciborgs1155.robot.intake;
 
-public class IntakeIO {
+import edu.wpi.first.units.measure.Angle;
+import edu.wpi.first.units.measure.AngularVelocity;
 
+public interface IntakeIO extends AutoCloseable {
+
+    //sets voltage of intake
+    //params: the voltage
+    void setVoltage(double voltage);
+
+    //returns position of intake in radians 
+    //params: none
+    Angle getPosition();
+
+    //returns velocity of intake in radians per second
+    //params: none
+    AngularVelocity getVelocity();
+
+    //idk why i added this but it's good for being concise for setting power to 0
+    //no params
+    void stop();
+
+    //meant to free up memory after program termination
+    //this prevents memory overflow when the robot creates new data for the new subsystems
+    @Override 
+    void close();
 }
