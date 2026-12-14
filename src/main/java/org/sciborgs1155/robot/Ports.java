@@ -63,7 +63,6 @@ public final class Ports {
   }
 
   public static final class Intake { // placeholder, we don't know ports yet
-    public static final int MOTOR_A = 5;
-    public static final int MOTOR_B = 6;
+    public static final int INTAKE_MOTOR = 5;
   }
 }
