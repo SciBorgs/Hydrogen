@@ -28,7 +28,7 @@ public class NoIntake {
     }
 
     //Dies
-    public void close() throws Exception {}
+    void close() throws Exception {}
 
     
 }
