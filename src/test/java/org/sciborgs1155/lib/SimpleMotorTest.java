@@ -1,13 +1,13 @@
 package org.sciborgs1155.lib;
 
-import static edu.wpi.first.units.Units.RadiansPerSecondPerSecond;
+import static org.wpilib.units.Units.RadiansPerSecondPerSecond;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.sciborgs1155.lib.UnitTestingUtil.*;
 
-import edu.wpi.first.math.system.plant.DCMotor;
-import edu.wpi.first.math.system.plant.LinearSystemId;
-import edu.wpi.first.wpilibj.simulation.DCMotorSim;
-import edu.wpi.first.wpilibj2.command.Commands;
+import org.wpilib.math.system.DCMotor;
+import org.wpilib.math.system.LinearSystemId;
+import org.wpilib.simulation.DCMotorSim;
+import org.wpilib.command2.Commands;
 import org.junit.jupiter.api.Test;
 
 final class SimpleMotorTest {

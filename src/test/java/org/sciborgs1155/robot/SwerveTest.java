@@ -1,15 +1,15 @@
 package org.sciborgs1155.robot;
 
-import static edu.wpi.first.units.Units.Meters;
-import static edu.wpi.first.units.Units.Seconds;
+import static org.wpilib.units.Units.Meters;
+import static org.wpilib.units.Units.Seconds;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.sciborgs1155.lib.UnitTestingUtil.*;
 
-import edu.wpi.first.math.geometry.Pose2d;
-import edu.wpi.first.math.geometry.Rotation2d;
-import edu.wpi.first.math.geometry.Translation2d;
-import edu.wpi.first.math.kinematics.ChassisSpeeds;
-import edu.wpi.first.wpilibj2.command.Command;
+import org.wpilib.math.geometry.Pose2d;
+import org.wpilib.math.geometry.Rotation2d;
+import org.wpilib.math.geometry.Translation2d;
+import org.wpilib.math.kinematics.ChassisVelocities;
+import org.wpilib.command2.Command;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Disabled;
@@ -58,10 +58,10 @@ class SwerveTest {
     run(drive.drive(() -> xVelocitySetpoint, () -> yVelocitySetpoint, () -> Rotation2d.kZero));
     fastForward(500);
 
-    ChassisSpeeds chassisSpeed = drive.fieldRelativeChassisSpeeds();
+    ChassisVelocities chassisSpeed = drive.fieldRelativeChassisVelocities();
 
-    assertEquals(xVelocitySetpoint, chassisSpeed.vxMetersPerSecond, DELTA);
-    assertEquals(yVelocitySetpoint, chassisSpeed.vyMetersPerSecond, DELTA);
+    assertEquals(xVelocitySetpoint, chassisSpeed.vx, DELTA);
+    assertEquals(yVelocitySetpoint, chassisSpeed.vy, DELTA);
   }
 
   @RepeatedTest(5)
@@ -70,13 +70,13 @@ class SwerveTest {
     run(
         drive.run(
             () ->
-                drive.setChassisSpeeds(
-                    new ChassisSpeeds(0, 0, omegaRadiansPerSecond),
+                drive.setChassisVelocities(
+                    new ChassisVelocities(0, 0, omegaRadiansPerSecond),
                     ControlMode.CLOSED_LOOP_VELOCITY)));
     fastForward();
 
-    ChassisSpeeds chassisSpeed = drive.robotRelativeChassisSpeeds();
-    assertEquals(omegaRadiansPerSecond, chassisSpeed.omegaRadiansPerSecond, DELTA);
+    ChassisVelocities chassisSpeed = drive.robotRelativeChassisVelocities();
+    assertEquals(omegaRadiansPerSecond, chassisSpeed.omega, DELTA);
   }
 
   @RepeatedTest(value = 5, failureThreshold = 1)
@@ -97,8 +97,8 @@ class SwerveTest {
         drive
             .run(
                 () ->
-                    drive.setChassisSpeeds(
-                        ChassisSpeeds.fromFieldRelativeSpeeds(
+                    drive.setChassisVelocities(
+                        ChassisVelocities.fromFieldRelativeSpeeds(
                             xVelocitySetpoint, yVelocitySetpoint, 0, drive.heading()),
                         ControlMode.CLOSED_LOOP_VELOCITY))
             .withName(name);
@@ -140,8 +140,8 @@ class SwerveTest {
 
     Translation2d velocities =
         new Translation2d(
-            drive.fieldRelativeChassisSpeeds().vxMetersPerSecond,
-            drive.fieldRelativeChassisSpeeds().vyMetersPerSecond);
+            drive.fieldRelativeChassisVelocities().vx,
+            drive.fieldRelativeChassisVelocities().vy);
 
     System.out.println("velocities: " + velocities);
 

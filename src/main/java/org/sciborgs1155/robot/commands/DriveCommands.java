@@ -1,13 +1,13 @@
 package org.sciborgs1155.robot.commands;
 
-import static edu.wpi.first.units.Units.Meters;
+import static org.wpilib.units.Units.Meters;
 
-import edu.wpi.first.math.filter.SlewRateLimiter;
-import edu.wpi.first.math.geometry.Rotation2d;
-import edu.wpi.first.math.kinematics.ChassisSpeeds;
-import edu.wpi.first.math.util.Units;
-import edu.wpi.first.wpilibj2.command.Command;
-import edu.wpi.first.wpilibj2.command.Commands;
+import org.wpilib.math.filter.SlewRateLimiter;
+import org.wpilib.math.geometry.Rotation2d;
+import org.wpilib.math.kinematics.ChassisVelocities;
+import org.wpilib.math.util.Units;
+import org.wpilib.command2.Command;
+import org.wpilib.command2.Commands;
 import java.text.DecimalFormat;
 import java.text.NumberFormat;
 import org.sciborgs1155.lib.FaultLogger;
@@ -62,8 +62,8 @@ public final class DriveCommands {
             Commands.run(
                 () -> {
                   double speed = limiter.calculate(WHEEL_RADIUS_MAX_VELOCITY);
-                  drive.setChassisSpeeds(
-                      new ChassisSpeeds(0, 0, speed), ControlMode.CLOSED_LOOP_VELOCITY);
+                  drive.setChassisVelocities(
+                      new ChassisVelocities(0, 0, speed), ControlMode.CLOSED_LOOP_VELOCITY);
                 },
                 drive)),
 

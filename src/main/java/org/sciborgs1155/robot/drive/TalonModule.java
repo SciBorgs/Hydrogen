@@ -1,8 +1,8 @@
 package org.sciborgs1155.robot.drive;
 
-import static edu.wpi.first.units.Units.Amps;
-import static edu.wpi.first.units.Units.Meters;
-import static edu.wpi.first.units.Units.Seconds;
+import static org.wpilib.units.Units.Amps;
+import static org.wpilib.units.Units.Meters;
+import static org.wpilib.units.Units.Seconds;
 import static org.sciborgs1155.lib.FaultLogger.register;
 import static org.sciborgs1155.robot.Constants.DRIVE_CANIVORE;
 import static org.sciborgs1155.robot.Constants.ODOMETRY_PERIOD;
@@ -20,11 +20,11 @@ import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.FeedbackSensorSourceValue;
 import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
-import edu.wpi.first.epilogue.Logged;
-import edu.wpi.first.math.controller.SimpleMotorFeedforward;
-import edu.wpi.first.math.geometry.Rotation2d;
-import edu.wpi.first.math.kinematics.SwerveModulePosition;
-import edu.wpi.first.math.kinematics.SwerveModuleState;
+import org.wpilib.epilogue.Logged;
+import org.wpilib.math.controller.SimpleMotorFeedforward;
+import org.wpilib.math.geometry.Rotation2d;
+import org.wpilib.math.kinematics.SwerveModulePosition;
+import org.wpilib.math.kinematics.SwerveModuleState;
 import java.util.Queue;
 import org.sciborgs1155.lib.TalonUtils;
 import org.sciborgs1155.robot.drive.DriveConstants.ControlMode;
@@ -251,9 +251,9 @@ public class TalonModule implements ModuleIO {
     setpoint.cosineScale(rotation);
 
     if (mode == ControlMode.OPEN_LOOP_VELOCITY) {
-      setDriveVoltage(driveFF.calculate(setpoint.speedMetersPerSecond));
+      setDriveVoltage(driveFF.calculate(setpoint.velocity));
     } else {
-      setDriveSetpoint(setpoint.speedMetersPerSecond);
+      setDriveSetpoint(setpoint.velocity);
     }
 
     setTurnSetpoint(setpoint.angle);

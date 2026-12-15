@@ -1,9 +1,9 @@
 package org.sciborgs1155.robot.drive;
 
-import edu.wpi.first.math.Vector;
-import edu.wpi.first.math.geometry.Rotation2d;
-import edu.wpi.first.math.geometry.Rotation3d;
-import edu.wpi.first.math.numbers.N2;
+import org.wpilib.math.linalg.Vector;
+import org.wpilib.math.geometry.Rotation2d;
+import org.wpilib.math.geometry.Rotation3d;
+import org.wpilib.math.numbers.N2;
 
 /** Generalized gyroscope. Pigeon2, Navx, and SimGyro are to be implemented. */
 public interface GyroIO extends AutoCloseable {

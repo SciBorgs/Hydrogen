@@ -3,16 +3,16 @@ package org.sciborgs1155.robot.vision;
 import static org.sciborgs1155.lib.LoggingUtils.*;
 import static org.sciborgs1155.robot.vision.VisionConstants.*;
 
-import edu.wpi.first.epilogue.Logged;
-import edu.wpi.first.math.Matrix;
-import edu.wpi.first.math.VecBuilder;
-import edu.wpi.first.math.geometry.Pose2d;
-import edu.wpi.first.math.geometry.Pose3d;
-import edu.wpi.first.math.geometry.Rotation2d;
-import edu.wpi.first.math.geometry.Transform3d;
-import edu.wpi.first.math.numbers.N1;
-import edu.wpi.first.math.numbers.N3;
-import edu.wpi.first.wpilibj.Timer;
+import org.wpilib.epilogue.Logged;
+import org.wpilib.math.linalg.Matrix;
+import org.wpilib.math.linalg.VecBuilder;
+import org.wpilib.math.geometry.Pose2d;
+import org.wpilib.math.geometry.Pose3d;
+import org.wpilib.math.geometry.Rotation2d;
+import org.wpilib.math.geometry.Transform3d;
+import org.wpilib.math.numbers.N1;
+import org.wpilib.math.numbers.N3;
+import org.wpilib.system.Timer;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -156,7 +156,7 @@ public class Vision {
         int unreadLength = unreadChanges.size();
 
         if (estimatorStrategies[i] == PoseStrategy.PNP_DISTANCE_TRIG_SOLVE) {
-          estimators[i].addHeadingData(Timer.getFPGATimestamp(), rotation);
+          estimators[i].addHeadingData(Timer.getTimestamp(), rotation);
         }
 
         // feeds latest result for visualization; multiple different pos breaks getSeenTags()
@@ -296,7 +296,7 @@ public class Vision {
 
   /**
    * The standard deviations of the estimated pose from {@link #getEstimatedGlobalPose()}, for use
-   * with {@link edu.wpi.first.math.estimator.SwerveDrivePoseEstimator SwerveDrivePoseEstimator}.
+   * with {@link org.wpilib.math.estimator.SwerveDrivePoseEstimator SwerveDrivePoseEstimator}.
    * This should only be used when there are targets visible.
    *
    * @param estimatedPose The estimated pose to guess standard deviations for.

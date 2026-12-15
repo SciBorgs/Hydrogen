@@ -1,9 +1,9 @@
 package org.sciborgs1155.lib;
 
-import edu.wpi.first.epilogue.Epilogue;
-import edu.wpi.first.units.Measure;
-import edu.wpi.first.units.Unit;
-import edu.wpi.first.util.struct.Struct;
+import org.wpilib.epilogue.Epilogue;
+import org.wpilib.units.Measure;
+import org.wpilib.units.Unit;
+import org.wpilib.util.struct.Struct;
 import java.util.Collection;
 
 /**

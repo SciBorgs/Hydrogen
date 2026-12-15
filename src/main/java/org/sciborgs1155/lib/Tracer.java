@@ -1,10 +1,14 @@
 package org.sciborgs1155.lib;
 
-import edu.wpi.first.networktables.DoublePublisher;
-import edu.wpi.first.networktables.NetworkTable;
-import edu.wpi.first.networktables.NetworkTableInstance;
-import edu.wpi.first.wpilibj.DriverStation;
-import edu.wpi.first.wpilibj.Timer;
+import org.wpilib.networktables.DoublePublisher;
+import org.wpilib.networktables.NetworkTable;
+import org.wpilib.networktables.NetworkTableInstance;
+import org.wpilib.driverstation.MatchState;
+import org.wpilib.driverstation.RobotState;
+import org.wpilib.driverstation.Alliance;
+import org.wpilib.driverstation.MatchType;
+import org.wpilib.driverstation.DriverStationErrors;
+import org.wpilib.system.Timer;
 import java.lang.management.GarbageCollectorMXBean;
 import java.lang.management.ManagementFactory;
 import java.util.ArrayList;
@@ -118,7 +122,7 @@ public final class Tracer {
 
     private TracerState(String name, boolean threadLocalConstruction) {
       if (SINGLE_THREADED_MODE.get() && threadLocalConstruction) {
-        DriverStation.reportError(
+        DriverStationErrors.reportError(
             "[Tracer] Tracer is in single threaded mode, cannot start traces on multiple threads",
             true);
         this.mDisabled = true;
@@ -215,14 +219,14 @@ public final class Tracer {
       return;
     }
     TraceStartData data = state.mTraceStartTimes.computeIfAbsent(stack, k -> new TraceStartData());
-    data.set(Timer.getFPGATimestamp(), state.totalGCTime());
+    data.set(Timer.getTimestamp(), state.totalGCTime());
   }
 
   private static void endTraceInner(final TracerState state) {
     String stack = state.popTraceStack();
     if (!state.mDisabled) {
       if (stack.isEmpty()) {
-        DriverStation.reportError(
+        DriverStationErrors.reportError(
             "[Tracer] Stack is empty,"
                 + "this means that there are more endTrace calls than startTrace calls",
             true);
@@ -232,7 +236,7 @@ public final class Tracer {
       double gcTimeSinceStart = state.totalGCTime() - startData.mStartGCTotalTime;
       state.mGcTimeThisCycle += gcTimeSinceStart;
       state.mTraceTimes.put(
-          stack, Timer.getFPGATimestamp() - startData.mStartTime - gcTimeSinceStart);
+          stack, Timer.getTimestamp() - startData.mStartTime - gcTimeSinceStart);
     }
     if (state.mTraceStack.isEmpty()) {
       state.endCycle();
@@ -281,7 +285,7 @@ public final class Tracer {
    */
   public static void enableSingleThreadedMode() {
     if (ANY_TRACES_STARTED.get()) {
-      DriverStation.reportError(
+      DriverStationErrors.reportError(
           "[Tracer] Cannot enable single-threaded mode after traces have been started", true);
     } else {
       THREAD_LOCAL_STATE.set(new TracerState(null, false));

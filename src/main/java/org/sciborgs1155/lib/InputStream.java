@@ -1,10 +1,10 @@
 package org.sciborgs1155.lib;
 
-import edu.wpi.first.math.MathUtil;
-import edu.wpi.first.math.filter.LinearFilter;
-import edu.wpi.first.math.filter.SlewRateLimiter;
-import edu.wpi.first.networktables.DoublePublisher;
-import edu.wpi.first.networktables.NetworkTableInstance;
+import org.wpilib.math.util.MathUtil;
+import org.wpilib.math.filter.LinearFilter;
+import org.wpilib.math.filter.SlewRateLimiter;
+import org.wpilib.networktables.DoublePublisher;
+import org.wpilib.networktables.NetworkTableInstance;
 import java.util.function.DoubleSupplier;
 import java.util.function.DoubleUnaryOperator;
 
@@ -163,7 +163,7 @@ public interface InputStream extends DoubleSupplier {
    * @return A clamped stream.
    */
   default InputStream clamp(double magnitude) {
-    return map(x -> MathUtil.clamp(x, -magnitude, magnitude));
+    return map(x -> Math.clamp(x, -magnitude, magnitude));
   }
 
   /**

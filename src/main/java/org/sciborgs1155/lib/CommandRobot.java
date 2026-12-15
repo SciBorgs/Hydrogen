@@ -1,7 +1,7 @@
 package org.sciborgs1155.lib;
 
-import edu.wpi.first.wpilibj.TimedRobot;
-import edu.wpi.first.wpilibj2.command.CommandScheduler;
+import org.wpilib.framework.TimedRobot;
+import org.wpilib.command2.CommandScheduler;
 
 /**
  * @see https://github.com/wpilibsuite/allwpilib/pull/5939
@@ -34,10 +34,10 @@ public class CommandRobot extends TimedRobot {
   public void teleopPeriodic() {}
 
   @Override
-  public void testPeriodic() {}
+  public void utilityPeriodic() {}
 
   @Override
-  public void testInit() {
+  public void utilityInit() {
     CommandScheduler.getInstance().cancelAll();
   }
 }

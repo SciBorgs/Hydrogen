@@ -1,21 +1,21 @@
 package org.sciborgs1155.robot;
 
-import static edu.wpi.first.units.Units.*;
+import static org.wpilib.units.Units.*;
 import static org.sciborgs1155.robot.Constants.alliance;
 
-import edu.wpi.first.apriltag.AprilTagFieldLayout;
-import edu.wpi.first.apriltag.AprilTagFields;
-import edu.wpi.first.math.VecBuilder;
-import edu.wpi.first.math.Vector;
-import edu.wpi.first.math.geometry.Pose2d;
-import edu.wpi.first.math.geometry.Pose3d;
-import edu.wpi.first.math.geometry.Rotation2d;
-import edu.wpi.first.math.geometry.Transform2d;
-import edu.wpi.first.math.geometry.Translation2d;
-import edu.wpi.first.math.numbers.N2;
-import edu.wpi.first.math.util.Units;
-import edu.wpi.first.units.measure.Distance;
-import edu.wpi.first.wpilibj.DriverStation.Alliance;
+import org.wpilib.vision.apriltag.AprilTagFieldLayout;
+import org.wpilib.vision.apriltag.AprilTagFields;
+import org.wpilib.math.linalg.VecBuilder;
+import org.wpilib.math.linalg.Vector;
+import org.wpilib.math.geometry.Pose2d;
+import org.wpilib.math.geometry.Pose3d;
+import org.wpilib.math.geometry.Rotation2d;
+import org.wpilib.math.geometry.Transform2d;
+import org.wpilib.math.geometry.Translation2d;
+import org.wpilib.math.numbers.N2;
+import org.wpilib.math.util.Units;
+import org.wpilib.units.measure.Distance;
+import org.wpilib.driverstation.Alliance;
 
 public final class FieldConstants {
   // Origin at corner of blue alliance side of field
@@ -62,7 +62,7 @@ public final class FieldConstants {
    * @return The reflected pose.
    */
   public static Pose2d allianceReflect(Pose2d pose) {
-    return alliance() == Alliance.Blue
+    return alliance() == Alliance.BLUE
         ? pose
         : new Pose2d(
             pose.getTranslation()
@@ -80,12 +80,12 @@ public final class FieldConstants {
    * @return A reflected distance, only if the alliance is red.
    */
   private static Distance reflectDistance(Distance blueDist) {
-    return alliance() == Alliance.Blue ? blueDist : WIDTH.minus(blueDist);
+    return alliance() == Alliance.BLUE ? blueDist : WIDTH.minus(blueDist);
   }
 
   /** Determines which alliance the robot is on based on its pose */
   public static Alliance allianceFromPose(Pose2d pose) {
-    return pose.getX() > LENGTH.in(Meters) / 2.0 ? Alliance.Red : Alliance.Blue;
+    return pose.getX() > LENGTH.in(Meters) / 2.0 ? Alliance.RED : Alliance.BLUE;
   }
 
   /**

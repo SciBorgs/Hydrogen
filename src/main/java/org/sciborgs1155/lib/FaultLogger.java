@@ -8,15 +8,19 @@ import com.reduxrobotics.sensors.canandgyro.Canandgyro;
 import com.revrobotics.REVLibError;
 import com.revrobotics.spark.SparkBase;
 import com.studica.frc.AHRS;
-import edu.wpi.first.hal.PowerDistributionFaults;
-import edu.wpi.first.networktables.NetworkTable;
-import edu.wpi.first.networktables.NetworkTableInstance;
-import edu.wpi.first.networktables.StringArrayPublisher;
-import edu.wpi.first.wpilibj.DriverStation;
-import edu.wpi.first.wpilibj.DutyCycleEncoder;
-import edu.wpi.first.wpilibj.PowerDistribution;
-import edu.wpi.first.wpilibj2.command.Command;
-import edu.wpi.first.wpilibj2.command.Commands;
+import org.wpilib.hardware.hal.PowerDistributionFaults;
+import org.wpilib.networktables.NetworkTable;
+import org.wpilib.networktables.NetworkTableInstance;
+import org.wpilib.networktables.StringArrayPublisher;
+import org.wpilib.driverstation.MatchState;
+import org.wpilib.driverstation.RobotState;
+import org.wpilib.driverstation.Alliance;
+import org.wpilib.driverstation.MatchType;
+import org.wpilib.driverstation.DriverStationErrors;
+import org.wpilib.hardware.rotation.DutyCycleEncoder;
+import org.wpilib.hardware.power.PowerDistribution;
+import org.wpilib.command2.Command;
+import org.wpilib.command2.Commands;
 import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -169,8 +173,8 @@ public final class FaultLogger {
   public static void report(Fault fault) {
     ACTIVE_FAULTS.add(fault);
     switch (fault.type) {
-      case ERROR -> DriverStation.reportError(fault.toString(), false);
-      case WARNING -> DriverStation.reportWarning(fault.toString(), false);
+      case ERROR -> DriverStationErrors.reportError(fault.toString(), false);
+      case WARNING -> DriverStationErrors.reportWarning(fault.toString(), false);
       case INFO -> System.out.println(fault);
     }
   }

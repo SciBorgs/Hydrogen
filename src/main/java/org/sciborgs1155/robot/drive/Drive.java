@@ -1,12 +1,12 @@
 package org.sciborgs1155.robot.drive;
 
-import static edu.wpi.first.units.Units.Meters;
-import static edu.wpi.first.units.Units.MetersPerSecond;
-import static edu.wpi.first.units.Units.MetersPerSecondPerSecond;
-import static edu.wpi.first.units.Units.Radians;
-import static edu.wpi.first.units.Units.Second;
-import static edu.wpi.first.units.Units.Seconds;
-import static edu.wpi.first.units.Units.Volts;
+import static org.wpilib.units.Units.Meters;
+import static org.wpilib.units.Units.MetersPerSecond;
+import static org.wpilib.units.Units.MetersPerSecondPerSecond;
+import static org.wpilib.units.Units.Radians;
+import static org.wpilib.units.Units.Second;
+import static org.wpilib.units.Units.Seconds;
+import static org.wpilib.units.Units.Volts;
 import static java.lang.Math.atan;
 import static org.sciborgs1155.lib.LoggingUtils.log;
 import static org.sciborgs1155.robot.Constants.PERIOD;
@@ -17,39 +17,39 @@ import static org.sciborgs1155.robot.drive.DriveConstants.*;
 
 import choreo.trajectory.SwerveSample;
 import com.ctre.phoenix6.SignalLogger;
-import edu.wpi.first.epilogue.Logged;
-import edu.wpi.first.epilogue.NotLogged;
-import edu.wpi.first.math.MathUtil;
-import edu.wpi.first.math.VecBuilder;
-import edu.wpi.first.math.Vector;
-import edu.wpi.first.math.controller.PIDController;
-import edu.wpi.first.math.controller.ProfiledPIDController;
-import edu.wpi.first.math.estimator.SwerveDrivePoseEstimator;
-import edu.wpi.first.math.filter.Debouncer.DebounceType;
-import edu.wpi.first.math.geometry.Pose2d;
-import edu.wpi.first.math.geometry.Pose3d;
-import edu.wpi.first.math.geometry.Rotation2d;
-import edu.wpi.first.math.geometry.Transform2d;
-import edu.wpi.first.math.geometry.Translation2d;
-import edu.wpi.first.math.kinematics.ChassisSpeeds;
-import edu.wpi.first.math.kinematics.SwerveDriveKinematics;
-import edu.wpi.first.math.kinematics.SwerveModulePosition;
-import edu.wpi.first.math.kinematics.SwerveModuleState;
-import edu.wpi.first.math.numbers.N2;
-import edu.wpi.first.math.numbers.N3;
-import edu.wpi.first.math.trajectory.TrapezoidProfile;
-import edu.wpi.first.math.util.Units;
-import edu.wpi.first.networktables.DoubleEntry;
-import edu.wpi.first.units.measure.Angle;
-import edu.wpi.first.units.measure.Distance;
-import edu.wpi.first.wpilibj.smartdashboard.Field2d;
-import edu.wpi.first.wpilibj.smartdashboard.FieldObject2d;
-import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
-import edu.wpi.first.wpilibj2.command.Command;
-import edu.wpi.first.wpilibj2.command.SubsystemBase;
-import edu.wpi.first.wpilibj2.command.button.Trigger;
-import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
-import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine.Direction;
+import org.wpilib.epilogue.Logged;
+import org.wpilib.epilogue.NotLogged;
+import org.wpilib.math.util.MathUtil;
+import org.wpilib.math.linalg.VecBuilder;
+import org.wpilib.math.linalg.Vector;
+import org.wpilib.math.controller.PIDController;
+import org.wpilib.math.controller.ProfiledPIDController;
+import org.wpilib.math.estimator.SwerveDrivePoseEstimator;
+import org.wpilib.math.filter.Debouncer.DebounceType;
+import org.wpilib.math.geometry.Pose2d;
+import org.wpilib.math.geometry.Pose3d;
+import org.wpilib.math.geometry.Rotation2d;
+import org.wpilib.math.geometry.Transform2d;
+import org.wpilib.math.geometry.Translation2d;
+import org.wpilib.math.kinematics.ChassisVelocities;
+import org.wpilib.math.kinematics.SwerveDriveKinematics;
+import org.wpilib.math.kinematics.SwerveModulePosition;
+import org.wpilib.math.kinematics.SwerveModuleState;
+import org.wpilib.math.numbers.N2;
+import org.wpilib.math.numbers.N3;
+import org.wpilib.math.trajectory.TrapezoidProfile;
+import org.wpilib.math.util.Units;
+import org.wpilib.networktables.DoubleEntry;
+import org.wpilib.units.measure.Angle;
+import org.wpilib.units.measure.Distance;
+import org.wpilib.smartdashboard.Field2d;
+import org.wpilib.smartdashboard.FieldObject2d;
+import org.wpilib.smartdashboard.SmartDashboard;
+import org.wpilib.command2.Command;
+import org.wpilib.command2.SubsystemBase;
+import org.wpilib.command2.button.Trigger;
+import org.wpilib.command2.sysid.SysIdRoutine;
+import org.wpilib.command2.sysid.SysIdRoutine.Direction;
 import java.util.Arrays;
 import java.util.DoubleSummaryStatistics;
 import java.util.List;
@@ -129,8 +129,8 @@ public class Drive extends SubsystemBase implements AutoCloseable {
   // Odometry and pose estimation
   private final SwerveDrivePoseEstimator odometry;
 
-  private ChassisSpeeds desiredSpeeds = new ChassisSpeeds();
-  private ChassisSpeeds prevSpeeds = new ChassisSpeeds();
+  private ChassisVelocities desiredSpeeds = new ChassisVelocities();
+  private ChassisVelocities prevSpeeds = new ChassisVelocities();
 
   // Faster Odometry
   private SwerveModulePosition[] lastPositions;
@@ -293,8 +293,8 @@ public class Drive extends SubsystemBase implements AutoCloseable {
                 m ->
                     new Trigger(
                             () ->
-                                Math.abs(m.desiredState().speedMetersPerSecond) > 0.3
-                                    && Math.abs(m.state().speedMetersPerSecond) < 0.1)
+                                Math.abs(m.desiredState().velocity) > 0.3
+                                    && Math.abs(m.state().velocity) < 0.1)
                         .debounce(0.2, DebounceType.kRising)
                         .debounce(0.04, DebounceType.kFalling))
             .toArray(BooleanSupplier[]::new);
@@ -395,8 +395,8 @@ public class Drive extends SubsystemBase implements AutoCloseable {
    */
   @Logged
   public Translation2d velocity() {
-    ChassisSpeeds speeds = fieldRelativeChassisSpeeds();
-    return new Translation2d(speeds.vxMetersPerSecond, speeds.vyMetersPerSecond);
+    ChassisVelocities speeds = fieldRelativeChassisVelocities();
+    return new Translation2d(speeds.vx, speeds.vy);
   }
 
   /**
@@ -412,7 +412,7 @@ public class Drive extends SubsystemBase implements AutoCloseable {
    */
   @Logged
   public double omega() {
-    return fieldRelativeChassisSpeeds().omegaRadiansPerSecond;
+    return fieldRelativeChassisVelocities().omega;
   }
 
   /**
@@ -465,8 +465,8 @@ public class Drive extends SubsystemBase implements AutoCloseable {
   public Command drive(DoubleSupplier vx, DoubleSupplier vy, DoubleSupplier vOmega) {
     return run(
         () ->
-            setChassisSpeeds(
-                ChassisSpeeds.fromFieldRelativeSpeeds(
+            setChassisVelocities(
+                ChassisVelocities.fromFieldRelativeSpeeds(
                     vx.getAsDouble(),
                     vy.getAsDouble(),
                     vOmega.getAsDouble(),
@@ -517,16 +517,16 @@ public class Drive extends SubsystemBase implements AutoCloseable {
                   perpDisplacement
                       .unit()
                       .times(translationController.calculate(perpDisplacement.norm(), 0)));
-          setChassisSpeeds(
+          setChassisVelocities(
               Math.acos(driverVel.unit().dot(displacement.unit()))
                           < Assisted.DRIVING_THRESHOLD.in(Radians)
                       && !Double.isNaN(result.norm())
-                  ? ChassisSpeeds.fromFieldRelativeSpeeds(
+                  ? ChassisVelocities.fromFieldRelativeSpeeds(
                       result.get(0),
                       result.get(1),
                       vOmega.getAsDouble(),
                       heading().plus(allianceRotation()))
-                  : ChassisSpeeds.fromFieldRelativeSpeeds(
+                  : ChassisVelocities.fromFieldRelativeSpeeds(
                       vx.getAsDouble(),
                       vy.getAsDouble(),
                       vOmega.getAsDouble(),
@@ -657,14 +657,14 @@ public class Drive extends SubsystemBase implements AutoCloseable {
    * @param desired The robot relative speeds the drivetrain will run at.
    * @param mode The control loop used to achieve those speeds.
    */
-  public void setChassisSpeeds(ChassisSpeeds desired, ControlMode mode) {
+  public void setChassisVelocities(ChassisVelocities desired, ControlMode mode) {
     desiredSpeeds = desired;
-    ChassisSpeeds speeds = prevSpeeds;
+    ChassisVelocities speeds = prevSpeeds;
     Vector<N2> currentVelocity =
-        VecBuilder.fill(speeds.vxMetersPerSecond, speeds.vyMetersPerSecond);
+        VecBuilder.fill(speeds.vx, speeds.vy);
 
     Vector<N2> deltaV =
-        VecBuilder.fill(desired.vxMetersPerSecond, desired.vyMetersPerSecond)
+        VecBuilder.fill(desired.vx, desired.vy)
             .minus(currentVelocity);
 
     Vector<N2> limitedVelocity = currentVelocity.plus(skidAccelerationLimit(deltaV));
@@ -673,22 +673,22 @@ public class Drive extends SubsystemBase implements AutoCloseable {
 
     log("/Robot/drive/forward accel limit", skidAccelerationLimit(deltaV).norm());
 
-    ChassisSpeeds newSpeeds =
-        new ChassisSpeeds(
-            limitedVelocity.get(0), limitedVelocity.get(1), desired.omegaRadiansPerSecond);
+    ChassisVelocities newSpeeds =
+        new ChassisVelocities(
+            limitedVelocity.get(0), limitedVelocity.get(1), desired.omega);
 
     log(
         "/Robot/tuning/drive/changeInSpeeds",
         newSpeeds.minus(
-            new ChassisSpeeds(
-                currentVelocity.get(0), currentVelocity.get(1), desired.omegaRadiansPerSecond)),
-        ChassisSpeeds.struct);
+            new ChassisVelocities(
+                currentVelocity.get(0), currentVelocity.get(1), desired.omega)),
+        ChassisVelocities.struct);
 
     SwerveModuleState[] states = kinematics.toSwerveModuleStates(newSpeeds);
     SwerveDriveKinematics.desaturateWheelSpeeds(states, MAX_SPEED.in(MetersPerSecond));
     setModuleStates(
         kinematics.toSwerveModuleStates(
-            ChassisSpeeds.discretize(kinematics.toChassisSpeeds(states), PERIOD.in(Seconds))),
+            ChassisVelocities.discretize(kinematics.toChassisVelocities(states), PERIOD.in(Seconds))),
         mode);
 
     prevSpeeds = newSpeeds;
@@ -705,8 +705,8 @@ public class Drive extends SubsystemBase implements AutoCloseable {
   private Vector<N2> forwardAccelerationLimit(Vector<N2> deltaV) {
     Vector<N2> currVel =
         VecBuilder.fill(
-            fieldRelativeChassisSpeeds().vxMetersPerSecond,
-            fieldRelativeChassisSpeeds().vyMetersPerSecond);
+            fieldRelativeChassisVelocities().vx,
+            fieldRelativeChassisVelocities().vy);
     double limit =
         maxAccel.get()
             * PERIOD.in(Seconds)
@@ -771,8 +771,8 @@ public class Drive extends SubsystemBase implements AutoCloseable {
           double out = translationController.calculate(difference.norm(), 0);
           Vector<N3> velocities = difference.unit().times(out);
           log("/Robot/drive/driveTo goal", targetPose, Pose2d.struct);
-          setChassisSpeeds(
-              ChassisSpeeds.fromFieldRelativeSpeeds(
+          setChassisVelocities(
+              ChassisVelocities.fromFieldRelativeSpeeds(
                   velocities.get(0),
                   velocities.get(1),
                   velocities.get(2) / RADIUS.in(Meters),
@@ -813,11 +813,11 @@ public class Drive extends SubsystemBase implements AutoCloseable {
         Arrays.stream(moduleStates())
             .mapToDouble(
                 s ->
-                    FieldConstants.fromPolarCoords(s.speedMetersPerSecond, s.angle)
+                    FieldConstants.fromPolarCoords(s.velocity, s.angle)
                         .minus(
                             VecBuilder.fill(
-                                robotRelativeChassisSpeeds().vxMetersPerSecond,
-                                robotRelativeChassisSpeeds().vyMetersPerSecond))
+                                robotRelativeChassisVelocities().vx,
+                                robotRelativeChassisVelocities().vy))
                         .norm())
             .summaryStatistics();
     return diffs.getMax() - diffs.getMin() > Skid.THRESHOLD.in(MetersPerSecond);
@@ -889,18 +889,18 @@ public class Drive extends SubsystemBase implements AutoCloseable {
   }
 
   @Logged
-  public ChassisSpeeds desiredSpeeds() {
+  public ChassisVelocities desiredSpeeds() {
     return desiredSpeeds;
   }
 
   /** Returns the robot-relative chassis speeds. */
-  public ChassisSpeeds robotRelativeChassisSpeeds() {
-    return kinematics.toChassisSpeeds(moduleStates());
+  public ChassisVelocities robotRelativeChassisVelocities() {
+    return kinematics.toChassisVelocities(moduleStates());
   }
 
   /** Returns the field-relative chassis speeds. */
-  public ChassisSpeeds fieldRelativeChassisSpeeds() {
-    return ChassisSpeeds.fromRobotRelativeSpeeds(robotRelativeChassisSpeeds(), heading());
+  public ChassisVelocities fieldRelativeChassisVelocities() {
+    return ChassisVelocities.fromRobotRelativeSpeeds(robotRelativeChassisVelocities(), heading());
   }
 
   /**
@@ -930,8 +930,8 @@ public class Drive extends SubsystemBase implements AutoCloseable {
       result = VecBuilder.fill(0, 0);
     }
 
-    setChassisSpeeds(
-        ChassisSpeeds.fromFieldRelativeSpeeds(
+    setChassisVelocities(
+        ChassisVelocities.fromFieldRelativeSpeeds(
             result.get(0),
             result.get(1),
             rotationController.calculate(heading().minus(rotation).getRadians(), 0),
@@ -1030,14 +1030,14 @@ public class Drive extends SubsystemBase implements AutoCloseable {
     simRotation =
         simRotation.rotateBy(
             Rotation2d.fromRadians(
-                Double.isNaN(robotRelativeChassisSpeeds().omegaRadiansPerSecond)
+                Double.isNaN(robotRelativeChassisVelocities().omega)
                     ? 0
-                    : robotRelativeChassisSpeeds().omegaRadiansPerSecond * PERIOD.in(Seconds)));
+                    : robotRelativeChassisVelocities().omega * PERIOD.in(Seconds)));
   }
 
   /** Stops the drivetrain. */
   public Command stop() {
-    return runOnce(() -> setChassisSpeeds(new ChassisSpeeds(), DRIVE_MODE));
+    return runOnce(() -> setChassisVelocities(new ChassisVelocities(), DRIVE_MODE));
   }
 
   /** Sets the drivetrain to an "X" configuration, preventing movement. */
@@ -1065,11 +1065,11 @@ public class Drive extends SubsystemBase implements AutoCloseable {
                 m ->
                     FaultLogger.reportTrue(
                         () ->
-                            m.state().speedMetersPerSecond
+                            m.state().velocity
                                     * Math.signum(m.position().angle.getCos())
                                 > 1,
                         "Drive Syst Check " + m.name() + " Module Speed",
-                        () -> "expected: >= 1; actual: " + m.state().speedMetersPerSecond))
+                        () -> "expected: >= 1; actual: " + m.state().velocity))
             .toArray(Command[]::new);
 
     Command[] atAngle =
@@ -1083,7 +1083,7 @@ public class Drive extends SubsystemBase implements AutoCloseable {
                         1))
             .toArray(Command[]::new);
 
-    return run(() -> setChassisSpeeds(new ChassisSpeeds(1, 1, 0), ControlMode.OPEN_LOOP_VELOCITY))
+    return run(() -> setChassisVelocities(new ChassisVelocities(1, 1, 0), ControlMode.OPEN_LOOP_VELOCITY))
         .withTimeout(0.75)
         .andThen(speedChecks)
         .andThen(atAngle);

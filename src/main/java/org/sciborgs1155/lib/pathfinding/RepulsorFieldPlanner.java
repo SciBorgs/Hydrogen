@@ -1,17 +1,17 @@
 package org.sciborgs1155.lib.pathfinding;
 
-import static edu.wpi.first.units.Units.Meters;
-import static edu.wpi.first.units.Units.Seconds;
+import static org.wpilib.units.Units.Meters;
+import static org.wpilib.units.Units.Seconds;
 import static org.sciborgs1155.lib.LoggingUtils.*;
 
 import choreo.trajectory.SwerveSample;
-import edu.wpi.first.epilogue.Logged;
-import edu.wpi.first.epilogue.NotLogged;
-import edu.wpi.first.math.geometry.Pose2d;
-import edu.wpi.first.math.geometry.Rotation2d;
-import edu.wpi.first.math.geometry.Translation2d;
-import edu.wpi.first.math.kinematics.ChassisSpeeds;
-import edu.wpi.first.math.util.Units;
+import org.wpilib.epilogue.Logged;
+import org.wpilib.epilogue.NotLogged;
+import org.wpilib.math.geometry.Pose2d;
+import org.wpilib.math.geometry.Rotation2d;
+import org.wpilib.math.geometry.Translation2d;
+import org.wpilib.math.kinematics.ChassisVelocities;
+import org.wpilib.math.util.Units;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -389,14 +389,14 @@ public class RepulsorFieldPlanner {
 
   /**
    * @param pose The current pose of the robot.
-   * @param currentSpeeds The current {@link ChassisSpeeds} of the robot.
+   * @param currentSpeeds The current {@link ChassisVelocities} of the robot.
    * @param maxSpeed The desired maximum speed of the robot.
    * @param useGoal Whether or not to use the given goal.
    * @return A {@link SwerveSample} representing the next desired robot swerve state to get to the
    *     goal. Includes obstacle avoidance.
    */
   public SwerveSample getCmd(
-      Pose2d pose, ChassisSpeeds currentSpeeds, double maxSpeed, boolean useGoal) {
+      Pose2d pose, ChassisVelocities currentSpeeds, double maxSpeed, boolean useGoal) {
     return getCmd(pose, currentSpeeds, maxSpeed, useGoal, pose.getRotation());
   }
 
@@ -412,7 +412,7 @@ public class RepulsorFieldPlanner {
    */
   public SwerveSample getCmd(
       Pose2d pose,
-      ChassisSpeeds currentSpeeds,
+      ChassisVelocities currentSpeeds,
       double maxSpeed,
       boolean useGoal,
       Rotation2d goalRotation) {

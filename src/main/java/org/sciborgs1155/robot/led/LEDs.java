@@ -2,8 +2,8 @@ package org.sciborgs1155.robot.led;
 
 import static org.sciborgs1155.robot.led.LEDConstants.LED_LENGTH;
 
-import edu.wpi.first.wpilibj.util.Color;
-import edu.wpi.first.wpilibj2.command.Command;
+import org.wpilib.util.Color;
+import org.wpilib.command2.Command;
 import java.util.function.BooleanSupplier;
 import java.util.function.DoubleSupplier;
 
