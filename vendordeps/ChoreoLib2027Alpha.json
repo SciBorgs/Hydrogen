@@ -24,7 +24,7 @@
         },
         {
             "groupId": "choreo",
-            "artifactId": "ChoreoLib-commands2-java",
+            "artifactId": "ChoreoLib-java",
             "version": "2027.0.0-alpha-3"
         },
         {

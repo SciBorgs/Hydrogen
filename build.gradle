@@ -35,7 +35,7 @@ deploy {
                 wpilibJava(getArtifactTypeClass('WPILibJavaArtifact')) {
                     // Set to true to use debug including JNI, which will drastically impact performance.
                     debugJni = false
-                    
+
                     // jvmArgs.add("-XX:+UnlockExperimentalVMOptions")
                     // jvmArgs.add("-XX:GCTimeRatio=5")
                     // jvmArgs.add("-XX:+UseSerialGC")
@@ -61,7 +61,7 @@ deploy {
                     files = project.fileTree('src/main/deploy')
                     directory = '/home/systemcore/deploy'
                     deleteOldFiles = false // Change to true to delete files on systemcore that no
-                                           // longer exist in deploy directory of this project
+                    // longer exist in deploy directory of this project
                 }
             }
         }
@@ -284,4 +284,3 @@ tasks.register("fullPush") {
         println "Successfully committed and pushed!"
     }
 }
-
