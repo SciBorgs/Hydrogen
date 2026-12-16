@@ -26,12 +26,12 @@ final class SimpleMotorTest {
     assertEquals(0.5, motor.getInput().get(0, 0));
 
     fastForward();
-    assertEquals(0.5, motor.getAngularVelocityRadPerSec(), 2e-3);
+    assertEquals(0.5, motor.getAngularVelocity(), 2e-3);
 
     sm.set(-0.5);
 
     fastForward();
-    assertEquals(-0.5, motor.getAngularVelocityRadPerSec(), 2e-3);
+    assertEquals(-0.5, motor.getAngularVelocity(), 2e-3);
 
     reset();
   }

@@ -72,17 +72,17 @@ public class SimModule implements ModuleIO {
 
   @Override
   public double drivePosition() {
-    return drive.getAngularPositionRad();
+    return drive.getAngularPosition();
   }
 
   @Override
   public double driveVelocity() {
-    return drive.getAngularVelocityRadPerSec();
+    return drive.getAngularVelocity();
   }
 
   @Override
   public Rotation2d rotation() {
-    return Rotation2d.fromRadians(turn.getAngularPositionRad());
+    return Rotation2d.fromRadians(turn.getAngularPosition());
   }
 
   @Override

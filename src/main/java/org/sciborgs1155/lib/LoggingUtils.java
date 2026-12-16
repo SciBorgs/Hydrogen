@@ -16,7 +16,7 @@ import java.util.Collection;
  * which reduces the redundant
  *
  * <pre>
- * Epilogue.getConfig().backend.log(identifier, value);
+ * Epilogue.getConfig().table.log(identifier, value);
  * </pre>
  */
 @SuppressWarnings("PMD.CommentRequired") // Self-documenting
@@ -26,78 +26,78 @@ public final class LoggingUtils {
   private LoggingUtils() {}
 
   public static void log(String identifier, int value) {
-    Epilogue.getConfig().backend.log(identifier, value);
+    Epilogue.getConfig().table.log(identifier, value);
   }
 
   public static void log(String identifier, long value) {
-    Epilogue.getConfig().backend.log(identifier, value);
+    Epilogue.getConfig().table.log(identifier, value);
   }
 
   public static void log(String identifier, float value) {
-    Epilogue.getConfig().backend.log(identifier, value);
+    Epilogue.getConfig().table.log(identifier, value);
   }
 
   public static void log(String identifier, double value) {
-    Epilogue.getConfig().backend.log(identifier, value);
+    Epilogue.getConfig().table.log(identifier, value);
   }
 
   public static void log(String identifier, boolean value) {
-    Epilogue.getConfig().backend.log(identifier, value);
+    Epilogue.getConfig().table.log(identifier, value);
   }
 
   public static void log(String identifier, byte[] value) {
-    Epilogue.getConfig().backend.log(identifier, value);
+    Epilogue.getConfig().table.log(identifier, value);
   }
 
   public static void log(String identifier, int[] value) {
-    Epilogue.getConfig().backend.log(identifier, value);
+    Epilogue.getConfig().table.log(identifier, value);
   }
 
   public static void log(String identifier, long[] value) {
-    Epilogue.getConfig().backend.log(identifier, value);
+    Epilogue.getConfig().table.log(identifier, value);
   }
 
   public static void log(String identifier, float[] value) {
-    Epilogue.getConfig().backend.log(identifier, value);
+    Epilogue.getConfig().table.log(identifier, value);
   }
 
   public static void log(String identifier, double[] value) {
-    Epilogue.getConfig().backend.log(identifier, value);
+    Epilogue.getConfig().table.log(identifier, value);
   }
 
   public static void log(String identifier, boolean[] value) {
-    Epilogue.getConfig().backend.log(identifier, value);
+    Epilogue.getConfig().table.log(identifier, value);
   }
 
   public static void log(String identifier, String value) {
-    Epilogue.getConfig().backend.log(identifier, value);
+    Epilogue.getConfig().table.log(identifier, value);
   }
 
   public static void log(String identifier, String[] value) {
-    Epilogue.getConfig().backend.log(identifier, value);
+    Epilogue.getConfig().table.log(identifier, value);
   }
 
   public static void log(String identifier, Collection<String> value) {
-    Epilogue.getConfig().backend.log(identifier, value);
+    Epilogue.getConfig().table.log(identifier, value);
   }
 
   public static <S> void log(String identifier, S value, Struct<S> struct) {
-    Epilogue.getConfig().backend.log(identifier, value, struct);
+    Epilogue.getConfig().table.log(identifier, value, struct);
   }
 
   public static <S> void log(String identifier, S[] value, Struct<S> struct) {
-    Epilogue.getConfig().backend.log(identifier, value, struct);
+    Epilogue.getConfig().table.log(identifier, value, struct);
   }
 
   public static void log(String identifier, Measure<?> value) {
-    Epilogue.getConfig().backend.log(identifier, value);
+    Epilogue.getConfig().table.log(identifier, value);
   }
 
   public static void log(String identifier, Measure<Unit> value, Unit unit) {
-    Epilogue.getConfig().backend.log(identifier, value);
+    Epilogue.getConfig().table.log(identifier, value);
   }
 
   public static void log(String identifier, Enum<?> value) {
-    Epilogue.getConfig().backend.log(identifier, value);
+    Epilogue.getConfig().table.log(identifier, value);
   }
 }

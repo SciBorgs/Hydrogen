@@ -64,7 +64,7 @@ public class Robot extends CommandRobot {
   private final Vision vision = Vision.create();
 
   // COMMANDS
-  private final Alignment align = new Alignment(drive);
+  // private final Alignment align = new Alignment(drive);
 
   @NotLogged private final SendableChooser<Command> autos = Autos.configureAutos(drive);
 
@@ -77,7 +77,7 @@ public class Robot extends CommandRobot {
     configureBindings();
 
     // Warms up pathfinding commands, as the first run could have significant delays.
-    CommandScheduler.getInstance().schedule(align.warmupCommand());
+    // CommandScheduler.getInstance().schedule(align.warmupCommand());
   }
 
   @Override
@@ -127,7 +127,7 @@ public class Robot extends CommandRobot {
                 vision.estimatedGlobalPoses(drive.gyroHeading(), disabled().getAsBoolean())),
         PERIOD);
 
-    RobotController.setBrownoutVoltage(6.0);
+    RobotController.setBrownoutVoltages(6.0, 8.0); // TODO: magic numbers for now 
 
     if (isReal()) {
       URCL.start();
