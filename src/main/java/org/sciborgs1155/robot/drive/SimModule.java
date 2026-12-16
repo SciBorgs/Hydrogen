@@ -7,7 +7,7 @@ import org.wpilib.math.controller.PIDController;
 import org.wpilib.math.controller.SimpleMotorFeedforward;
 import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.math.kinematics.SwerveModulePosition;
-import org.wpilib.math.kinematics.SwerveModuleState;
+import org.wpilib.math.kinematics.SwerveModuleVelocity;
 import org.wpilib.math.system.DCMotor;
 import org.wpilib.math.system.LinearSystemId;
 import org.wpilib.simulation.DCMotorSim;
@@ -38,7 +38,7 @@ public class SimModule implements ModuleIO {
       new PIDController(
           Turning.FRONT_LEFT_PID.kP(), Turning.FRONT_LEFT_PID.kI(), Turning.FRONT_LEFT_PID.kD());
 
-  private SwerveModuleState setpoint = new SwerveModuleState();
+  private SwerveModuleVelocity setpoint = new SwerveModuleVelocity();
 
   private final String name;
 
@@ -86,8 +86,8 @@ public class SimModule implements ModuleIO {
   }
 
   @Override
-  public SwerveModuleState state() {
-    return new SwerveModuleState(driveVelocity(), rotation());
+  public SwerveModuleVelocity state() {
+    return new SwerveModuleVelocity(driveVelocity(), rotation());
   }
 
   @Override
@@ -96,7 +96,7 @@ public class SimModule implements ModuleIO {
   }
 
   @Override
-  public SwerveModuleState desiredState() {
+  public SwerveModuleVelocity desiredState() {
     return setpoint;
   }
 
@@ -118,7 +118,7 @@ public class SimModule implements ModuleIO {
   }
 
   @Override
-  public void updateSetpoint(SwerveModuleState setpoint, ControlMode mode) {
+  public void updateSetpoint(SwerveModuleVelocity setpoint, ControlMode mode) {
     // Optimize the reference state to avoid spinning further than 90 degrees
     setpoint.optimize(rotation());
     // Scale setpoint by cos of turning error to reduce tread wear

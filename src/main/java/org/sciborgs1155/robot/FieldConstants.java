@@ -4,7 +4,7 @@ import static org.wpilib.units.Units.*;
 import static org.sciborgs1155.robot.Constants.alliance;
 
 import org.wpilib.vision.apriltag.AprilTagFieldLayout;
-import org.wpilib.vision.apriltag.AprilTagFields;
+import org.wpilib.fields.Fields;
 import org.wpilib.math.linalg.VecBuilder;
 import org.wpilib.math.linalg.Vector;
 import org.wpilib.math.geometry.Pose2d;
@@ -21,8 +21,8 @@ public final class FieldConstants {
   // Origin at corner of blue alliance side of field
 
   // AprilTag related constants
-  public static final AprilTagFieldLayout FIELD_LAYOUT =
-      AprilTagFieldLayout.loadField(AprilTagFields.kDefaultField);
+  public static final Field FIELD_LAYOUT =
+      Field.loadField(Fields.DEFAULT_FIELD);
   public static final int TAG_COUNT = FIELD_LAYOUT.getTags().size();
   public static final double TAG_WIDTH = Units.inchesToMeters(6.5);
 
@@ -97,7 +97,7 @@ public final class FieldConstants {
    */
   public static Transform2d strafe(Distance distance) {
     return new Transform2d(
-        new Translation2d(distance.in(Meters), Rotation2d.kCW_90deg), Rotation2d.kZero);
+        new Translation2d(distance.in(Meters), Rotation2d.CW_90DEG), Rotation2d.ZERO);
   }
 
   /**
@@ -109,7 +109,7 @@ public final class FieldConstants {
    */
   public static Transform2d advance(Distance distance) {
     return new Transform2d(
-        new Translation2d(distance.in(Meters), Rotation2d.kZero), Rotation2d.kZero);
+        new Translation2d(distance.in(Meters), Rotation2d.ZERO), Rotation2d.ZERO);
   }
 
   // List field constants below!

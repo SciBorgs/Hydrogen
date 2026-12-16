@@ -29,7 +29,7 @@ class AlignTest {
     setupTests();
     drive = Drive.create();
     drive.resetEncoders();
-    drive.resetOdometry(Pose2d.kZero);
+    drive.resetOdometry(Pose2d.ZERO);
     align = new Alignment(drive);
     DriverStationSim.setAllianceStationId(AllianceStationID.Blue1);
     DriverStationSim.notifyNewData();
@@ -43,7 +43,7 @@ class AlignTest {
   /** Tests whether the obstacle-avoiding pathing works correctly. */
   @Test
   void pathfindTest() throws Exception {
-    Pose2d pose = new Pose2d(Meters.of(1), Meters.of(1), Rotation2d.kZero);
+    Pose2d pose = new Pose2d(Meters.of(1), Meters.of(1), Rotation2d.ZERO);
     // Make and run the pathfinding command
     runToCompletion(align.alignTo(() -> pose).withTimeout(Seconds.of(20)));
 

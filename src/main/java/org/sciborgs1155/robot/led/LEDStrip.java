@@ -128,7 +128,7 @@ public class LEDStrip extends SubsystemBase implements AutoCloseable {
     if (Constants.alliance() == Alliance.RED) {
       return set(
           LEDPattern.gradient(
-                  LEDPattern.GradientType.CONTINUOUS, Color.FIRST_RED, Color.ORANGERed)
+                  LEDPattern.GradientType.CONTINUOUS, Color.FIRST_RED, Color.ORANGE_RED)
               .breathe(Seconds.of(1)));
     } else {
       return set(

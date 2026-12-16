@@ -26,8 +26,8 @@ import org.wpilib.driverstation.DriverStationErrors;
 import org.wpilib.driverstation.GenericHID.RumbleType;
 import org.wpilib.hardware.power.PowerDistribution;
 import org.wpilib.system.RobotController;
-import org.wpilib.smartdashboard.SendableChooser;
-import org.wpilib.smartdashboard.SmartDashboard;
+// import org.wpilib.smartdashboard.SendableChooser;
+// import org.wpilib.smartdashboard.SmartDashboard;
 import org.wpilib.command2.Command;
 import org.wpilib.command2.CommandScheduler;
 import org.wpilib.command2.Commands;
@@ -97,7 +97,7 @@ public class Robot extends CommandRobot {
     Epilogue.bind(this);
 
     FaultLogger.register(pdh);
-    SmartDashboard.putData("Auto Chooser", autos);
+    // SmartDashboard.putData("Auto Chooser", autos);
 
     if (TUNING) {
       addPeriodic(

@@ -72,10 +72,10 @@ public final class DriveConstants {
   // ignored (used as 0) in simulation because the simulated robot doesn't have offsets
   public static final List<Rotation2d> ANGULAR_OFFSETS =
       List.of(
-          Rotation2d.kZero, // front left
-          Rotation2d.kZero, // front right
-          Rotation2d.kZero, // rear left
-          Rotation2d.kZero // rear right
+          Rotation2d.ZERO, // front left
+          Rotation2d.ZERO, // front right
+          Rotation2d.ZERO, // rear left
+          Rotation2d.ZERO // rear right
           );
 
   public static final Rotation3d GYRO_OFFSET = new Rotation3d(0, 0, PI);

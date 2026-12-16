@@ -34,7 +34,7 @@ import org.wpilib.math.geometry.Translation2d;
 import org.wpilib.math.kinematics.ChassisVelocities;
 import org.wpilib.math.kinematics.SwerveDriveKinematics;
 import org.wpilib.math.kinematics.SwerveModulePosition;
-import org.wpilib.math.kinematics.SwerveModuleState;
+import org.wpilib.math.kinematics.SwerveModuleVelocity;
 import org.wpilib.math.numbers.N2;
 import org.wpilib.math.numbers.N3;
 import org.wpilib.math.trajectory.TrapezoidProfile;
@@ -87,7 +87,7 @@ public class Drive extends SubsystemBase implements AutoCloseable {
 
   // Gyro, navX2-MXP
   private final GyroIO gyro;
-  @Logged private static Rotation2d simRotation = Rotation2d.kZero;
+  @Logged private static Rotation2d simRotation = Rotation2d.ZERO;
 
   public final SwerveDriveKinematics kinematics = new SwerveDriveKinematics(MODULE_OFFSET);
 
@@ -295,8 +295,8 @@ public class Drive extends SubsystemBase implements AutoCloseable {
                             () ->
                                 Math.abs(m.desiredState().velocity) > 0.3
                                     && Math.abs(m.state().velocity) < 0.1)
-                        .debounce(0.2, DebounceType.kRising)
-                        .debounce(0.04, DebounceType.kFalling))
+                        .debounce(0.2, DebounceType.RISING)
+                        .debounce(0.04, DebounceType.FALLING))
             .toArray(BooleanSupplier[]::new);
 
     // Characterization
@@ -309,7 +309,7 @@ public class Drive extends SubsystemBase implements AutoCloseable {
                 (state) -> SignalLogger.writeString("translation state", state.toString())),
             new SysIdRoutine.Mechanism(
                 volts ->
-                    modules.forEach(m -> m.updateInputsDrive(Rotation2d.kZero, volts.in(Volts))),
+                    modules.forEach(m -> m.updateInputsDrive(Rotation2d.ZERO, volts.in(Volts))),
                 null,
                 this,
                 "drive"));
@@ -328,8 +328,8 @@ public class Drive extends SubsystemBase implements AutoCloseable {
                 this,
                 "drive"));
 
-    gyro.reset(Rotation2d.kZero);
-    odometry = new SwerveDrivePoseEstimator(kinematics, lastHeading, lastPositions, Pose2d.kZero);
+    gyro.reset(Rotation2d.ZERO);
+    odometry = new SwerveDrivePoseEstimator(kinematics, lastHeading, lastPositions, Pose2d.ZERO);
 
     for (int i = 0; i < modules.size(); i++) {
       var module = modules.get(i);
@@ -346,38 +346,38 @@ public class Drive extends SubsystemBase implements AutoCloseable {
       SmartDashboard.putData(
           "Robot/translation/quasistatic forward",
           translationCharacterization
-              .quasistatic(Direction.kForward)
+              .quasistatic(Direction.FORWARD)
               .withName("translation quasistatic forward"));
       SmartDashboard.putData(
           "Robot/translation/dynamic forward",
           translationCharacterization
-              .dynamic(Direction.kForward)
+              .dynamic(Direction.FORWARD)
               .withName("translation dynamic forward"));
       SmartDashboard.putData(
           "Robot/translation/quasistatic backward",
-          translationCharacterization.quasistatic(Direction.kReverse));
+          translationCharacterization.quasistatic(Direction.REVERSE));
       SmartDashboard.putData(
           "Robot/translation/dynamic backward",
           translationCharacterization
-              .dynamic(Direction.kReverse)
+              .dynamic(Direction.REVERSE)
               .withName("translation quasistatic backward"));
       SmartDashboard.putData(
           "Robot/rotation/quasistatic forward",
-          rotationalCharacterization.quasistatic(Direction.kForward));
+          rotationalCharacterization.quasistatic(Direction.FORWARD));
       SmartDashboard.putData(
           "Robot/rotation/dynamic forward",
           rotationalCharacterization
-              .dynamic(Direction.kForward)
+              .dynamic(Direction.FORWARD)
               .withName("rotation quasistatic forward"));
       SmartDashboard.putData(
           "Robot/rotation/quasistatic backward",
           rotationalCharacterization
-              .quasistatic(Direction.kReverse)
+              .quasistatic(Direction.REVERSE)
               .withName("rotation quasistatic backward"));
       SmartDashboard.putData(
           "Robot/rotation/dynamic backward",
           rotationalCharacterization
-              .dynamic(Direction.kReverse)
+              .dynamic(Direction.REVERSE)
               .withName("rotation dynamic backward"));
     }
   }
@@ -466,7 +466,7 @@ public class Drive extends SubsystemBase implements AutoCloseable {
     return run(
         () ->
             setChassisVelocities(
-                ChassisVelocities.fromFieldRelativeSpeeds(
+                ChassisVelocities.toRobotRelative(
                     vx.getAsDouble(),
                     vy.getAsDouble(),
                     vOmega.getAsDouble(),
@@ -521,12 +521,12 @@ public class Drive extends SubsystemBase implements AutoCloseable {
               Math.acos(driverVel.unit().dot(displacement.unit()))
                           < Assisted.DRIVING_THRESHOLD.in(Radians)
                       && !Double.isNaN(result.norm())
-                  ? ChassisVelocities.fromFieldRelativeSpeeds(
+                  ? ChassisVelocities.toRobotRelative(
                       result.get(0),
                       result.get(1),
                       vOmega.getAsDouble(),
                       heading().plus(allianceRotation()))
-                  : ChassisVelocities.fromFieldRelativeSpeeds(
+                  : ChassisVelocities.toRobotRelative(
                       vx.getAsDouble(),
                       vy.getAsDouble(),
                       vOmega.getAsDouble(),
@@ -684,10 +684,10 @@ public class Drive extends SubsystemBase implements AutoCloseable {
                 currentVelocity.get(0), currentVelocity.get(1), desired.omega)),
         ChassisVelocities.struct);
 
-    SwerveModuleState[] states = kinematics.toSwerveModuleStates(newSpeeds);
-    SwerveDriveKinematics.desaturateWheelSpeeds(states, MAX_SPEED.in(MetersPerSecond));
+    SwerveModuleVelocity[] states = kinematics.toSwerveModuleVelocities(newSpeeds);
+    SwerveDriveKinematics.desaturateWheelVelocities(states, MAX_SPEED.in(MetersPerSecond));
     setModuleStates(
-        kinematics.toSwerveModuleStates(
+        kinematics.toSwerveModuleVelocities(
             ChassisVelocities.discretize(kinematics.toChassisVelocities(states), PERIOD.in(Seconds))),
         mode);
 
@@ -740,7 +740,7 @@ public class Drive extends SubsystemBase implements AutoCloseable {
    * @param desiredStates The desired SwerveModule states.
    * @param mode The method to use when controlling the drive motor.
    */
-  public void setModuleStates(SwerveModuleState[] desiredStates, ControlMode mode) {
+  public void setModuleStates(SwerveModuleVelocity[] desiredStates, ControlMode mode) {
     if (desiredStates.length != modules.size()) {
       throw new IllegalArgumentException("desiredStates must have the same length as modules");
     }
@@ -772,7 +772,7 @@ public class Drive extends SubsystemBase implements AutoCloseable {
           Vector<N3> velocities = difference.unit().times(out);
           log("/Robot/drive/driveTo goal", targetPose, Pose2d.struct);
           setChassisVelocities(
-              ChassisVelocities.fromFieldRelativeSpeeds(
+              ChassisVelocities.toRobotRelative(
                   velocities.get(0),
                   velocities.get(1),
                   velocities.get(2) / RADIUS.in(Meters),
@@ -850,7 +850,7 @@ public class Drive extends SubsystemBase implements AutoCloseable {
 
   /** Zeroes the heading of the robot. */
   public Command zeroHeading() {
-    return resetGyro(Rotation2d.kZero);
+    return resetGyro(Rotation2d.ZERO);
   }
 
   /** Sets the gyro reading of the robot to a specified rotation. */
@@ -860,8 +860,8 @@ public class Drive extends SubsystemBase implements AutoCloseable {
 
   /** Returns the module states. */
   @Logged
-  public SwerveModuleState[] moduleStates() {
-    SwerveModuleState[] states = new SwerveModuleState[modules.size()];
+  public SwerveModuleVelocity[] moduleStates() {
+    SwerveModuleVelocity[] states = new SwerveModuleVelocity[modules.size()];
     for (int i = 0; i < modules.size(); i++) {
       states[i] = modules.get(i).state();
     }
@@ -870,8 +870,8 @@ public class Drive extends SubsystemBase implements AutoCloseable {
 
   /** Returns the module states. */
   @Logged
-  public SwerveModuleState[] moduleSetpoints() {
-    SwerveModuleState[] states = new SwerveModuleState[modules.size()];
+  public SwerveModuleVelocity[] moduleSetpoints() {
+    SwerveModuleVelocity[] states = new SwerveModuleVelocity[modules.size()];
     for (int i = 0; i < modules.size(); i++) {
       states[i] = modules.get(i).desiredState();
     }
@@ -900,7 +900,7 @@ public class Drive extends SubsystemBase implements AutoCloseable {
 
   /** Returns the field-relative chassis speeds. */
   public ChassisVelocities fieldRelativeChassisVelocities() {
-    return ChassisVelocities.fromRobotRelativeSpeeds(robotRelativeChassisVelocities(), heading());
+    return ChassisVelocities.toFieldRelative(robotRelativeChassisVelocities(), heading());
   }
 
   /**
@@ -931,7 +931,7 @@ public class Drive extends SubsystemBase implements AutoCloseable {
     }
 
     setChassisVelocities(
-        ChassisVelocities.fromFieldRelativeSpeeds(
+        ChassisVelocities.toRobotRelative(
             result.get(0),
             result.get(1),
             rotationController.calculate(heading().minus(rotation).getRadians(), 0),
@@ -1042,12 +1042,12 @@ public class Drive extends SubsystemBase implements AutoCloseable {
 
   /** Sets the drivetrain to an "X" configuration, preventing movement. */
   public Command lock() {
-    var front = new SwerveModuleState(0, Rotation2d.fromDegrees(45));
-    var back = new SwerveModuleState(0, Rotation2d.fromDegrees(-45));
+    var front = new SwerveModuleVelocity(0, Rotation2d.fromDegrees(45));
+    var back = new SwerveModuleVelocity(0, Rotation2d.fromDegrees(-45));
     return run(
         () ->
             setModuleStates(
-                new SwerveModuleState[] {front, back, back, front},
+                new SwerveModuleVelocity[] {front, back, back, front},
                 ControlMode.OPEN_LOOP_VELOCITY));
   }
 

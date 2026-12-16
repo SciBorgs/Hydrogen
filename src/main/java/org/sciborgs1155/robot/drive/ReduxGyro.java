@@ -5,8 +5,8 @@ import static org.sciborgs1155.robot.Constants.ODOMETRY_PERIOD;
 import static org.sciborgs1155.robot.Constants.PERIOD;
 import static org.sciborgs1155.robot.Ports.Drive.GYRO;
 
-import com.reduxrobotics.sensors.canandgyro.Canandgyro;
-import com.reduxrobotics.sensors.canandgyro.CanandgyroSettings;
+import com.reduxrobotics.canandgyro.Canandgyro;
+import com.reduxrobotics.canandgyro.CanandgyroSettings;
 import org.wpilib.math.linalg.VecBuilder;
 import org.wpilib.math.linalg.Vector;
 import org.wpilib.math.geometry.Rotation2d;

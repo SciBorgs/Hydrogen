@@ -112,7 +112,7 @@ public final class DriveCommands {
 
   private static final class WheelRadiusCharacterizationState {
     double[] positions = new double[4];
-    Rotation2d lastAngle = Rotation2d.kZero;
+    Rotation2d lastAngle = Rotation2d.ZERO;
     double gyroDelta;
   }
 }

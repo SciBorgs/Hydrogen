@@ -55,7 +55,7 @@ class SwerveTest {
     double xVelocitySetpoint = Math.random() * 2 * 2.265 - 2.265;
     double yVelocitySetpoint = Math.random() * 2 * 2.265 - 2.265;
 
-    run(drive.drive(() -> xVelocitySetpoint, () -> yVelocitySetpoint, () -> Rotation2d.kZero));
+    run(drive.drive(() -> xVelocitySetpoint, () -> yVelocitySetpoint, () -> Rotation2d.ZERO));
     fastForward(500);
 
     ChassisVelocities chassisSpeed = drive.fieldRelativeChassisVelocities();
@@ -98,7 +98,7 @@ class SwerveTest {
             .run(
                 () ->
                     drive.setChassisVelocities(
-                        ChassisVelocities.fromFieldRelativeSpeeds(
+                        ChassisVelocities.toRobotRelative(
                             xVelocitySetpoint, yVelocitySetpoint, 0, drive.heading()),
                         ControlMode.CLOSED_LOOP_VELOCITY))
             .withName(name);

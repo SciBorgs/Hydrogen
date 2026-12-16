@@ -24,7 +24,7 @@ import org.wpilib.epilogue.Logged;
 import org.wpilib.math.controller.SimpleMotorFeedforward;
 import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.math.kinematics.SwerveModulePosition;
-import org.wpilib.math.kinematics.SwerveModuleState;
+import org.wpilib.math.kinematics.SwerveModuleVelocity;
 import java.util.Queue;
 import org.sciborgs1155.lib.TalonUtils;
 import org.sciborgs1155.robot.drive.DriveConstants.ControlMode;
@@ -49,7 +49,7 @@ public class TalonModule implements ModuleIO {
   private final SimpleMotorFeedforward driveFF;
   private final SimpleMotorFeedforward turnFF;
 
-  @Logged private SwerveModuleState setpoint = new SwerveModuleState();
+  @Logged private SwerveModuleVelocity setpoint = new SwerveModuleVelocity();
 
   private final String name;
 
@@ -212,8 +212,8 @@ public class TalonModule implements ModuleIO {
   }
 
   @Override
-  public SwerveModuleState state() {
-    return new SwerveModuleState(driveVelocity(), rotation());
+  public SwerveModuleVelocity state() {
+    return new SwerveModuleVelocity(driveVelocity(), rotation());
   }
 
   @Override
@@ -222,7 +222,7 @@ public class TalonModule implements ModuleIO {
   }
 
   @Override
-  public SwerveModuleState desiredState() {
+  public SwerveModuleVelocity desiredState() {
     return setpoint;
   }
 
@@ -243,7 +243,7 @@ public class TalonModule implements ModuleIO {
   }
 
   @Override
-  public void updateSetpoint(SwerveModuleState setpoint, ControlMode mode) {
+  public void updateSetpoint(SwerveModuleVelocity setpoint, ControlMode mode) {
     Rotation2d rotation = rotation();
     // Optimize the reference state to avoid spinning further than 90 degrees
     setpoint.optimize(rotation);
