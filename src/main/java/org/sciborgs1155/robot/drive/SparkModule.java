@@ -105,8 +105,8 @@ public class SparkModule implements ModuleIO {
             .encoder
             .positionConversionFactor(Driving.POSITION_FACTOR.in(Meters))
             .velocityConversionFactor(Driving.VELOCITY_FACTOR.in(MetersPerSecond))
-            .uvwAverageDepth(16)
-            .uvwMeasurementPeriod(32));
+            .quadratureAverageDepth(16)
+            .quadratureMeasurementPeriod(32));
 
     driveMotorConfig.apply(
         SparkUtils.getSignalsConfigurationFrameStrategy(

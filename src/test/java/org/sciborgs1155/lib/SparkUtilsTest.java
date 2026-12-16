@@ -40,16 +40,16 @@ final class SparkUtilsTest {
             .encoder
             .positionConversionFactor(0.5)
             .velocityConversionFactor(0.25)
-            .uvwMeasurementPeriod(8)
-            .uvwAverageDepth(2));
+            .quadratureMeasurementPeriod(8)
+            .quadratureAverageDepth(2));
 
     motor.configure(config, ResetMode.kNoResetSafeParameters, PersistMode.kPersistParameters);
 
     assertEquals(IdleMode.kBrake, motor.configAccessor.getIdleMode());
     assertEquals(0.5, motor.configAccessor.encoder.getPositionConversionFactor());
     assertEquals(0.25, motor.configAccessor.encoder.getVelocityConversionFactor());
-    assertEquals(8, motor.configAccessor.encoder.getUvwMeasurementPeriod());
-    assertEquals(2, motor.configAccessor.encoder.getUvwAverageDepth());
+    assertEquals(8, motor.configAccessor.encoder.getquadratureMeasurementPeriod());
+    assertEquals(2, motor.configAccessor.encoder.getquadratureAverageDepth());
 
     motor.close();
   }

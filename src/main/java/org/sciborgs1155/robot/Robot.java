@@ -114,7 +114,7 @@ public class Robot extends CommandRobot {
                                       .plus(
                                           t.getTranslation()
                                               .rotateBy(drive.pose3d().getRotation())),
-                                  t.getRotation().plus(drive.pose3d().getRotation())))
+                                  t.getRotation().get().plus(drive.pose3d().getRotation()))) // TODO: evil nonexistent optional handling
                       .toArray(Pose3d[]::new),
                   Pose3d.struct),
           PERIOD.in(Seconds));

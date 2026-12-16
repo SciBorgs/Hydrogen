@@ -599,7 +599,7 @@ public class Drive extends SubsystemBase implements AutoCloseable {
   public boolean isFacing(Translation2d target) {
     return Math.abs(
             gyro.rotation2d().getRadians()
-                - target.minus(pose().getTranslation()).getAngle().getRadians())
+                - target.minus(pose().getTranslation()).get().getAngle().getRadians()) // TODO: proper error handling
         < rotationController.getErrorTolerance();
   }
 
