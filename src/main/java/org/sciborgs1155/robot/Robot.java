@@ -8,6 +8,7 @@ import static org.wpilib.units.Units.Seconds;
 import static org.wpilib.command2.button.RobotModeTriggers.*;
 import static org.sciborgs1155.lib.LoggingUtils.log;
 import static org.sciborgs1155.robot.Constants.DEADBAND;
+import static org.sciborgs1155.robot.Constants.PDH_CANPORT;
 import static org.sciborgs1155.robot.Constants.PERIOD;
 import static org.sciborgs1155.robot.Constants.TUNING;
 import static org.sciborgs1155.robot.drive.DriveConstants.*;
@@ -57,7 +58,7 @@ public class Robot extends CommandRobot {
   private final CommandXboxController operator = new CommandXboxController(OI.OPERATOR);
   private final CommandXboxController driver = new CommandXboxController(OI.DRIVER);
 
-  private final PowerDistribution pdh = new PowerDistribution();
+  private final PowerDistribution pdh = new PowerDistribution(PDH_CANPORT);
 
   // SUBSYSTEMS
   private final Drive drive = Drive.create();
@@ -97,7 +98,7 @@ public class Robot extends CommandRobot {
     Epilogue.bind(this);
 
     FaultLogger.register(pdh);
-    // SmartDashboard.putData("Auto Chooser", autos);
+    // Telemetry.log("Auto Chooser", autos);
 
     if (TUNING) {
       addPeriodic(
@@ -114,7 +115,7 @@ public class Robot extends CommandRobot {
                                       .plus(
                                           t.getTranslation()
                                               .rotateBy(drive.pose3d().getRotation())),
-                                  t.getRotation().get().plus(drive.pose3d().getRotation()))) // TODO: evil nonexistent optional handling
+                                  t.getRotation().rotateBy(drive.pose3d().getRotation())))
                       .toArray(Pose3d[]::new),
                   Pose3d.struct),
           PERIOD.in(Seconds));
@@ -190,7 +191,7 @@ public class Robot extends CommandRobot {
 
     autonomous().whileTrue(Commands.defer(autos::getSelected, Set.of(drive)).asProxy());
 
-    test().whileTrue(systemsCheck());
+    utility().whileTrue(systemsCheck());
 
     driver.b().whileTrue(drive.zeroHeading());
     driver

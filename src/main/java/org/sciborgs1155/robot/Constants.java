@@ -10,6 +10,7 @@ import org.wpilib.units.measure.MomentOfInertia;
 import org.wpilib.units.measure.Time;
 import org.wpilib.driverstation.MatchState;
 import org.wpilib.driverstation.RobotState;
+import org.wpilib.hardware.bus.CANPort;
 import org.wpilib.driverstation.Alliance;
 import org.wpilib.driverstation.MatchType;
 import org.wpilib.driverstation.DriverStationErrors;
@@ -44,6 +45,7 @@ public final class Constants {
 
   // The name of seperate canivore, set to rio if no seperate canivore
   public static final CANBus DRIVE_CANIVORE = new CANBus("drivetrain");
+  public static final CANPort PDH_CANPORT = CANPort.CAN_S0; // TODO: TEMPORARY
 
   // Prevents instantiation
   private Constants() {}

@@ -45,6 +45,7 @@ import org.wpilib.units.measure.Distance;
 import org.wpilib.smartdashboard.Field2d;
 import org.wpilib.smartdashboard.FieldObject2d;
 import org.wpilib.smartdashboard.SmartDashboard;
+import org.wpilib.telemetry.Telemetry;
 import org.wpilib.command2.Command;
 import org.wpilib.command2.SubsystemBase;
 import org.wpilib.command2.button.Trigger;
@@ -343,38 +344,38 @@ public class Drive extends SubsystemBase implements AutoCloseable {
     OdometryThread.getInstance().start();
 
     if (TUNING) {
-      SmartDashboard.putData(
+      Telemetry.log(
           "Robot/translation/quasistatic forward",
           translationCharacterization
               .quasistatic(Direction.FORWARD)
               .withName("translation quasistatic forward"));
-      SmartDashboard.putData(
+      Telemetry.log(
           "Robot/translation/dynamic forward",
           translationCharacterization
               .dynamic(Direction.FORWARD)
               .withName("translation dynamic forward"));
-      SmartDashboard.putData(
+      Telemetry.log(
           "Robot/translation/quasistatic backward",
           translationCharacterization.quasistatic(Direction.REVERSE));
-      SmartDashboard.putData(
+      Telemetry.log(
           "Robot/translation/dynamic backward",
           translationCharacterization
               .dynamic(Direction.REVERSE)
               .withName("translation quasistatic backward"));
-      SmartDashboard.putData(
+      Telemetry.log(
           "Robot/rotation/quasistatic forward",
           rotationalCharacterization.quasistatic(Direction.FORWARD));
-      SmartDashboard.putData(
+      Telemetry.log(
           "Robot/rotation/dynamic forward",
           rotationalCharacterization
               .dynamic(Direction.FORWARD)
               .withName("rotation quasistatic forward"));
-      SmartDashboard.putData(
+      Telemetry.log(
           "Robot/rotation/quasistatic backward",
           rotationalCharacterization
               .quasistatic(Direction.REVERSE)
               .withName("rotation quasistatic backward"));
-      SmartDashboard.putData(
+      Telemetry.log(
           "Robot/rotation/dynamic backward",
           rotationalCharacterization
               .dynamic(Direction.REVERSE)
@@ -1005,7 +1006,7 @@ public class Drive extends SubsystemBase implements AutoCloseable {
     // update our simulated field poses
     field2d.setRobotPose(pose());
 
-    SmartDashboard.putData("Drive Field", field2d);
+    Telemetry.log("Drive Field", field2d);
 
     for (int i = 0; i < modules2d.length; i++) {
       var module = modules.get(i);
