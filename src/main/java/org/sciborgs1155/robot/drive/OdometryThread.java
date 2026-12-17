@@ -120,8 +120,8 @@ public class OdometryThread implements Runnable {
       Drive.LOCK.lock();
 
       try {
-        // FPGA returns in microseconds (1000000 microseconds in a second)
-        double timestamp = RobotController.getFPGATime() / 1e6;
+        // Capable of measuring timestamps in nanoseconds
+        double timestamp = RobotController.getMeasureTime().in(Seconds);
 
         double totalLatency = 0.0;
         for (BaseStatusSignal signal : talonSignals) {

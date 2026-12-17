@@ -17,7 +17,7 @@ import com.pathplanner.lib.controllers.PPHolonomicDriveController;
 import org.wpilib.epilogue.NotLogged;
 import org.wpilib.math.system.DCMotor;
 import org.wpilib.driverstation.Alliance;
-import org.wpilib.smartdashboard.SendableChooser;
+import org.wpilib.tunable.Selectable;
 import org.wpilib.command2.Command;
 import org.wpilib.command2.Commands;
 import org.sciborgs1155.robot.drive.Drive;
@@ -33,7 +33,7 @@ public final class Autos {
 
   /** Configures autos with auto chooser and AutoBuilder */
   @NotLogged
-  public static SendableChooser<Command> configureAutos(Drive drive) {
+  public static Selectable<Command> configureAutos(Drive drive) {
     AutoBuilder.configure(
         drive::pose,
         drive::resetOdometry,
@@ -58,8 +58,8 @@ public final class Autos {
 
     NamedCommands.registerCommand("example", Commands.run(() -> {}));
 
-    SendableChooser<Command> chooser = AutoBuilder.buildAutoChooser();
-    chooser.addOption("no auto", Commands.none());
+    Selectable<Command> chooser = AutoBuilder.buildAutoChooser();
+    chooser.add("no auto", Commands.none());
     return chooser;
   }
 }

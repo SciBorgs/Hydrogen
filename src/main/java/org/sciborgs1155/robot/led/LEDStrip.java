@@ -33,7 +33,7 @@ public class LEDStrip extends SubsystemBase implements AutoCloseable {
   static {
     LED.setLength(LED_LENGTH);
     LED.setData(ALL_BUFFER);
-    LED.start();
+    LED.setStart(0); // TODO: test that
   }
 
   /**

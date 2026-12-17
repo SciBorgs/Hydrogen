@@ -44,7 +44,6 @@ import org.wpilib.units.measure.Angle;
 import org.wpilib.units.measure.Distance;
 import org.wpilib.smartdashboard.Field2d;
 import org.wpilib.smartdashboard.FieldObject2d;
-import org.wpilib.smartdashboard.SmartDashboard;
 import org.wpilib.telemetry.Telemetry;
 import org.wpilib.command2.Command;
 import org.wpilib.command2.SubsystemBase;
@@ -578,7 +577,7 @@ public class Drive extends SubsystemBase implements AutoCloseable {
    */
   public Command driveFacingTarget(
       DoubleSupplier vx, DoubleSupplier vy, Supplier<Translation2d> translation) {
-    return drive(vx, vy, () -> translation.get().minus(pose().getTranslation()).getAngle());
+    return drive(vx, vy, () -> translation.get().minus(pose().getTranslation()).getAngle().get()); // TODO: yet again, another optional...
   }
 
   /**
@@ -600,7 +599,7 @@ public class Drive extends SubsystemBase implements AutoCloseable {
   public boolean isFacing(Translation2d target) {
     return Math.abs(
             gyro.rotation2d().getRadians()
-                - target.minus(pose().getTranslation()).get().getAngle().getRadians()) // TODO: proper error handling
+                - target.minus(pose().getTranslation()).getAngle().get().getRadians()) // TODO: proper error handling
         < rotationController.getErrorTolerance();
   }
 

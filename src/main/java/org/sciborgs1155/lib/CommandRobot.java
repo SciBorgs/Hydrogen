@@ -9,7 +9,7 @@ import org.wpilib.command2.CommandScheduler;
 public class CommandRobot extends TimedRobot {
 
   protected CommandRobot() {
-    this(kDefaultPeriod);
+    this(DEFAULT_PERIOD);
   }
 
   protected CommandRobot(double period) {

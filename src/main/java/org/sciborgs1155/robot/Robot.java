@@ -19,16 +19,11 @@ import org.wpilib.epilogue.Logged;
 import org.wpilib.epilogue.NotLogged;
 import org.wpilib.math.geometry.Pose3d;
 import org.wpilib.system.DataLogManager;
-import org.wpilib.driverstation.MatchState;
-import org.wpilib.driverstation.RobotState;
-import org.wpilib.driverstation.Alliance;
-import org.wpilib.driverstation.MatchType;
-import org.wpilib.driverstation.DriverStationErrors;
 import org.wpilib.driverstation.GenericHID.RumbleType;
+import org.wpilib.driverstation.internal.DriverStationBackend;
 import org.wpilib.hardware.power.PowerDistribution;
 import org.wpilib.system.RobotController;
-// import org.wpilib.smartdashboard.SendableChooser;
-// import org.wpilib.smartdashboard.SmartDashboard;
+import org.wpilib.tunable.Selectable;
 import org.wpilib.command2.Command;
 import org.wpilib.command2.CommandScheduler;
 import org.wpilib.command2.Commands;
@@ -41,7 +36,7 @@ import org.sciborgs1155.lib.FaultLogger;
 import org.sciborgs1155.lib.InputStream;
 import org.sciborgs1155.lib.Tracer;
 import org.sciborgs1155.robot.Ports.OI;
-import org.sciborgs1155.robot.commands.Alignment;
+// import org.sciborgs1155.robot.commands.Alignment;
 import org.sciborgs1155.robot.commands.Autos;
 import org.sciborgs1155.robot.drive.Drive;
 import org.sciborgs1155.robot.vision.Vision;
@@ -67,7 +62,7 @@ public class Robot extends CommandRobot {
   // COMMANDS
   // private final Alignment align = new Alignment(drive);
 
-  @NotLogged private final SendableChooser<Command> autos = Autos.configureAutos(drive);
+  @NotLogged private final Selectable<Command> autos = Autos.configureAutos(drive);
 
   @Logged private double speedMultiplier = Constants.FULL_SPEED_MULTIPLIER;
 
@@ -126,7 +121,7 @@ public class Robot extends CommandRobot {
         () ->
             drive.updateEstimates(
                 vision.estimatedGlobalPoses(drive.gyroHeading(), disabled().getAsBoolean())),
-        PERIOD);
+        PERIOD.in(Seconds));
 
     RobotController.setBrownoutVoltages(6.0, 8.0); // TODO: magic numbers for now 
 
@@ -135,7 +130,7 @@ public class Robot extends CommandRobot {
       pdh.clearStickyFaults();
       pdh.setSwitchableChannel(true);
     } else {
-      DriverStation.silenceJoystickConnectionWarning(true);
+      DriverStationBackend.silenceJoystickConnectionAlert(true);
       addPeriodic(() -> vision.simulationPeriodic(drive.pose()), PERIOD.in(Seconds));
     }
   }

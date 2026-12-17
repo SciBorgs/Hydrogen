@@ -1,6 +1,7 @@
 package org.sciborgs1155.robot.drive;
 
 import static org.wpilib.units.Units.Seconds;
+import static org.sciborgs1155.robot.Constants.DRIVE_CANIVORE;
 import static org.sciborgs1155.robot.Constants.PERIOD;
 import static org.sciborgs1155.robot.Ports.Drive.GYRO;
 
@@ -15,7 +16,7 @@ import org.sciborgs1155.lib.FaultLogger;
 
 /** GyroIO implementation for a Phoenix 2. */
 public class PigeonGyro implements GyroIO {
-  private final Pigeon2 gyro = new Pigeon2(GYRO);
+  private final Pigeon2 gyro = new Pigeon2(GYRO, DRIVE_CANIVORE);
 
   private final Queue<Double> position;
   private final Queue<Double> timestamp;
