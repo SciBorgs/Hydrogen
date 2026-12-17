@@ -4,6 +4,7 @@ import static edu.wpi.first.units.Units.*;
 
 import edu.wpi.first.units.measure.Angle;
 import edu.wpi.first.units.measure.AngularVelocity;
+import edu.wpi.first.units.measure.Voltage;
 
 import com.revrobotics.PersistMode;
 import com.revrobotics.RelativeEncoder;
@@ -13,6 +14,8 @@ import com.revrobotics.spark.SparkLowLevel.MotorType;
 import com.revrobotics.spark.config.SparkBaseConfig.IdleMode;
 import com.revrobotics.spark.config.SparkFlexConfig;
 import org.sciborgs1155.lib.FaultLogger;
+import static org.sciborgs1155.robot.intake.IntakeConstants.*;
+import static org.sciborgs1155.robot.Ports.Intake.INTAKE_MOTOR;
 
 public class RealIntake implements IntakeIO {
     private final SparkFlex intakeMotor;
@@ -21,36 +24,36 @@ public class RealIntake implements IntakeIO {
 
 
     public RealIntake() {
-        intakeMotor = new SparkFlex(HOOD_MOTOR, MotorType.kBrushless);
+        intakeMotor = new SparkFlex(INTAKE_MOTOR, MotorType.kBrushless);
 
-        encoder = hoodMotor.getEncoder();
+        encoder = intakeMotor.getEncoder();
 
         config = new SparkFlexConfig();
 
         config.inverted(true); // will delete this if motor doen't need to be inverted (look at CAD)
-        config.smartCurrentLimit((int) STATOR_LIMIT.in(Amps));
+        config.smartCurrentLimit(STATOR_LIMIT);
 
         config.idleMode(IdleMode.kBrake);
 
-        hoodMotor.configure(config, ResetMode.kResetSafeParameters, PersistMode.kPersistParameters);
+        intakeMotor.configure(config, ResetMode.kResetSafeParameters, PersistMode.kPersistParameters);
 
-        FaultLogger.register(hoodMotor);
+        FaultLogger.register(intakeMotor);
     }
     
     
     //Sets voltage of intake
     public void setVoltage(double voltage){
-        
+        intakeMotor.setVoltage(voltage);
     }
 
     //Returns position of intake in radians 
-    public Angle getPosition(){
-        
+    public double getPosition(){
+        return encoder.getPosition();
     }
 
     //Returns velocity of intake in radians per second
-    public AngularVelocity getVelocity(){
-        
+    public double getVelocity(){
+        return encoder.getVelocity();
     }
 
     //Stops motor (does nothing here)

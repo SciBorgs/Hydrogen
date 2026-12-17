@@ -5,6 +5,7 @@ import static edu.wpi.first.units.Units.*;
 import edu.wpi.first.units.measure.Angle;
 import edu.wpi.first.units.measure.Current;
 import edu.wpi.first.units.measure.Distance;
+import edu.wpi.first.units.measure.Current;
 
 public class IntakeConstants {
     // Hey you! As of 12/9/2026, these constants were copied from rookie bot.
@@ -19,4 +20,5 @@ public class IntakeConstants {
     public static final Angle MIN_ANGLE = Degrees.of(0); //made by david pls fix later
     public static final Angle MAX_ANGLE = Degrees.of(90); // made by david pls fix later
     public static final Angle STARTING_ANGLE = Degrees.of(0); // made by david pls fix later 
+    public static final int STATOR_LIMIT = 1; // made by david pls fix later
 }
