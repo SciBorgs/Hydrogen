@@ -4,6 +4,7 @@ import static org.wpilib.units.Units.Meters;
 import static org.wpilib.units.Units.MetersPerSecond;
 import static org.wpilib.units.Units.MetersPerSecondPerSecond;
 import static org.wpilib.units.Units.Radians;
+import static org.wpilib.units.Units.Rotation;
 import static org.wpilib.units.Units.Second;
 import static org.wpilib.units.Units.Seconds;
 import static org.wpilib.units.Units.Volts;
@@ -71,6 +72,7 @@ import org.sciborgs1155.robot.drive.DriveConstants.ControlMode;
 import org.sciborgs1155.robot.drive.DriveConstants.ModuleConstants.Driving;
 import org.sciborgs1155.robot.drive.DriveConstants.ModuleConstants.Turning;
 import org.sciborgs1155.robot.drive.DriveConstants.Rotation;
+import org.sciborgs1155.robot.drive.DriveConstants.Skid;
 import org.sciborgs1155.robot.drive.DriveConstants.Translation;
 import org.sciborgs1155.robot.vision.Vision.PoseEstimate;
 
@@ -465,11 +467,11 @@ public class Drive extends SubsystemBase implements AutoCloseable {
   public Command drive(DoubleSupplier vx, DoubleSupplier vy, DoubleSupplier vOmega) {
     return run(
         () ->
-            setChassisVelocities(
-                ChassisVelocities.toRobotRelative(
+            setChassisVelocities(new
+                ChassisVelocities(
                     vx.getAsDouble(),
                     vy.getAsDouble(),
-                    vOmega.getAsDouble(),
+                    vOmega.getAsDouble()).toRobotRelative(
                     heading().plus(allianceRotation())),
                 ControlMode.CLOSED_LOOP_VELOCITY));
   }
@@ -521,16 +523,8 @@ public class Drive extends SubsystemBase implements AutoCloseable {
               Math.acos(driverVel.unit().dot(displacement.unit()))
                           < Assisted.DRIVING_THRESHOLD.in(Radians)
                       && !Double.isNaN(result.norm())
-                  ? ChassisVelocities.toRobotRelative(
-                      result.get(0),
-                      result.get(1),
-                      vOmega.getAsDouble(),
-                      heading().plus(allianceRotation()))
-                  : ChassisVelocities.toRobotRelative(
-                      vx.getAsDouble(),
-                      vy.getAsDouble(),
-                      vOmega.getAsDouble(),
-                      heading().plus(allianceRotation())),
+                  ? new ChassisVelocities(result.get(0), result.get(1), vOmega.getAsDouble()).toRobotRelative(heading().plus(allianceRotation()))
+                  : new ChassisVelocities(vx.getAsDouble(), vy.getAsDouble(), vOmega.getAsDouble()).toRobotRelative(heading().plus(allianceRotation())),
               ControlMode.CLOSED_LOOP_VELOCITY);
         })
         .repeatedly();
@@ -688,7 +682,7 @@ public class Drive extends SubsystemBase implements AutoCloseable {
     SwerveDriveKinematics.desaturateWheelVelocities(states, MAX_SPEED.in(MetersPerSecond));
     setModuleStates(
         kinematics.toSwerveModuleVelocities(
-            ChassisVelocities.discretize(kinematics.toChassisVelocities(states), PERIOD.in(Seconds))),
+            kinematics.toChassisVelocities(states).discretize(PERIOD.in(Seconds))),
         mode);
 
     prevSpeeds = newSpeeds;
@@ -772,11 +766,7 @@ public class Drive extends SubsystemBase implements AutoCloseable {
           Vector<N3> velocities = difference.unit().times(out);
           log("/Robot/drive/driveTo goal", targetPose, Pose2d.struct);
           setChassisVelocities(
-              ChassisVelocities.toRobotRelative(
-                  velocities.get(0),
-                  velocities.get(1),
-                  velocities.get(2) / RADIUS.in(Meters),
-                  pose().getRotation()),
+              new ChassisVelocities(velocities.get(0), velocities.get(1), velocities.get(2) / RADIUS.in(Meters)).toRobotRelative(pose().getRotation()),
               ControlMode.CLOSED_LOOP_VELOCITY);
         })
         .until(() -> atPose(target.get(), Translation.TOLERANCE, Rotation.TOLERANCE))
@@ -900,7 +890,7 @@ public class Drive extends SubsystemBase implements AutoCloseable {
 
   /** Returns the field-relative chassis speeds. */
   public ChassisVelocities fieldRelativeChassisVelocities() {
-    return ChassisVelocities.toFieldRelative(robotRelativeChassisVelocities(), heading());
+    return robotRelativeChassisVelocities().toFieldRelative(heading());
   }
 
   /**
@@ -931,10 +921,10 @@ public class Drive extends SubsystemBase implements AutoCloseable {
     }
 
     setChassisVelocities(
-        ChassisVelocities.toRobotRelative(
+        new ChassisVelocities(
             result.get(0),
             result.get(1),
-            rotationController.calculate(heading().minus(rotation).getRadians(), 0),
+            rotationController.calculate(heading().minus(rotation).getRadians(), 0)).toRobotRelative(
             heading()),
         DRIVE_MODE);
   }
