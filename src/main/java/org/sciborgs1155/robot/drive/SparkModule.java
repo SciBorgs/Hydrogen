@@ -3,6 +3,8 @@ package org.sciborgs1155.robot.drive;
 import static org.wpilib.units.Units.*;
 import static org.sciborgs1155.lib.FaultLogger.*;
 import static org.sciborgs1155.lib.LoggingUtils.log;
+import static org.sciborgs1155.robot.Constants.DRIVE_CANIVORE;
+import static org.sciborgs1155.robot.Constants.DRIVE_CANPORT;
 import static org.sciborgs1155.robot.drive.DriveConstants.ModuleConstants.COUPLING_RATIO;
 
 import com.revrobotics.PersistMode;
@@ -11,7 +13,7 @@ import com.revrobotics.ResetMode;
 import com.revrobotics.spark.ClosedLoopSlot;
 import com.revrobotics.spark.FeedbackSensor;
 import com.revrobotics.spark.SparkAbsoluteEncoder;
-import com.revrobotics.spark.SparkBase.ControlType;
+import com.revrobotics.spark.SparkLowLevel.ControlType;
 import com.revrobotics.spark.SparkClosedLoopController;
 import com.revrobotics.spark.SparkFlex;
 import com.revrobotics.spark.SparkLowLevel.MotorType;
@@ -76,7 +78,7 @@ public class SparkModule implements ModuleIO {
       boolean invert) {
     // Drive Motor
 
-    driveMotor = new SparkFlex(drivePort, MotorType.kBrushless);
+    driveMotor = new SparkFlex(DRIVE_CANPORT, drivePort, MotorType.kBrushless);
     driveEncoder = driveMotor.getEncoder();
     drivePID = driveMotor.getClosedLoopController();
     driveFF =
@@ -121,7 +123,7 @@ public class SparkModule implements ModuleIO {
 
     // Turn Motor
 
-    turnMotor = new SparkMax(turnPort, MotorType.kBrushless);
+    turnMotor = new SparkMax(DRIVE_CANPORT, turnPort, MotorType.kBrushless);
     turningEncoder = turnMotor.getAbsoluteEncoder();
     turnPID = turnMotor.getClosedLoopController();
     turnMotorConfig = new SparkMaxConfig();
@@ -169,8 +171,8 @@ public class SparkModule implements ModuleIO {
 
     odometryThread = OdometryThread.getInstance();
 
-    position = odometryThread.registerSignal(() -> driveEncoder.getPosition());
-    rotation = odometryThread.registerSignal(() -> turningEncoder.getPosition());
+    position = odometryThread.registerSignal(() -> driveEncoder.getPosition().get());
+    rotation = odometryThread.registerSignal(() -> turningEncoder.getPosition().get());
 
     timestamp = odometryThread.makeTimestampQueue();
 
@@ -189,21 +191,21 @@ public class SparkModule implements ModuleIO {
   public void setDriveVoltage(double voltage) {
     driveMotor.setVoltage(voltage);
     check(driveMotor);
-    log("/Robot/drive/" + name + "/drive current", driveMotor.getOutputCurrent());
+    log("/Robot/drive/" + name + "/drive current", driveMotor.getOutputCurrent().get());
   }
 
   @Override
   public void setTurnVoltage(double voltage) {
     turnMotor.setVoltage(voltage);
     check(turnMotor);
-    log("/Robot/drive/" + name + "/turn current", turnMotor.getOutputCurrent());
+    log("/Robot/drive/" + name + "/turn current", turnMotor.getOutputCurrent().get());
   }
 
   @Override
   public double drivePosition() {
     lastPosition = SparkUtils.wrapCall(driveMotor, driveEncoder.getPosition()).orElse(lastPosition);
     // account for rotation of turn motor on rotation of drive motor
-    return lastPosition - turningEncoder.getPosition() * COUPLING_RATIO;
+    return lastPosition - turningEncoder.getPosition().get() * COUPLING_RATIO;
   }
 
   @Override
@@ -217,7 +219,7 @@ public class SparkModule implements ModuleIO {
     lastRotation =
         SparkUtils.wrapCall(
                 turnMotor,
-                Rotation2d.fromRadians(turningEncoder.getPosition()).minus(angularOffset))
+                Rotation2d.fromRadians(turningEncoder.getPosition().get()).minus(angularOffset))
             .orElse(lastRotation);
     return lastRotation;
   }

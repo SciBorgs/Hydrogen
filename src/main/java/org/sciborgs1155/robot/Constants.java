@@ -44,7 +44,8 @@ public final class Constants {
   public static final double FULL_SPEED_MULTIPLIER = 1.0;
 
   // The name of seperate canivore, set to rio if no seperate canivore
-  public static final CANBus DRIVE_CANIVORE = new CANBus("drivetrain");
+  public static final CANPort DRIVE_CANPORT = CANPort.CAN_S0; 
+  public static final CANBus DRIVE_CANIVORE = new CANBus(DRIVE_CANPORT); // "drivetrain"
   public static final CANPort PDH_CANPORT = CANPort.CAN_S0; // TODO: TEMPORARY
 
   // Prevents instantiation

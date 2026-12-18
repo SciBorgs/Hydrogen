@@ -2,6 +2,8 @@ package org.sciborgs1155.lib;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.sciborgs1155.lib.UnitTestingUtil.setupTests;
+import static org.sciborgs1155.robot.Constants.DRIVE_CANIVORE;
+import static org.sciborgs1155.robot.Constants.DRIVE_CANPORT;
 
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.revrobotics.spark.SparkFlex;
@@ -81,14 +83,14 @@ final class FaultLoggerTest {
 
   @Test
   void registerSpark() {
-    SparkFlex spark = new SparkFlex(10, MotorType.kBrushless);
+    SparkFlex spark = new SparkFlex(DRIVE_CANPORT, 10, MotorType.kBrushless);
     FaultLogger.register(spark);
     spark.close();
   }
 
   @Test
   void registerTalon() {
-    TalonFX talon = new TalonFX(10);
+    TalonFX talon = new TalonFX(10, DRIVE_CANIVORE);
     FaultLogger.register(talon);
     talon.close();
   }

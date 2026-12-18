@@ -9,7 +9,7 @@ import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.math.kinematics.SwerveModulePosition;
 import org.wpilib.math.kinematics.SwerveModuleVelocity;
 import org.wpilib.math.system.DCMotor;
-import org.wpilib.math.system.LinearSystemId;
+import org.wpilib.math.system.Models;
 import org.wpilib.simulation.DCMotorSim;
 import org.sciborgs1155.robot.Constants;
 import org.sciborgs1155.robot.drive.DriveConstants.ControlMode;
@@ -19,8 +19,8 @@ import org.sciborgs1155.robot.drive.DriveConstants.ModuleConstants.Turning;
 public class SimModule implements ModuleIO {
   private final DCMotorSim drive =
       new DCMotorSim(
-          LinearSystemId.createDCMotorSystem(
-              Driving.FRONT_LEFT_FF.kV(), Driving.FRONT_LEFT_FF.kA()),
+          Models.singleJointedArmFromSysId(
+              Driving.FRONT_LEFT_FF.kV(), Driving.FRONT_LEFT_FF.kA()), // TODO: might be evil?
           DCMotor.getKrakenX60(1));
   private final PIDController driveFeedback =
       new PIDController(Driving.PID.P, Driving.PID.I, Driving.PID.D);
@@ -31,7 +31,7 @@ public class SimModule implements ModuleIO {
 
   private final DCMotorSim turn =
       new DCMotorSim(
-          LinearSystemId.createDCMotorSystem(Turning.SIM.kV(), Turning.SIM.kA()),
+          Models.singleJointedArmFromSysId(Turning.SIM.kV(), Turning.SIM.kA()), // TODO: might be evil?
           DCMotor.getKrakenX60(1));
 
   private final PIDController turnFeedback =
