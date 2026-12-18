@@ -98,8 +98,8 @@ class SwerveTest {
             .run(
                 () ->
                     drive.setChassisVelocities(
-                        ChassisVelocities.toRobotRelative(
-                            xVelocitySetpoint, yVelocitySetpoint, 0, drive.heading()),
+                        new ChassisVelocities(
+                            xVelocitySetpoint, yVelocitySetpoint, 0).toRobotRelative(drive.heading()),
                         ControlMode.CLOSED_LOOP_VELOCITY))
             .withName(name);
 
