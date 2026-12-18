@@ -261,40 +261,40 @@ public final class FaultLogger {
    */
   public static void register(SparkBase spark) {
     register(
-        () -> spark.getFaults().other,
+        () -> spark.getFaults().get().other,
         SparkUtils.name(spark),
         "other strange error",
         FaultType.ERROR);
     register(
-        () -> spark.getFaults().motorType,
+        () -> spark.getFaults().get().motorType,
         SparkUtils.name(spark),
         "motor type error",
         FaultType.ERROR);
     register(
-        () -> spark.getFaults().sensor, SparkUtils.name(spark), "sensor error", FaultType.ERROR);
-    register(() -> spark.getFaults().can, SparkUtils.name(spark), "CAN error", FaultType.ERROR);
+        () -> spark.getFaults().get().sensor, SparkUtils.name(spark), "sensor error", FaultType.ERROR);
+    register(() -> spark.getFaults().get().can, SparkUtils.name(spark), "CAN error", FaultType.ERROR);
     register(
-        () -> spark.getFaults().temperature,
+        () -> spark.getFaults().get().temperature,
         SparkUtils.name(spark),
         "temperature error",
         FaultType.ERROR);
     register(
-        () -> spark.getFaults().gateDriver,
+        () -> spark.getFaults().get().gateDriver,
         SparkUtils.name(spark),
         "gate driver error",
         FaultType.ERROR);
     register(
-        () -> spark.getFaults().escEeprom,
+        () -> spark.getFaults().get().escEeprom,
         SparkUtils.name(spark),
         "escEeprom? error",
         FaultType.ERROR);
     register(
-        () -> spark.getFaults().firmware,
+        () -> spark.getFaults().get().firmware,
         SparkUtils.name(spark),
         "firmware error",
         FaultType.ERROR);
     register(
-        () -> spark.getMotorTemperature() > 100,
+        () -> spark.getMotorTemperature().get() > 100,
         SparkUtils.name(spark),
         "motor above 100°C",
         FaultType.WARNING);
