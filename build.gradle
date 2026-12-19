@@ -1,3 +1,5 @@
+// TODO: compare to https://github.com/wpilibsuite/allwpilib/blob/main/build.gradle
+
 plugins {
     id "java"
     id "application"
