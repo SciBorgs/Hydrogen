@@ -1,8 +1,8 @@
 package org.sciborgs1155.lib;
 
+import java.util.function.BooleanSupplier;
 import org.wpilib.epilogue.Logged;
 import org.wpilib.hardware.discrete.DigitalInput;
-import java.util.function.BooleanSupplier;
 
 /**
  * A beambreak wrapper that contains two main elements: 1. A BooleanSupplier detailing the

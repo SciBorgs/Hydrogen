@@ -4,14 +4,14 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.sciborgs1155.lib.UnitTestingUtil.setupTests;
 
-import org.wpilib.networktables.BooleanEntry;
-import org.wpilib.networktables.DoubleEntry;
-import org.wpilib.networktables.IntegerEntry;
-import org.wpilib.networktables.StringEntry;
 import java.util.ArrayList;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.wpilib.networktables.BooleanEntry;
+import org.wpilib.networktables.DoubleEntry;
+import org.wpilib.networktables.IntegerEntry;
+import org.wpilib.networktables.StringEntry;
 
 final class TuningTest {
 

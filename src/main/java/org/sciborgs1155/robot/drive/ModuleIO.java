@@ -1,9 +1,9 @@
 package org.sciborgs1155.robot.drive;
 
+import org.sciborgs1155.robot.drive.DriveConstants.ControlMode;
 import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.math.kinematics.SwerveModulePosition;
 import org.wpilib.math.kinematics.SwerveModuleVelocity;
-import org.sciborgs1155.robot.drive.DriveConstants.ControlMode;
 
 /** Generalized hardware internals for a swerve module */
 public interface ModuleIO extends AutoCloseable {

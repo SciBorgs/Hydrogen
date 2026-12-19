@@ -1,33 +1,19 @@
 package org.sciborgs1155.robot;
 
-import static org.wpilib.units.Units.MetersPerSecond;
-import static org.wpilib.units.Units.MetersPerSecondPerSecond;
-import static org.wpilib.units.Units.RadiansPerSecond;
-import static org.wpilib.units.Units.Second;
-import static org.wpilib.units.Units.Seconds;
-import static org.wpilib.command2.button.RobotModeTriggers.*;
 import static org.sciborgs1155.lib.LoggingUtils.log;
 import static org.sciborgs1155.robot.Constants.DEADBAND;
 import static org.sciborgs1155.robot.Constants.PDH_CANPORT;
 import static org.sciborgs1155.robot.Constants.PERIOD;
 import static org.sciborgs1155.robot.Constants.TUNING;
 import static org.sciborgs1155.robot.drive.DriveConstants.*;
+import static org.wpilib.command2.button.RobotModeTriggers.*;
+import static org.wpilib.units.Units.MetersPerSecond;
+import static org.wpilib.units.Units.MetersPerSecondPerSecond;
+import static org.wpilib.units.Units.RadiansPerSecond;
+import static org.wpilib.units.Units.Second;
+import static org.wpilib.units.Units.Seconds;
 
 import com.ctre.phoenix6.SignalLogger;
-import org.wpilib.epilogue.Epilogue;
-import org.wpilib.epilogue.Logged;
-import org.wpilib.epilogue.NotLogged;
-import org.wpilib.math.geometry.Pose3d;
-import org.wpilib.system.DataLogManager;
-import org.wpilib.driverstation.GenericHID.RumbleType;
-import org.wpilib.driverstation.internal.DriverStationBackend;
-import org.wpilib.hardware.power.PowerDistribution;
-import org.wpilib.system.RobotController;
-import org.wpilib.tunable.Selectable;
-import org.wpilib.command2.Command;
-import org.wpilib.command2.CommandScheduler;
-import org.wpilib.command2.Commands;
-import org.wpilib.command2.button.CommandXboxController;
 import java.util.Arrays;
 import java.util.Set;
 import org.littletonrobotics.urcl.URCL;
@@ -40,6 +26,20 @@ import org.sciborgs1155.robot.Ports.OI;
 import org.sciborgs1155.robot.commands.Autos;
 import org.sciborgs1155.robot.drive.Drive;
 import org.sciborgs1155.robot.vision.Vision;
+import org.wpilib.command2.Command;
+import org.wpilib.command2.CommandScheduler;
+import org.wpilib.command2.Commands;
+import org.wpilib.command2.button.CommandXboxController;
+import org.wpilib.driverstation.GenericHID.RumbleType;
+import org.wpilib.driverstation.internal.DriverStationBackend;
+import org.wpilib.epilogue.Epilogue;
+import org.wpilib.epilogue.Logged;
+import org.wpilib.epilogue.NotLogged;
+import org.wpilib.hardware.power.PowerDistribution;
+import org.wpilib.math.geometry.Pose3d;
+import org.wpilib.system.DataLogManager;
+import org.wpilib.system.RobotController;
+import org.wpilib.tunable.Selectable;
 
 /**
  * This class is where the bulk of the robot should be declared. Since Command-based is a
@@ -101,16 +101,13 @@ public class Robot extends CommandRobot {
               log(
                   "/Robot/camera transforms",
                   Arrays.stream(vision.cameraTransforms())
-                      .map(
-                          t ->
-                              new Pose3d(
-                                  drive
-                                      .pose3d()
-                                      .getTranslation()
-                                      .plus(
-                                          t.getTranslation()
-                                              .rotateBy(drive.pose3d().getRotation())),
-                                  t.getRotation().rotateBy(drive.pose3d().getRotation())))
+                      .map(t ->
+                          new Pose3d(
+                              drive
+                                  .pose3d()
+                                  .getTranslation()
+                                  .plus(t.getTranslation().rotateBy(drive.pose3d().getRotation())),
+                              t.getRotation().rotateBy(drive.pose3d().getRotation())))
                       .toArray(Pose3d[]::new),
                   Pose3d.struct),
           PERIOD.in(Seconds));
@@ -123,7 +120,7 @@ public class Robot extends CommandRobot {
                 vision.estimatedGlobalPoses(drive.gyroHeading(), disabled().getAsBoolean())),
         PERIOD.in(Seconds));
 
-    RobotController.setBrownoutVoltages(6.0, 8.0); // TODO: magic numbers for now 
+    RobotController.setBrownoutVoltages(6.0, 8.0); // TODO: magic numbers for now
 
     if (isReal()) {
       URCL.start();
@@ -212,11 +209,10 @@ public class Robot extends CommandRobot {
               operator.getHID().setRumble(rumbleType, strength);
             })
         .andThen(Commands.waitSeconds(0.3))
-        .finallyDo(
-            () -> {
-              driver.getHID().setRumble(rumbleType, 0);
-              operator.getHID().setRumble(rumbleType, 0);
-            });
+        .finallyDo(() -> {
+          driver.getHID().setRumble(rumbleType, 0);
+          operator.getHID().setRumble(rumbleType, 0);
+        });
   }
 
   /** Performs a systems check */

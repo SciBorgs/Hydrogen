@@ -1,28 +1,27 @@
 package org.sciborgs1155.robot;
 
-import static org.wpilib.units.Units.*;
 import static org.sciborgs1155.robot.Constants.alliance;
+import static org.wpilib.units.Units.*;
 
+import org.wpilib.driverstation.Alliance;
 import org.wpilib.fields.Field;
 import org.wpilib.fields.Fields;
-import org.wpilib.math.linalg.VecBuilder;
-import org.wpilib.math.linalg.Vector;
 import org.wpilib.math.geometry.Pose2d;
 import org.wpilib.math.geometry.Pose3d;
 import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.math.geometry.Transform2d;
 import org.wpilib.math.geometry.Translation2d;
+import org.wpilib.math.linalg.VecBuilder;
+import org.wpilib.math.linalg.Vector;
 import org.wpilib.math.numbers.N2;
 import org.wpilib.math.util.Units;
 import org.wpilib.units.measure.Distance;
-import org.wpilib.driverstation.Alliance;
 
 public final class FieldConstants {
   // Origin at corner of blue alliance side of field
 
   // AprilTag related constants
-  public static final Field FIELD_LAYOUT =
-      Field.loadField(Fields.DEFAULT_FIELD);
+  public static final Field FIELD_LAYOUT = Field.loadField(Fields.DEFAULT_FIELD);
   public static final int TAG_COUNT = FIELD_LAYOUT.getTags().size();
   public static final double TAG_WIDTH = Units.inchesToMeters(6.5);
 

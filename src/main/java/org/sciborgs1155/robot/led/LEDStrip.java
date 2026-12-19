@@ -1,25 +1,24 @@
 package org.sciborgs1155.robot.led;
 
-import static org.wpilib.units.Units.MetersPerSecond;
-import static org.wpilib.units.Units.Seconds;
 import static org.sciborgs1155.lib.LoggingUtils.log;
 import static org.sciborgs1155.robot.Ports.LEDs.LED_PORT;
 import static org.sciborgs1155.robot.led.LEDConstants.LED_LENGTH;
 import static org.sciborgs1155.robot.led.LEDConstants.LED_SPACING;
+import static org.wpilib.units.Units.MetersPerSecond;
+import static org.wpilib.units.Units.Seconds;
 
-import org.wpilib.math.util.MathUtil;
-import org.wpilib.hardware.led.AddressableLED;
-import org.wpilib.hardware.led.AddressableLEDBuffer;
-import org.wpilib.driverstation.Alliance;
-import org.wpilib.hardware.led.LEDPattern;
-import org.wpilib.system.RobotController;
-import org.wpilib.util.Color;
-import org.wpilib.command2.Command;
-import org.wpilib.command2.SubsystemBase;
 import java.util.Optional;
 import java.util.function.BooleanSupplier;
 import java.util.function.DoubleSupplier;
 import org.sciborgs1155.robot.Constants;
+import org.wpilib.command2.Command;
+import org.wpilib.command2.SubsystemBase;
+import org.wpilib.driverstation.Alliance;
+import org.wpilib.hardware.led.AddressableLED;
+import org.wpilib.hardware.led.AddressableLEDBuffer;
+import org.wpilib.hardware.led.LEDPattern;
+import org.wpilib.system.RobotController;
+import org.wpilib.util.Color;
 
 public class LEDStrip extends SubsystemBase implements AutoCloseable {
   private static final AddressableLED LED = new AddressableLED(LED_PORT);
@@ -50,11 +49,10 @@ public class LEDStrip extends SubsystemBase implements AutoCloseable {
     inverted = invert;
     selfBuffer = new AddressableLEDBuffer(end - start + 1);
     setDefaultCommand(
-        run(
-            () ->
-                update(
-                    LEDPattern.rainbow(225, 225)
-                        .scrollAtAbsoluteVelocity(MetersPerSecond.of(0.5), LED_SPACING))));
+        run(() ->
+            update(
+                LEDPattern.rainbow(225, 225)
+                    .scrollAtAbsoluteVelocity(MetersPerSecond.of(0.5), LED_SPACING))));
   }
 
   /** Rainbow LEDs, scrolling at 0.5 m/s. Very cool. */
@@ -65,7 +63,8 @@ public class LEDStrip extends SubsystemBase implements AutoCloseable {
   /** Rainbow LEDs, scrolling at 0.5 m/s. Very cool. */
   public Command rainbow() {
     return set(
-        LEDPattern.rainbow(225, 225).scrollAtAbsoluteVelocity(MetersPerSecond.of(0.5), LED_SPACING));
+        LEDPattern.rainbow(225, 225)
+            .scrollAtAbsoluteVelocity(MetersPerSecond.of(0.5), LED_SPACING));
   }
 
   /**
@@ -110,10 +109,9 @@ public class LEDStrip extends SubsystemBase implements AutoCloseable {
     return set(
         LEDPattern.gradient(LEDPattern.GradientType.CONTINUOUS, Color.GREEN, Color.YELLOW)
             .mask(
-                LEDPattern.progressMaskLayer(
-                    () ->
-                        Math.sin(RobotController.getMeasureTime().in(Seconds) * Math.PI * 2) / 3
-                            + 0.5)));
+                LEDPattern.progressMaskLayer(() ->
+                    Math.sin(RobotController.getMeasureTime().in(Seconds) * Math.PI * 2) / 3
+                        + 0.5)));
   }
 
   /** An alernating pattern of a given color and black that is scrolled through. */
@@ -127,8 +125,7 @@ public class LEDStrip extends SubsystemBase implements AutoCloseable {
   public Command autos() {
     if (Constants.alliance() == Alliance.RED) {
       return set(
-          LEDPattern.gradient(
-                  LEDPattern.GradientType.CONTINUOUS, Color.FIRST_RED, Color.ORANGE_RED)
+          LEDPattern.gradient(LEDPattern.GradientType.CONTINUOUS, Color.FIRST_RED, Color.ORANGE_RED)
               .breathe(Seconds.of(1)));
     } else {
       return set(
@@ -176,9 +173,7 @@ public class LEDStrip extends SubsystemBase implements AutoCloseable {
           error.getAsDouble() < tolerance
               ? Color.AQUA
               : Color.fromHSV(
-                  (int) Math.clamp(Math.round((1 - error.getAsDouble()) * 45), 0, 50),
-                  255,
-                  255);
+                  Math.clamp(Math.round((1 - error.getAsDouble()) * 45), 0, 50), 255, 255);
       int bufLen = reader.getLength();
       for (int i = 0; i < bufLen; i++) {
         writer.setLED(i, color);

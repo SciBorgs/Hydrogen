@@ -4,19 +4,18 @@ import static org.wpilib.units.Units.Degrees;
 import static org.wpilib.units.Units.Inches;
 import static org.wpilib.units.Units.Meters;
 
-import org.wpilib.math.linalg.Matrix;
-import org.wpilib.math.linalg.VecBuilder;
-import org.wpilib.fields.FieldTag;
-import org.wpilib.math.geometry.Rotation3d;
-import org.wpilib.math.geometry.Transform3d;
-import org.wpilib.math.numbers.N1;
-import org.wpilib.math.numbers.N3;
-
 import java.util.List;
 import java.util.Set;
 import org.photonvision.PhotonPoseEstimator.PoseStrategy;
 import org.sciborgs1155.robot.FieldConstants;
 import org.sciborgs1155.robot.vision.Vision.CameraConfig;
+import org.wpilib.fields.FieldTag;
+import org.wpilib.math.geometry.Rotation3d;
+import org.wpilib.math.geometry.Transform3d;
+import org.wpilib.math.linalg.Matrix;
+import org.wpilib.math.linalg.VecBuilder;
+import org.wpilib.math.numbers.N1;
+import org.wpilib.math.numbers.N3;
 
 public final class VisionConstants {
 

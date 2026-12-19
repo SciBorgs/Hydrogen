@@ -1,7 +1,7 @@
 package org.sciborgs1155.lib;
 
-import org.wpilib.framework.TimedRobot;
 import org.wpilib.command2.CommandScheduler;
+import org.wpilib.framework.TimedRobot;
 
 /**
  * @see https://github.com/wpilibsuite/allwpilib/pull/5939

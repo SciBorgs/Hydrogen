@@ -1,9 +1,10 @@
 package org.sciborgs1155.robot.drive;
 
-import static org.wpilib.units.Units.*;
 import static java.lang.Math.PI;
+import static org.wpilib.units.Units.*;
 
 import com.ctre.phoenix6.signals.SensorDirectionValue;
+import java.util.List;
 import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.math.geometry.Rotation3d;
 import org.wpilib.math.geometry.Translation2d;
@@ -15,7 +16,6 @@ import org.wpilib.units.measure.Distance;
 import org.wpilib.units.measure.LinearAcceleration;
 import org.wpilib.units.measure.LinearVelocity;
 import org.wpilib.units.measure.Time;
-import java.util.List;
 
 /**
  * Constants for our 2026 Swerve X2t drivetrain! All fields in this file should be updated for the
@@ -151,8 +151,7 @@ public final class DriveConstants {
       public static final Current SUPPLY_LIMIT = Amps.of(70);
 
       // TODO these factors are for SparkModule only!
-      public static final Distance POSITION_FACTOR = CIRCUMFERENCE.times(GEARING);
-      public static final LinearVelocity VELOCITY_FACTOR = POSITION_FACTOR.per(Minute);
+      public static final double CONVERSION_FACTOR = CIRCUMFERENCE.in(Meters) * GEARING;
 
       public static final Current CURRENT_LIMIT = Amps.of(80);
 
@@ -180,8 +179,7 @@ public final class DriveConstants {
       public static final double ENCODER_GEARING = 1.0;
 
       // TODO these factors are for SparkModule only!
-      public static final Angle POSITION_FACTOR = Rotations.of(ENCODER_GEARING);
-      public static final AngularVelocity VELOCITY_FACTOR = POSITION_FACTOR.per(Minute);
+      public static final double CONVERSION_FACTOR = ENCODER_GEARING;
 
       // TODO Must match the turn motor's positive direction at the module output shaft.
       // TODO Verify on bench: rotate module clockwise — if encoder reads negative, flip to

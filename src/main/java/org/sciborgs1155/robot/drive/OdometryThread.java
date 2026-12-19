@@ -1,19 +1,19 @@
 package org.sciborgs1155.robot.drive;
 
+import static org.sciborgs1155.robot.Constants.DRIVE_BUS;
+import static org.sciborgs1155.robot.Constants.ODOMETRY_PERIOD;
 import static org.wpilib.units.Units.Milliseconds;
 import static org.wpilib.units.Units.Seconds;
-import static org.sciborgs1155.robot.Constants.DRIVE_CANIVORE;
-import static org.sciborgs1155.robot.Constants.ODOMETRY_PERIOD;
 
 import com.ctre.phoenix6.BaseStatusSignal;
 import com.ctre.phoenix6.StatusSignal;
-import org.wpilib.units.measure.Angle;
-import org.wpilib.system.RobotController;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Queue;
 import java.util.concurrent.ArrayBlockingQueue;
 import java.util.function.DoubleSupplier;
+import org.wpilib.system.RobotController;
+import org.wpilib.units.measure.Angle;
 
 /**
  * A class for faster Talon Odometry using a faster thread.
@@ -27,7 +27,7 @@ public class OdometryThread implements Runnable {
   private final List<Queue<Double>> otherQueues = new ArrayList<>();
   private final List<Queue<Double>> timestampQueues = new ArrayList<>();
 
-  private static boolean isCANFD = DRIVE_CANIVORE.isNetworkFD();
+  private static boolean isCANFD = DRIVE_BUS.isNetworkFD();
   private static OdometryThread instance;
 
   private Thread thread;

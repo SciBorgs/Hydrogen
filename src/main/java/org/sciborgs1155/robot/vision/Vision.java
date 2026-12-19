@@ -1,18 +1,9 @@
 package org.sciborgs1155.robot.vision;
 
 import static org.sciborgs1155.lib.LoggingUtils.*;
+import static org.sciborgs1155.robot.Constants.FIELD;
 import static org.sciborgs1155.robot.vision.VisionConstants.*;
 
-import org.wpilib.epilogue.Logged;
-import org.wpilib.math.linalg.Matrix;
-import org.wpilib.math.linalg.VecBuilder;
-import org.wpilib.math.geometry.Pose2d;
-import org.wpilib.math.geometry.Pose3d;
-import org.wpilib.math.geometry.Rotation2d;
-import org.wpilib.math.geometry.Transform3d;
-import org.wpilib.math.numbers.N1;
-import org.wpilib.math.numbers.N3;
-import org.wpilib.system.Timer;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -34,6 +25,16 @@ import org.sciborgs1155.lib.FaultLogger;
 import org.sciborgs1155.lib.Tracer;
 import org.sciborgs1155.robot.FieldConstants;
 import org.sciborgs1155.robot.Robot;
+import org.wpilib.epilogue.Logged;
+import org.wpilib.math.geometry.Pose2d;
+import org.wpilib.math.geometry.Pose3d;
+import org.wpilib.math.geometry.Rotation2d;
+import org.wpilib.math.geometry.Transform3d;
+import org.wpilib.math.linalg.Matrix;
+import org.wpilib.math.linalg.VecBuilder;
+import org.wpilib.math.numbers.N1;
+import org.wpilib.math.numbers.N3;
+import org.wpilib.system.Timer;
 
 @Logged
 public class Vision {
@@ -81,6 +82,7 @@ public class Vision {
 
     for (int i = 0; i < configs.length; i++) {
       PhotonCamera camera = new PhotonCamera(configs[i].name());
+      // TODO: wait for later photon vendordeps to come out
       PhotonPoseEstimator estimator = new PhotonPoseEstimator(TAG_LAYOUT, configs[i].robotToCam());
 
       cameras[i] = camera;
@@ -166,16 +168,14 @@ public class Vision {
           var change = unreadChanges.get(j);
           // THIS NEGATES PITCH!!!
           if (Objects.equals(cameras[i].getName(), "example camera")) {
-            change.targets.forEach(
-                t -> {
-                  t.pitch = -t.pitch;
-                });
+            change.targets.forEach(t -> {
+              t.pitch = -t.pitch;
+            });
             change.multitagResult =
-                change.multitagResult.filter(
-                    r ->
-                        r.fiducialIDsUsed.stream()
-                            .map(id -> !UNREPUTABLE_TAGS.contains((int) id))
-                            .reduce(true, (a, b) -> a && b));
+                change.multitagResult.filter(r ->
+                    r.fiducialIDsUsed.stream()
+                        .map(id -> !UNREPUTABLE_TAGS.contains((int) id))
+                        .reduce(true, (a, b) -> a && b));
           }
           // remove ambiguity
           change.targets =
@@ -188,29 +188,27 @@ public class Vision {
           log("Robot/vision/ " + name + " estimates present", estimate.isPresent());
 
           estimate
-              .filter(
-                  f -> {
-                    boolean valid =
-                        FieldConstants.inField(f.estimatedPose)
-                            && Math.abs(f.estimatedPose.getZ()) < MAX_HEIGHT
-                            && Math.abs(f.estimatedPose.getRotation().getX()) < MAX_ANGLE
-                            && Math.abs(f.estimatedPose.getRotation().getY()) < MAX_ANGLE;
-                    if (valid) {
-                      log("Robot/vision/valid poses/ " + name, f.estimatedPose, Pose3d.struct);
-                    } else {
-                      filteredEstimates.add(f.estimatedPose);
-                      log("Robot/vision/filtered poses/ " + name, f.estimatedPose, Pose3d.struct);
-                    }
-                    return valid;
-                  })
-              .ifPresent(
-                  e ->
-                      estimates.add(
-                          new PoseEstimate(
-                              e,
-                              overtrust
-                                  ? SUPERTRUST_TAG_STD_DEVS
-                                  : estimationStdDevs(e.estimatedPose.toPose2d(), change))));
+              .filter(f -> {
+                boolean valid =
+                    FieldConstants.inField(f.estimatedPose)
+                        && Math.abs(f.estimatedPose.getZ()) < MAX_HEIGHT
+                        && Math.abs(f.estimatedPose.getRotation().getX()) < MAX_ANGLE
+                        && Math.abs(f.estimatedPose.getRotation().getY()) < MAX_ANGLE;
+                if (valid) {
+                  log("Robot/vision/valid poses/ " + name, f.estimatedPose, Pose3d.struct);
+                } else {
+                  filteredEstimates.add(f.estimatedPose);
+                  log("Robot/vision/filtered poses/ " + name, f.estimatedPose, Pose3d.struct);
+                }
+                return valid;
+              })
+              .ifPresent(e ->
+                  estimates.add(
+                      new PoseEstimate(
+                          e,
+                          overtrust
+                              ? SUPERTRUST_TAG_STD_DEVS
+                              : estimationStdDevs(e.estimatedPose.toPose2d(), change))));
         }
       }
     }
@@ -289,15 +287,15 @@ public class Vision {
     return Arrays.stream(lastResults)
         .flatMap(c -> c.targets.stream())
         .map(PhotonTrackedTarget::getFiducialId)
-        .map(TAG_LAYOUT::getTagPose)
+        .map(FIELD::getTagPose)
         .map(Optional::get)
         .toArray(Pose3d[]::new);
   }
 
   /**
    * The standard deviations of the estimated pose from {@link #getEstimatedGlobalPose()}, for use
-   * with {@link org.wpilib.math.estimator.SwerveDrivePoseEstimator SwerveDrivePoseEstimator}.
-   * This should only be used when there are targets visible.
+   * with {@link org.wpilib.math.estimator.SwerveDrivePoseEstimator SwerveDrivePoseEstimator}. This
+   * should only be used when there are targets visible.
    *
    * @param estimatedPose The estimated pose to guess standard deviations for.
    */
@@ -308,7 +306,7 @@ public class Vision {
     double avgDist = 0;
     double avgWeight = 0;
     for (var tgt : targets) {
-      var tagPose = TAG_LAYOUT.getTagPose(tgt.getFiducialId());
+      Optional<Pose3d> tagPose = FIELD.getTagPose(tgt.getFiducialId());
       if (tagPose.isEmpty()) continue;
       avgDist +=
           tagPose.get().toPose2d().getTranslation().getDistance(estimatedPose.getTranslation());

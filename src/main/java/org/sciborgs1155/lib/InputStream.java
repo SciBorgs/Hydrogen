@@ -1,12 +1,12 @@
 package org.sciborgs1155.lib;
 
-import org.wpilib.math.util.MathUtil;
-import org.wpilib.math.filter.LinearFilter;
-import org.wpilib.math.filter.SlewRateLimiter;
-import org.wpilib.networktables.DoublePublisher;
-import org.wpilib.networktables.NetworkTableInstance;
 import java.util.function.DoubleSupplier;
 import java.util.function.DoubleUnaryOperator;
+import org.wpilib.math.filter.LinearFilter;
+import org.wpilib.math.filter.SlewRateLimiter;
+import org.wpilib.math.util.MathUtil;
+import org.wpilib.networktables.DoublePublisher;
+import org.wpilib.networktables.NetworkTableInstance;
 
 /**
  * A functional interface to aid in modifying double suppliers, such as from a joystick.

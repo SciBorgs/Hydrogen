@@ -2,12 +2,12 @@ package org.sciborgs1155.lib;
 
 import static org.wpilib.units.Units.Seconds;
 
-import org.wpilib.hardware.hal.HAL;
-import org.wpilib.units.measure.Time;
-import org.wpilib.simulation.DriverStationSim;
-import org.wpilib.simulation.SimHooks;
 import org.wpilib.command2.Command;
 import org.wpilib.command2.CommandScheduler;
+import org.wpilib.hardware.hal.HAL;
+import org.wpilib.simulation.DriverStationSim;
+import org.wpilib.simulation.SimHooks;
+import org.wpilib.units.measure.Time;
 
 public final class UnitTestingUtil {
   public static final Time TICK_RATE = Seconds.of(0.02);

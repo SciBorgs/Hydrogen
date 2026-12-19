@@ -5,13 +5,9 @@ import com.ctre.phoenix6.Orchestra;
 import com.ctre.phoenix6.StatusSignal;
 import com.ctre.phoenix6.configs.AudioConfigs;
 import com.ctre.phoenix6.hardware.TalonFX;
-import org.wpilib.driverstation.MatchState;
-import org.wpilib.driverstation.RobotState;
-import org.wpilib.driverstation.Alliance;
-import org.wpilib.driverstation.MatchType;
-import org.wpilib.driverstation.DriverStationErrors;
 import java.util.ArrayList;
 import java.util.List;
+import org.wpilib.driverstation.DriverStationErrors;
 
 public final class TalonUtils {
   private static final Orchestra ORCHESTRA = new Orchestra();

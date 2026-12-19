@@ -1,8 +1,8 @@
 package org.sciborgs1155.robot.drive;
 
-import org.wpilib.math.linalg.Vector;
 import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.math.geometry.Rotation3d;
+import org.wpilib.math.linalg.Vector;
 import org.wpilib.math.numbers.N2;
 
 /** Generalized gyroscope. Pigeon2, Navx, and SimGyro are to be implemented. */

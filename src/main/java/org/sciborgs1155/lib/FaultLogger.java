@@ -7,21 +7,6 @@ import com.ctre.phoenix6.hardware.TalonFX;
 import com.reduxrobotics.canandgyro.Canandgyro;
 import com.revrobotics.REVLibError;
 import com.revrobotics.spark.SparkBase;
-import com.revrobotics.spark.SparkBase.Faults;
-
-import org.wpilib.hardware.hal.PowerDistributionFaults;
-import org.wpilib.networktables.NetworkTable;
-import org.wpilib.networktables.NetworkTableInstance;
-import org.wpilib.networktables.StringArrayPublisher;
-import org.wpilib.driverstation.MatchState;
-import org.wpilib.driverstation.RobotState;
-import org.wpilib.driverstation.Alliance;
-import org.wpilib.driverstation.MatchType;
-import org.wpilib.driverstation.DriverStationErrors;
-import org.wpilib.hardware.rotation.DutyCycleEncoder;
-import org.wpilib.hardware.power.PowerDistribution;
-import org.wpilib.command2.Command;
-import org.wpilib.command2.Commands;
 import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -34,6 +19,15 @@ import java.util.function.DoubleSupplier;
 import java.util.function.Supplier;
 import org.photonvision.PhotonCamera;
 import org.sciborgs1155.robot.Ports;
+import org.wpilib.command2.Command;
+import org.wpilib.command2.Commands;
+import org.wpilib.driverstation.DriverStationErrors;
+import org.wpilib.hardware.hal.PowerDistributionFaults;
+import org.wpilib.hardware.power.PowerDistribution;
+import org.wpilib.hardware.rotation.DutyCycleEncoder;
+import org.wpilib.networktables.NetworkTable;
+import org.wpilib.networktables.NetworkTableInstance;
+import org.wpilib.networktables.StringArrayPublisher;
 
 /**
  * FaultLogger allows for faults to be logged and displayed.
@@ -205,12 +199,11 @@ public final class FaultLogger {
    */
   public static Command reportTrue(
       BooleanSupplier condition, String faultName, Supplier<String> description) {
-    return Commands.runOnce(
-        () ->
-            report(
-                faultName,
-                (condition.getAsBoolean() ? "success! " : "") + description.get(),
-                condition.getAsBoolean() ? FaultType.INFO : FaultType.WARNING));
+    return Commands.runOnce(() ->
+        report(
+            faultName,
+            (condition.getAsBoolean() ? "success! " : "") + description.get(),
+            condition.getAsBoolean() ? FaultType.INFO : FaultType.WARNING));
   }
 
   /**
@@ -221,12 +214,11 @@ public final class FaultLogger {
    */
   public static Command reportEquals(
       String faultName, DoubleSupplier expected, DoubleSupplier actual, double delta) {
-    return Commands.runOnce(
-        () ->
-            reportTrue(
-                () -> Math.abs(expected.getAsDouble() - actual.getAsDouble()) <= delta,
-                faultName,
-                () -> "expected: " + expected.getAsDouble() + "; actual: " + actual.getAsDouble()));
+    return Commands.runOnce(() ->
+        reportTrue(
+            () -> Math.abs(expected.getAsDouble() - actual.getAsDouble()) <= delta,
+            faultName,
+            () -> "expected: " + expected.getAsDouble() + "; actual: " + actual.getAsDouble()));
   }
 
   /**
@@ -247,11 +239,10 @@ public final class FaultLogger {
    */
   public static void register(
       BooleanSupplier condition, String name, String description, FaultType type) {
-    register(
-        () ->
-            condition.getAsBoolean()
-                ? Optional.of(new Fault(name, description, type))
-                : Optional.empty());
+    register(() ->
+        condition.getAsBoolean()
+            ? Optional.of(new Fault(name, description, type))
+            : Optional.empty());
   }
 
   /**
@@ -271,8 +262,12 @@ public final class FaultLogger {
         "motor type error",
         FaultType.ERROR);
     register(
-        () -> spark.getFaults().get().sensor, SparkUtils.name(spark), "sensor error", FaultType.ERROR);
-    register(() -> spark.getFaults().get().can, SparkUtils.name(spark), "CAN error", FaultType.ERROR);
+        () -> spark.getFaults().get().sensor,
+        SparkUtils.name(spark),
+        "sensor error",
+        FaultType.ERROR);
+    register(
+        () -> spark.getFaults().get().can, SparkUtils.name(spark), "CAN error", FaultType.ERROR);
     register(
         () -> spark.getFaults().get().temperature,
         SparkUtils.name(spark),
@@ -367,17 +362,15 @@ public final class FaultLogger {
   public static void register(PowerDistribution powerDistribution) {
     var fields = PowerDistributionFaults.class.getFields();
     for (Field fault : fields) {
-      register(
-          () -> {
-            try {
-              if (fault.getBoolean(powerDistribution.getFaults())) {
-                return Optional.of(
-                    new Fault("Power Distribution", fault.getName(), FaultType.ERROR));
-              }
-            } catch (Exception ignored) {
-            }
-            return Optional.empty();
-          });
+      register(() -> {
+        try {
+          if (fault.getBoolean(powerDistribution.getFaults())) {
+            return Optional.of(new Fault("Power Distribution", fault.getName(), FaultType.ERROR));
+          }
+        } catch (Exception ignored) {
+        }
+        return Optional.empty();
+      });
     }
   }
 

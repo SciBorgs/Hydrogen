@@ -1,22 +1,22 @@
 package org.sciborgs1155.robot.drive;
 
-import static org.wpilib.units.Units.Seconds;
-import static org.sciborgs1155.robot.Constants.DRIVE_CANIVORE;
+import static org.sciborgs1155.robot.Constants.DRIVE_BUS;
 import static org.sciborgs1155.robot.Constants.PERIOD;
 import static org.sciborgs1155.robot.Ports.Drive.GYRO;
+import static org.wpilib.units.Units.Seconds;
 
 import com.ctre.phoenix6.hardware.Pigeon2;
-import org.wpilib.math.linalg.VecBuilder;
-import org.wpilib.math.linalg.Vector;
-import org.wpilib.math.geometry.Rotation2d;
-import org.wpilib.math.geometry.Rotation3d;
-import org.wpilib.math.numbers.N2;
 import java.util.Queue;
 import org.sciborgs1155.lib.FaultLogger;
+import org.wpilib.math.geometry.Rotation2d;
+import org.wpilib.math.geometry.Rotation3d;
+import org.wpilib.math.linalg.VecBuilder;
+import org.wpilib.math.linalg.Vector;
+import org.wpilib.math.numbers.N2;
 
 /** GyroIO implementation for a Phoenix 2. */
 public class PigeonGyro implements GyroIO {
-  private final Pigeon2 gyro = new Pigeon2(GYRO, DRIVE_CANIVORE);
+  private final Pigeon2 gyro = new Pigeon2(GYRO, DRIVE_BUS);
 
   private final Queue<Double> position;
   private final Queue<Double> timestamp;

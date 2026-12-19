@@ -1,14 +1,5 @@
 package org.sciborgs1155.lib;
 
-import org.wpilib.networktables.DoublePublisher;
-import org.wpilib.networktables.NetworkTable;
-import org.wpilib.networktables.NetworkTableInstance;
-import org.wpilib.driverstation.MatchState;
-import org.wpilib.driverstation.RobotState;
-import org.wpilib.driverstation.Alliance;
-import org.wpilib.driverstation.MatchType;
-import org.wpilib.driverstation.DriverStationErrors;
-import org.wpilib.system.Timer;
 import java.lang.management.GarbageCollectorMXBean;
 import java.lang.management.ManagementFactory;
 import java.util.ArrayList;
@@ -17,6 +8,11 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Supplier;
+import org.wpilib.driverstation.DriverStationErrors;
+import org.wpilib.networktables.DoublePublisher;
+import org.wpilib.networktables.NetworkTable;
+import org.wpilib.networktables.NetworkTableInstance;
+import org.wpilib.system.Timer;
 
 /**
  * A utility class for tracing code execution time. Will put info to NetworkTables under the
@@ -235,8 +231,7 @@ public final class Tracer {
       var startData = state.mTraceStartTimes.get(stack);
       double gcTimeSinceStart = state.totalGCTime() - startData.mStartGCTotalTime;
       state.mGcTimeThisCycle += gcTimeSinceStart;
-      state.mTraceTimes.put(
-          stack, Timer.getTimestamp() - startData.mStartTime - gcTimeSinceStart);
+      state.mTraceTimes.put(stack, Timer.getTimestamp() - startData.mStartTime - gcTimeSinceStart);
     }
     if (state.mTraceStack.isEmpty()) {
       state.endCycle();

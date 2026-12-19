@@ -2,10 +2,10 @@ package org.sciborgs1155.robot.led;
 
 import static org.sciborgs1155.robot.led.LEDConstants.LED_LENGTH;
 
-import org.wpilib.util.Color;
-import org.wpilib.command2.Command;
 import java.util.function.BooleanSupplier;
 import java.util.function.DoubleSupplier;
+import org.wpilib.command2.Command;
+import org.wpilib.util.Color;
 
 // TODO: Update every year. Very important.
 /** Used to tell multiple LEDStrip to do things in a cleaner way. */

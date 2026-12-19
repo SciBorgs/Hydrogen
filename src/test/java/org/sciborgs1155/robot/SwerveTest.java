@@ -1,15 +1,10 @@
 package org.sciborgs1155.robot;
 
-import static org.wpilib.units.Units.Meters;
-import static org.wpilib.units.Units.Seconds;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.sciborgs1155.lib.UnitTestingUtil.*;
+import static org.wpilib.units.Units.Meters;
+import static org.wpilib.units.Units.Seconds;
 
-import org.wpilib.math.geometry.Pose2d;
-import org.wpilib.math.geometry.Rotation2d;
-import org.wpilib.math.geometry.Translation2d;
-import org.wpilib.math.kinematics.ChassisVelocities;
-import org.wpilib.command2.Command;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Disabled;
@@ -20,6 +15,11 @@ import org.sciborgs1155.robot.drive.DriveConstants.ControlMode;
 import org.sciborgs1155.robot.drive.DriveConstants.Translation;
 import org.sciborgs1155.robot.drive.NoGyro;
 import org.sciborgs1155.robot.drive.SimModule;
+import org.wpilib.command2.Command;
+import org.wpilib.math.geometry.Pose2d;
+import org.wpilib.math.geometry.Rotation2d;
+import org.wpilib.math.geometry.Translation2d;
+import org.wpilib.math.kinematics.ChassisVelocities;
 
 /** Swerve test. Currently incomplete and does nothing. */
 class SwerveTest {
@@ -68,11 +68,10 @@ class SwerveTest {
   void reachesAngularVelocity() {
     double omegaRadiansPerSecond = Math.random() * 2 - 1;
     run(
-        drive.run(
-            () ->
-                drive.setChassisVelocities(
-                    new ChassisVelocities(0, 0, omegaRadiansPerSecond),
-                    ControlMode.CLOSED_LOOP_VELOCITY)));
+        drive.run(() ->
+            drive.setChassisVelocities(
+                new ChassisVelocities(0, 0, omegaRadiansPerSecond),
+                ControlMode.CLOSED_LOOP_VELOCITY)));
     fastForward();
 
     ChassisVelocities chassisSpeed = drive.robotRelativeChassisVelocities();
@@ -95,12 +94,11 @@ class SwerveTest {
 
     Command c =
         drive
-            .run(
-                () ->
-                    drive.setChassisVelocities(
-                        new ChassisVelocities(
-                            xVelocitySetpoint, yVelocitySetpoint, 0).toRobotRelative(drive.heading()),
-                        ControlMode.CLOSED_LOOP_VELOCITY))
+            .run(() ->
+                drive.setChassisVelocities(
+                    new ChassisVelocities(xVelocitySetpoint, yVelocitySetpoint, 0)
+                        .toRobotRelative(drive.heading()),
+                    ControlMode.CLOSED_LOOP_VELOCITY))
             .withName(name);
 
     run(c);
@@ -132,16 +130,14 @@ class SwerveTest {
     runToCompletion(
         drive
             .assistedDrive(input::getX, input::getY, () -> 0, target)
-            .until(
-                () ->
-                    target.getTranslation().minus(drive.pose().getTranslation()).getNorm()
-                        < Translation.TOLERANCE.in(Meters))
+            .until(() ->
+                target.getTranslation().minus(drive.pose().getTranslation()).getNorm()
+                    < Translation.TOLERANCE.in(Meters))
             .withTimeout(Seconds.of(20)));
 
     Translation2d velocities =
         new Translation2d(
-            drive.fieldRelativeChassisVelocities().vx,
-            drive.fieldRelativeChassisVelocities().vy);
+            drive.fieldRelativeChassisVelocities().vx, drive.fieldRelativeChassisVelocities().vy);
 
     System.out.println("velocities: " + velocities);
 
@@ -149,7 +145,14 @@ class SwerveTest {
     System.out.println(velocities.getAngle());
     System.out.println(input.getAngle());
 
-    assertEquals(offset.getSin() > 0, velocities.getAngle().minus(input.getAngle()).getSin() > 0);
+    assertEquals(
+        offset.getSin() > 0,
+        velocities
+                .getAngle()
+                .orElse(Rotation2d.ZERO)
+                .minus(input.getAngle().orElse(Rotation2d.ZERO))
+                .getSin()
+            > 0);
 
     assertEquals(drive.pose().getRotation().getSin(), target.getRotation().getSin(), 0.05);
   }

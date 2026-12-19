@@ -2,7 +2,7 @@ plugins {
     id "java"
     id "application"
     id "org.wpilib.GradleRIO" version "2027.0.0-alpha-8"
-    id 'com.diffplug.spotless' version '6.24.0'
+    id 'com.diffplug.spotless' version '8.12.0'
     id 'pmd' // Static analysis
 }
 
@@ -102,9 +102,8 @@ dependencies {
     simulationRelease wpi.sim.enableRelease()
 
     // Junit testing
-    testImplementation 'org.junit.jupiter:junit-jupiter-api:5.11.4'
-    testImplementation 'org.junit.jupiter:junit-jupiter-params:5.11.4'
-    testRuntimeOnly 'org.junit.jupiter:junit-jupiter-engine:5.11.4'
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.10.1'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 
     // Gson
     // Remove this once choreolib changes get upstreamed
@@ -155,8 +154,8 @@ spotless {
         toggleOffOn()
         googleJavaFormat()
         removeUnusedImports()
-        indentWithTabs(2)
-        indentWithSpaces(2)
+        leadingSpacesToTabs(2)
+        leadingTabsToSpaces(2)
         trimTrailingWhitespace()
         endWithNewline()
     }
@@ -166,7 +165,7 @@ spotless {
             exclude '**/build/**', '**/build-*/**'
         }
         greclipse()
-        indentWithSpaces(4)
+        leadingTabsToSpaces(4)
         trimTrailingWhitespace()
         endWithNewline()
     }
@@ -177,7 +176,7 @@ spotless {
         }
         eclipseWtp('xml')
         trimTrailingWhitespace()
-        indentWithSpaces(2)
+        leadingTabsToSpaces(2)
         endWithNewline()
     }
     format 'misc', {
@@ -186,7 +185,7 @@ spotless {
             exclude '**/build/**', '**/build-*/**', '**/venv/**'
         }
         trimTrailingWhitespace()
-        indentWithSpaces(4)
+        leadingTabsToSpaces(4)
         endWithNewline()
     }
 }

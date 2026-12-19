@@ -4,7 +4,6 @@ import org.wpilib.epilogue.Epilogue;
 import org.wpilib.units.Measure;
 import org.wpilib.units.Unit;
 import org.wpilib.util.struct.Struct;
-import java.util.Collection;
 
 /**
  * A class that allows all epilogue logging methods to be simplified to
