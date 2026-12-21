@@ -4,9 +4,11 @@ import static edu.wpi.first.units.Units.*;
 
 import edu.wpi.first.units.measure.Angle;
 import edu.wpi.first.units.measure.AngularVelocity;
-import edu.wpi.first.units.measure.Voltage;
 
 import com.revrobotics.PersistMode;
+import static org.sciborgs1155.robot.Ports.Intake.INTAKE_MOTOR;
+import static org.sciborgs1155.robot.intake.IntakeConstants.*;
+
 import com.revrobotics.RelativeEncoder;
 import com.revrobotics.ResetMode;
 import com.revrobotics.spark.SparkFlex;
@@ -14,10 +16,9 @@ import com.revrobotics.spark.SparkLowLevel.MotorType;
 import com.revrobotics.spark.config.SparkBaseConfig.IdleMode;
 import com.revrobotics.spark.config.SparkFlexConfig;
 import org.sciborgs1155.lib.FaultLogger;
-import static org.sciborgs1155.robot.intake.IntakeConstants.*;
-import static org.sciborgs1155.robot.Ports.Intake.INTAKE_MOTOR;
 
 public class RealIntake implements IntakeIO {
+
     private final SparkFlex intakeMotor;
     private final SparkFlexConfig config;
     private final RelativeEncoder encoder;
@@ -31,7 +32,7 @@ public class RealIntake implements IntakeIO {
         config = new SparkFlexConfig();
 
         config.inverted(true); // will delete this if motor doen't need to be inverted (look at CAD)
-        config.smartCurrentLimit(STATOR_LIMIT);
+        config.smartCurrentLimit((int) STATOR_LIMIT.in(Amps));
 
         config.idleMode(IdleMode.kBrake);
 
@@ -47,18 +48,21 @@ public class RealIntake implements IntakeIO {
     }
 
     //Returns position of intake in radians 
-    public double getPosition(){
-        return encoder.getPosition();
+    public Angle getPosition(){
+        double position =
+        encoder.getPosition()
+            / IntakeConstants.GEARING; // gear ratio to covert motor rotations to physical rotations
+        return Radians.of(position * (2 * Math.PI));
     }
 
     //Returns velocity of intake in radians per second
-    public double getVelocity(){
-        return encoder.getVelocity();
+    public AngularVelocity getVelocity(){
+        return RadiansPerSecond.of((encoder.getVelocity() / IntakeConstants.GEARING) * (2 * Math.PI) / 60.0);
     }
 
     //Stops motor (does nothing here)
     public void stop(){
-        
+        intakeMotor.setVoltage(0.0);
     }
 
     //Dies

@@ -11,11 +11,11 @@ public interface IntakeIO extends AutoCloseable {
 
     //returns position of intake in radians 
     //params: none
-    double getPosition();
+    Angle getPosition();
 
     //returns velocity of intake in radians per second
     //params: none
-    double getVelocity();
+    AngularVelocity getVelocity();
 
     //idk why i added this but it's good for being concise for setting power to 0
     //no params

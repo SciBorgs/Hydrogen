@@ -20,5 +20,5 @@ public class IntakeConstants {
     public static final Angle MIN_ANGLE = Degrees.of(0); //made by david pls fix later
     public static final Angle MAX_ANGLE = Degrees.of(90); // made by david pls fix later
     public static final Angle STARTING_ANGLE = Degrees.of(0); // made by david pls fix later 
-    public static final int STATOR_LIMIT = 1; // made by david pls fix later
+    public static final Current STATOR_LIMIT = Amps.of(1); // made by david pls fix later
 }
