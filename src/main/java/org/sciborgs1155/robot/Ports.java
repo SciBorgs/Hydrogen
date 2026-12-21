@@ -4,6 +4,8 @@ import static java.util.Map.entry;
 
 import java.util.Map;
 
+import com.ctre.phoenix6.CANBus;
+
 public final class Ports {
   // TODO: Add and change all ports as needed.
 
@@ -51,6 +53,11 @@ public final class Ports {
     public static final int REAR_RIGHT_CANCODER = 8;
 
     private Drive() {}
+  }
+
+  public static final class intake {
+    public static final int ARM_PIVOT = 67;
+    public static final CANBus CANBUS = new CANBus();
   }
 
   public static final class LEDs {
