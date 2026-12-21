@@ -1,4 +1,4 @@
-package org.sciborgs1155.robot.intake;
+package org.sciborgs1155.robot.slapdown;
 
 
 import static edu.wpi.first.units.Units.*;
@@ -6,7 +6,7 @@ import static edu.wpi.first.units.Units.*;
 import edu.wpi.first.units.measure.Angle;
 import edu.wpi.first.units.measure.AngularVelocity;
 
-public class NoIntake { 
+public class NoSlapdown { 
     //Sets voltage of intake
     void setVoltage(double voltage){
         return;

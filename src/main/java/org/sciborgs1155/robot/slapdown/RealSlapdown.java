@@ -1,4 +1,4 @@
-package org.sciborgs1155.robot.intake;
+package org.sciborgs1155.robot.slapdown;
 
 import static edu.wpi.first.units.Units.*;
 
@@ -7,7 +7,7 @@ import edu.wpi.first.units.measure.AngularVelocity;
 
 import com.revrobotics.PersistMode;
 import static org.sciborgs1155.robot.Ports.Intake.INTAKE_MOTOR;
-import static org.sciborgs1155.robot.intake.IntakeConstants.*;
+import static org.sciborgs1155.robot.slapdown.SlapdownConstants.*;
 
 import com.revrobotics.RelativeEncoder;
 import com.revrobotics.ResetMode;
@@ -17,14 +17,14 @@ import com.revrobotics.spark.config.SparkBaseConfig.IdleMode;
 import com.revrobotics.spark.config.SparkFlexConfig;
 import org.sciborgs1155.lib.FaultLogger;
 
-public class RealIntake implements IntakeIO {
+public class RealSlapdown implements SlapdownIO {
 
     private final SparkFlex intakeMotor;
     private final SparkFlexConfig config;
     private final RelativeEncoder encoder;
 
 
-    public RealIntake() {
+    public RealSlapdown() {
         intakeMotor = new SparkFlex(INTAKE_MOTOR, MotorType.kBrushless);
 
         encoder = intakeMotor.getEncoder();
@@ -51,13 +51,13 @@ public class RealIntake implements IntakeIO {
     public Angle getPosition(){
         double position =
         encoder.getPosition()
-            / IntakeConstants.GEARING; // gear ratio to covert motor rotations to physical rotations
+            / SlapdownConstants.GEARING; // gear ratio to covert motor rotations to physical rotations
         return Radians.of(position * (2 * Math.PI));
     }
 
     //Returns velocity of intake in radians per second
     public AngularVelocity getVelocity(){
-        return RadiansPerSecond.of((encoder.getVelocity() / IntakeConstants.GEARING) * (2 * Math.PI) / 60.0);
+        return RadiansPerSecond.of((encoder.getVelocity() / SlapdownConstants.GEARING) * (2 * Math.PI) / 60.0);
     }
 
     //Stops motor (does nothing here)

@@ -1,13 +1,14 @@
-package org.sciborgs1155.robot.intake;
+package org.sciborgs1155.robot.slapdown;
 
 import static edu.wpi.first.units.Units.Meters;
 import static edu.wpi.first.units.Units.Radians;
-
+import static org.sciborgs1155.robot.slapdown.SlapdownConstants.*;
+import edu.wpi.first.units.measure.Angle;
+import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.math.system.plant.DCMotor;
 import edu.wpi.first.wpilibj.simulation.SingleJointedArmSim;
-import static org.sciborgs1155.robot.intake.IntakeConstants.*;
-
-public class SimIntake implements IntakeIO{
+import static edu.wpi.first.units.Units.*;
+public class SimSlapdown implements SlapdownIO{
       private final SingleJointedArmSim sim = 
       new SingleJointedArmSim(
         DCMotor.getKrakenX44(1),
@@ -28,15 +29,15 @@ public class SimIntake implements IntakeIO{
     //returns position of intake in radians 
     //params: none
     @Override
-    public double getPosition(){
-        return sim.getAngleRads();
+    public Angle getPosition(){
+        return Radians.of(sim.getAngleRads());
     }
 
     //returns velocity of intake in radians per second
     //params: none
     @Override
-    public double getVelocity(){
-        return sim.getVelocityRadPerSec();
+    public AngularVelocity getVelocity(){
+        return RadiansPerSecond.of(sim.getVelocityRadPerSec());
     }
 
     //idk why i added this but it's good for being concise for setting power to 0

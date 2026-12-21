@@ -1,9 +1,9 @@
-package org.sciborgs1155.robot.intake;
+package org.sciborgs1155.robot.slapdown;
 
 import edu.wpi.first.units.measure.Angle;
 import edu.wpi.first.units.measure.AngularVelocity;
 
-public interface IntakeIO extends AutoCloseable {
+public interface SlapdownIO extends AutoCloseable {
 
     //sets voltage of intake
     //params: the voltage

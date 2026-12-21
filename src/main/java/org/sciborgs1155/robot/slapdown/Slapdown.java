@@ -1,9 +1,9 @@
-package org.sciborgs1155.robot.intake;
+package org.sciborgs1155.robot.slapdown;
 
 import static edu.wpi.first.units.Units.Amps;
 import static org.sciborgs1155.robot.Ports.Intake.*;
-import static org.sciborgs1155.robot.intake.IntakeConstants.CURRENT_LIMIT;
-import static org.sciborgs1155.robot.intake.IntakeConstants.INTAKE_POWER;
+import static org.sciborgs1155.robot.slapdown.SlapdownConstants.CURRENT_LIMIT;
+import static org.sciborgs1155.robot.slapdown.SlapdownConstants.INTAKE_POWER;
 
 import com.revrobotics.spark.SparkFlex;
 import com.revrobotics.spark.SparkLowLevel;
@@ -15,12 +15,12 @@ import org.sciborgs1155.lib.SimpleMotor;
 import org.sciborgs1155.robot.Robot;
 import static org.sciborgs1155.robot.Ports.Intake.*;
 
-public class Intake extends SubsystemBase implements AutoCloseable {
+public class Slapdown extends SubsystemBase implements AutoCloseable {
 
   // hardware init
   private final SimpleMotor hardware;
 
-  public Intake(SimpleMotor hardware) {
+  public Slapdown(SimpleMotor hardware) {
     this.hardware = hardware;
     setDefaultCommand(stop());
   }
@@ -28,8 +28,8 @@ public class Intake extends SubsystemBase implements AutoCloseable {
   /**
    * @return real intake if intake is real, sim if no arm sim
    */
-  public static Intake create() {
-    return Robot.isReal() ? new Intake(realMotor()) : none();
+  public static Slapdown create() {
+    return Robot.isReal() ? new Slapdown(realMotor()) : none();
   }
 
   /**
@@ -49,8 +49,8 @@ public class Intake extends SubsystemBase implements AutoCloseable {
   /**
    * @return create new intake without hardware
    */
-  public static Intake none() {
-    return new Intake(SimpleMotor.none());
+  public static Slapdown none() {
+    return new Slapdown(SimpleMotor.none());
   }
 
   /**

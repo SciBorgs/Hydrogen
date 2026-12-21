@@ -1,4 +1,4 @@
-package org.sciborgs1155.robot.intake;
+package org.sciborgs1155.robot.slapdown;
 
 import static edu.wpi.first.units.Units.*;
 
@@ -7,7 +7,7 @@ import edu.wpi.first.units.measure.Current;
 import edu.wpi.first.units.measure.Distance;
 import edu.wpi.first.units.measure.Current;
 
-public class IntakeConstants {
+public class SlapdownConstants {
     // Hey you! As of 12/9/2026, these constants were copied from rookie bot.
     // Replace later!
     // David says hi
