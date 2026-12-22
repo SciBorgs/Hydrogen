@@ -1,0 +1,23 @@
+Rookie review
+
+in general javadocs need to be in the passive voice - no I. YOU are not doing anything, the computer is.
+
+Change all files to reflect changes in IO
+
+SlapdownIO
+- stop() is redundant --> this will be a command in Slapdown.java. Generally, its a good idea to be simple - a stop() method is just another thing to implement for SimSlapdown and NoSlapdown which doesn't need to be there.
+- Javadocs are not formatted correctly --> I did some of them to show an example
+
+NoSlapdown
+- bro the entire point is to implement SlapdownIO in these files, do that and add @override keywords
+- comments unnecessary because they'll carry over from the IO javadocs
+- Also make them oneliners, I did it with setVoltage(double voltage) as an example
+
+SimSlapdown
+- same with the javadocs as no slapdown
+
+Slapdown
+Don't need to comment initiation of hardware
+Hardware is supposed to be a SlapdownIO object, not a simple motor. --> Simple motors are for not having any control over them, simply spin at full power forward, backward, or don't spin. Using this whole structure allows for use of PID, which is fine use of motors.
+Genuinely you have to like completely redo this you copied completely the wrong file - use a Subsystem.java file from a subsystem that uses PID.
+so javadocs here...
