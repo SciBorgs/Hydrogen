@@ -8,7 +8,8 @@ import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.math.system.plant.DCMotor;
 import edu.wpi.first.wpilibj.simulation.SingleJointedArmSim;
 import static edu.wpi.first.units.Units.*;
-public class SimSlapdown implements SlapdownIO{
+
+public class SimSlapdown implements SlapdownIO {
       private final SingleJointedArmSim sim = 
       new SingleJointedArmSim(
         DCMotor.getKrakenX44(1),

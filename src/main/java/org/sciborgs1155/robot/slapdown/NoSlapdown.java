@@ -8,9 +8,7 @@ import edu.wpi.first.units.measure.AngularVelocity;
 
 public class NoSlapdown { 
     //Sets voltage of intake
-    void setVoltage(double voltage){
-        return;
-    }
+    void setVoltage(double voltage) { return; }
 
     //Returns position of intake in radians 
     Angle getPosition(){
@@ -29,6 +27,4 @@ public class NoSlapdown {
 
     //Dies
     void close() throws Exception {}
-
-    
 }

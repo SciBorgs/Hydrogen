@@ -23,7 +23,6 @@ public class RealSlapdown implements SlapdownIO {
     private final SparkFlexConfig config;
     private final RelativeEncoder encoder;
 
-
     public RealSlapdown() {
         intakeMotor = new SparkFlex(INTAKE_MOTOR, MotorType.kBrushless);
 
@@ -33,7 +32,6 @@ public class RealSlapdown implements SlapdownIO {
 
         config.inverted(true); // will delete this if motor doen't need to be inverted (look at CAD)
         config.smartCurrentLimit((int) STATOR_LIMIT.in(Amps));
-
         config.idleMode(IdleMode.kBrake);
 
         intakeMotor.configure(config, ResetMode.kResetSafeParameters, PersistMode.kPersistParameters);
@@ -41,12 +39,11 @@ public class RealSlapdown implements SlapdownIO {
         FaultLogger.register(intakeMotor);
     }
     
-    
     //Sets voltage of intake
+    @Override
     public void setVoltage(double voltage){
         intakeMotor.setVoltage(voltage);
     }
-
     //Returns position of intake in radians 
     public Angle getPosition(){
         double position =

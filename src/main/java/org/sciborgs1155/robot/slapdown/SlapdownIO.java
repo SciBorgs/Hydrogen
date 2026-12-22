@@ -5,12 +5,15 @@ import edu.wpi.first.units.measure.AngularVelocity;
 
 public interface SlapdownIO extends AutoCloseable {
 
-    //sets voltage of intake
-    //params: the voltage
+    /**
+     * @param voltage
+     * the voltage to set the intake motor to.
+     */
     void setVoltage(double voltage);
 
-    //returns position of intake in radians 
-    //params: none
+    /**
+     * @return the position of the intake in radians.
+     */
     Angle getPosition();
 
     //returns velocity of intake in radians per second
