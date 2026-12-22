@@ -39,20 +39,31 @@ public class RealSlapdown implements SlapdownIO {
         FaultLogger.register(intakeMotor);
     }
     
-    //Sets voltage of intake
+    /**
+    * @return voltage of intake
+    * 
+    * params: none
+    */
     @Override
     public void setVoltage(double voltage){
         intakeMotor.setVoltage(voltage);
-    }
-    //Returns position of intake in radians 
+    } 
+    /**
+     * @return position of intake in radians
+     * 
+     *         params: none
+     */
     public Angle getPosition(){
         double position =
         encoder.getPosition()
             / SlapdownConstants.GEARING; // gear ratio to covert motor rotations to physical rotations
         return Radians.of(position * (2 * Math.PI));
     }
-
-    //Returns velocity of intake in radians per second
+    /**
+     * @return intake velocity in radians per second
+     * 
+     *         params: none
+     */
     public AngularVelocity getVelocity(){
         return RadiansPerSecond.of((encoder.getVelocity() / SlapdownConstants.GEARING) * (2 * Math.PI) / 60.0);
     }
