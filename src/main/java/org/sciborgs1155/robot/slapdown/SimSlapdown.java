@@ -1,7 +1,5 @@
 package org.sciborgs1155.robot.slapdown;
 
-import static edu.wpi.first.units.Units.Meters;
-import static edu.wpi.first.units.Units.Radians;
 import static org.sciborgs1155.robot.slapdown.SlapdownConstants.*;
 import edu.wpi.first.units.measure.Angle;
 import edu.wpi.first.units.measure.AngularVelocity;
@@ -20,22 +18,32 @@ public class SimSlapdown implements SlapdownIO {
         MAX_ANGLE.in(Radians),
         true,
         STARTING_ANGLE.in(Radians));
-    //sets voltage of intake
-    //params: the voltage
+
+    /**
+    * sets voltage of intake
+    *
+    * @param voltage
+    */
     @Override
     public void setVoltage(double voltage){
         sim.setInputVoltage(voltage);
     }
 
-    //returns position of intake in radians 
-    //params: none
+    /** 
+    * @return position of intake in radians 
+    * 
+    * params: none
+    */
     @Override
     public Angle getPosition(){
         return Radians.of(sim.getAngleRads());
     }
 
-    //returns velocity of intake in radians per second
-    //params: none
+    /**
+    * @return intake velocity in radians per second
+
+    * params: none
+    */
     @Override
     public AngularVelocity getVelocity(){
         return RadiansPerSecond.of(sim.getVelocityRadPerSec());
@@ -43,6 +51,7 @@ public class SimSlapdown implements SlapdownIO {
 
     //idk why i added this but it's good for being concise for setting power to 0
     //no param
+    
     @Override
     public void stop(){
         sim.setState(STARTING_ANGLE.in(Radians),0);
