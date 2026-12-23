@@ -4,12 +4,11 @@ import static org.wpilib.units.Units.Degrees;
 import static org.wpilib.units.Units.Inches;
 import static org.wpilib.units.Units.Meters;
 
-import java.util.List;
 import java.util.Set;
 import org.photonvision.PhotonPoseEstimator.PoseStrategy;
 import org.sciborgs1155.robot.FieldConstants;
 import org.sciborgs1155.robot.vision.Vision.CameraConfig;
-import org.wpilib.fields.FieldTag;
+import org.wpilib.fields.Field;
 import org.wpilib.math.geometry.Rotation3d;
 import org.wpilib.math.geometry.Transform3d;
 import org.wpilib.math.linalg.Matrix;
@@ -19,7 +18,7 @@ import org.wpilib.math.numbers.N3;
 
 public final class VisionConstants {
 
-  public static final List<FieldTag> TAG_LAYOUT = FieldConstants.FIELD_LAYOUT.getTags();
+  public static final Field TAG_LAYOUT = FieldConstants.FIELD_LAYOUT;
 
   // The PoseStrategy in multitag mode when only one tag is seen. Do NOT use MULTI_TAG_PNP varients.
   public static final PoseStrategy SINGLE_TAG_FALLBACK = PoseStrategy.LOWEST_AMBIGUITY;
