@@ -6,8 +6,10 @@ import com.revrobotics.spark.SparkBase;
 import java.util.function.DoubleConsumer;
 
 /**
- * Simple Motor that utilizes a {@link DoubleConsumer} for setting power and provides no feedback.
- * Can work with {@link TalonFX}'s and {@link SparkBase}'s. Can be closed with the specified {@link
+ * Simple Motor that utilizes a {@link DoubleConsumer} for setting power and
+ * provides no feedback.
+ * Can work with {@link TalonFX}'s and {@link SparkBase}'s. Can be closed with
+ * the specified {@link
  * Runnable}.
  */
 public class SimpleMotor {
@@ -23,7 +25,7 @@ public class SimpleMotor {
   /**
    * Constructor.
    *
-   * @param set : {@link DoubleConsumer} for setting motor power.
+   * @param set   : {@link DoubleConsumer} for setting motor power.
    * @param close : {@link Runnable} interface for the motor.
    */
   public SimpleMotor(DoubleConsumer set, DoubleConsumer setVoltage, Runnable close) {
@@ -33,9 +35,10 @@ public class SimpleMotor {
   }
 
   /**
-   * @return Returns a new {@link SimpleMotor} that controls a {@link TalonFX} motor. The motor is
-   *     registered with {@link TalonUtils} and {@link FaultLogger}.
-   * @param motor : {@link TalonFX} controller instance with device ID.
+   * @return Returns a new {@link SimpleMotor} that controls a {@link TalonFX}
+   *         motor. The motor is
+   *         registered with {@link TalonUtils} and {@link FaultLogger}.
+   * @param motor  : {@link TalonFX} controller instance with device ID.
    * @param config : {@link TalonFXConfiguration} to apply to the motor.
    */
   public static SimpleMotor talon(TalonFX motor, TalonFXConfiguration config) {
@@ -47,10 +50,15 @@ public class SimpleMotor {
 
   /** Returns a new {@link SimpleMotor} that does absolutely nothing. */
   public static SimpleMotor none() {
-    return new SimpleMotor(v -> {}, v -> {}, () -> {});
+    return new SimpleMotor(v -> {
+    }, v -> {
+    }, () -> {
+    });
   }
 
-  /** Passes power into the '{@link #set}' consumer specified in the constructor. */
+  /**
+   * Passes power into the '{@link #set}' consumer specified in the constructor.
+   */
   public void set(double power) {
     set.accept(power);
   }
@@ -60,7 +68,9 @@ public class SimpleMotor {
     setVoltage.accept(voltage);
   }
 
-  /** Closes the motor by running the close runnable specified in the constructor. */
+  /**
+   * Closes the motor by running the close runnable specified in the constructor.
+   */
   public void close() {
     close.run();
   }

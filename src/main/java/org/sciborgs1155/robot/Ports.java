@@ -63,6 +63,10 @@ public final class Ports {
   }
 
   public static final class Intake { // placeholder, we don't know ports yet
-    public static final int INTAKE_MOTOR = 5;
+    public static final int INTAKE_MOTOR = 2265;
+  }
+
+  public static final class Slapdown { // placeholder, we don't know ports yet
+    public static final int SLAPDOWN_MOTOR = 1155;
   }
 }
