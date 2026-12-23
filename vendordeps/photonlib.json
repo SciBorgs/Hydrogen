@@ -3,6 +3,7 @@
     "name": "photonlib",
     "version": "v2027.0.0-alpha-2",
     "uuid": "515fe07e-bfc6-11fa-b3de-0242ac130004",
+    "note": "TODO: THIS IS NOT REALLY WPILIB VERSION 2027.1-1",
     "wpilibVersion": "2027.1-1",
     "mavenUrls": [
         "https://maven.photonvision.org/repository/internal",
