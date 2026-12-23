@@ -1,5 +1,6 @@
 package org.sciborgs1155.robot;
 
+import static edu.wpi.first.units.Units.Radian;
 import static edu.wpi.first.units.Units.Radians;
 import static edu.wpi.first.units.Units.Seconds;
 import static org.sciborgs1155.lib.UnitTestingUtil.*;
@@ -9,15 +10,12 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.RepeatedTest;
 import org.junit.jupiter.api.Test;
 import org.sciborgs1155.robot.arm.Arm;
 
 import edu.wpi.first.units.measure.Angle;
 
-/** Tests {@link Arm} subsystem with simulated hardware. Doesn't work :/ */
-@Disabled
 public class ArmTest {
   Arm arm;
 
@@ -35,14 +33,14 @@ public class ArmTest {
   }
 
   @Test
-  public void fullExtension() throws Exception {
+  public void fullExtension() {
     arm.goTo(MIN_ANGLE);
     fastForward(Seconds.of(5));
-    assertEquals(arm.position(), arm.positionSetpoint(), TOLERANCE);
+    assertEquals(arm.positionSetpoint(), arm.position(), TOLERANCE);
 
     arm.goTo(MAX_ANGLE);
     fastForward(Seconds.of(5));
-    assertEquals(arm.position(), arm.positionSetpoint(), TOLERANCE);
+    assertEquals(arm.positionSetpoint(), arm.position(), TOLERANCE);
   }
 
   @RepeatedTest(5)
