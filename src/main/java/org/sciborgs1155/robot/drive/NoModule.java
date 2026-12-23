@@ -1,9 +1,9 @@
 package org.sciborgs1155.robot.drive;
 
-import edu.wpi.first.math.geometry.Rotation2d;
-import edu.wpi.first.math.kinematics.SwerveModulePosition;
-import edu.wpi.first.math.kinematics.SwerveModuleState;
 import org.sciborgs1155.robot.drive.DriveConstants.ControlMode;
+import org.wpilib.math.geometry.Rotation2d;
+import org.wpilib.math.kinematics.SwerveModulePosition;
+import org.wpilib.math.kinematics.SwerveModuleVelocity;
 
 public class NoModule implements ModuleIO {
   @Override
@@ -29,12 +29,12 @@ public class NoModule implements ModuleIO {
 
   @Override
   public Rotation2d rotation() {
-    return Rotation2d.kZero;
+    return Rotation2d.ZERO;
   }
 
   @Override
-  public SwerveModuleState state() {
-    return new SwerveModuleState();
+  public SwerveModuleVelocity state() {
+    return new SwerveModuleVelocity();
   }
 
   @Override
@@ -43,8 +43,8 @@ public class NoModule implements ModuleIO {
   }
 
   @Override
-  public SwerveModuleState desiredState() {
-    return new SwerveModuleState();
+  public SwerveModuleVelocity desiredState() {
+    return new SwerveModuleVelocity();
   }
 
   @Override
@@ -57,7 +57,7 @@ public class NoModule implements ModuleIO {
   public void setTurnSetpoint(Rotation2d angle) {}
 
   @Override
-  public void updateSetpoint(SwerveModuleState setpoint, ControlMode mode) {}
+  public void updateSetpoint(SwerveModuleVelocity setpoint, ControlMode mode) {}
 
   @Override
   public void updateInputsDrive(Rotation2d angle, double voltage) {}

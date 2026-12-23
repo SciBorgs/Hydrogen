@@ -4,19 +4,9 @@ import com.ctre.phoenix6.StatusSignal;
 import com.ctre.phoenix6.hardware.CANcoder;
 import com.ctre.phoenix6.hardware.Pigeon2;
 import com.ctre.phoenix6.hardware.TalonFX;
-import com.reduxrobotics.sensors.canandgyro.Canandgyro;
+import com.reduxrobotics.canandgyro.Canandgyro;
 import com.revrobotics.REVLibError;
 import com.revrobotics.spark.SparkBase;
-import com.studica.frc.AHRS;
-import edu.wpi.first.hal.PowerDistributionFaults;
-import edu.wpi.first.networktables.NetworkTable;
-import edu.wpi.first.networktables.NetworkTableInstance;
-import edu.wpi.first.networktables.StringArrayPublisher;
-import edu.wpi.first.wpilibj.DriverStation;
-import edu.wpi.first.wpilibj.DutyCycleEncoder;
-import edu.wpi.first.wpilibj.PowerDistribution;
-import edu.wpi.first.wpilibj2.command.Command;
-import edu.wpi.first.wpilibj2.command.Commands;
 import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -29,6 +19,15 @@ import java.util.function.DoubleSupplier;
 import java.util.function.Supplier;
 import org.photonvision.PhotonCamera;
 import org.sciborgs1155.robot.Ports;
+import org.wpilib.command2.Command;
+import org.wpilib.command2.Commands;
+import org.wpilib.driverstation.DriverStationErrors;
+import org.wpilib.hardware.hal.PowerDistributionFaults;
+import org.wpilib.hardware.power.PowerDistribution;
+import org.wpilib.hardware.rotation.DutyCycleEncoder;
+import org.wpilib.networktables.NetworkTable;
+import org.wpilib.networktables.NetworkTableInstance;
+import org.wpilib.networktables.StringArrayPublisher;
 
 /**
  * FaultLogger allows for faults to be logged and displayed.
@@ -169,8 +168,8 @@ public final class FaultLogger {
   public static void report(Fault fault) {
     ACTIVE_FAULTS.add(fault);
     switch (fault.type) {
-      case ERROR -> DriverStation.reportError(fault.toString(), false);
-      case WARNING -> DriverStation.reportWarning(fault.toString(), false);
+      case ERROR -> DriverStationErrors.reportError(fault.toString(), false);
+      case WARNING -> DriverStationErrors.reportWarning(fault.toString(), false);
       case INFO -> System.out.println(fault);
     }
   }
@@ -200,12 +199,11 @@ public final class FaultLogger {
    */
   public static Command reportTrue(
       BooleanSupplier condition, String faultName, Supplier<String> description) {
-    return Commands.runOnce(
-        () ->
-            report(
-                faultName,
-                (condition.getAsBoolean() ? "success! " : "") + description.get(),
-                condition.getAsBoolean() ? FaultType.INFO : FaultType.WARNING));
+    return Commands.runOnce(() ->
+        report(
+            faultName,
+            (condition.getAsBoolean() ? "success! " : "") + description.get(),
+            condition.getAsBoolean() ? FaultType.INFO : FaultType.WARNING));
   }
 
   /**
@@ -216,12 +214,11 @@ public final class FaultLogger {
    */
   public static Command reportEquals(
       String faultName, DoubleSupplier expected, DoubleSupplier actual, double delta) {
-    return Commands.runOnce(
-        () ->
-            reportTrue(
-                () -> Math.abs(expected.getAsDouble() - actual.getAsDouble()) <= delta,
-                faultName,
-                () -> "expected: " + expected.getAsDouble() + "; actual: " + actual.getAsDouble()));
+    return Commands.runOnce(() ->
+        reportTrue(
+            () -> Math.abs(expected.getAsDouble() - actual.getAsDouble()) <= delta,
+            faultName,
+            () -> "expected: " + expected.getAsDouble() + "; actual: " + actual.getAsDouble()));
   }
 
   /**
@@ -242,11 +239,10 @@ public final class FaultLogger {
    */
   public static void register(
       BooleanSupplier condition, String name, String description, FaultType type) {
-    register(
-        () ->
-            condition.getAsBoolean()
-                ? Optional.of(new Fault(name, description, type))
-                : Optional.empty());
+    register(() ->
+        condition.getAsBoolean()
+            ? Optional.of(new Fault(name, description, type))
+            : Optional.empty());
   }
 
   /**
@@ -256,40 +252,44 @@ public final class FaultLogger {
    */
   public static void register(SparkBase spark) {
     register(
-        () -> spark.getFaults().other,
+        () -> spark.getFaults().get().other,
         SparkUtils.name(spark),
         "other strange error",
         FaultType.ERROR);
     register(
-        () -> spark.getFaults().motorType,
+        () -> spark.getFaults().get().motorType,
         SparkUtils.name(spark),
         "motor type error",
         FaultType.ERROR);
     register(
-        () -> spark.getFaults().sensor, SparkUtils.name(spark), "sensor error", FaultType.ERROR);
-    register(() -> spark.getFaults().can, SparkUtils.name(spark), "CAN error", FaultType.ERROR);
+        () -> spark.getFaults().get().sensor,
+        SparkUtils.name(spark),
+        "sensor error",
+        FaultType.ERROR);
     register(
-        () -> spark.getFaults().temperature,
+        () -> spark.getFaults().get().can, SparkUtils.name(spark), "CAN error", FaultType.ERROR);
+    register(
+        () -> spark.getFaults().get().temperature,
         SparkUtils.name(spark),
         "temperature error",
         FaultType.ERROR);
     register(
-        () -> spark.getFaults().gateDriver,
+        () -> spark.getFaults().get().gateDriver,
         SparkUtils.name(spark),
         "gate driver error",
         FaultType.ERROR);
     register(
-        () -> spark.getFaults().escEeprom,
+        () -> spark.getFaults().get().escEeprom,
         SparkUtils.name(spark),
         "escEeprom? error",
         FaultType.ERROR);
     register(
-        () -> spark.getFaults().firmware,
+        () -> spark.getFaults().get().firmware,
         SparkUtils.name(spark),
         "firmware error",
         FaultType.ERROR);
     register(
-        () -> spark.getMotorTemperature() > 100,
+        () -> spark.getMotorTemperature().get() > 100,
         SparkUtils.name(spark),
         "motor above 100°C",
         FaultType.WARNING);
@@ -303,18 +303,9 @@ public final class FaultLogger {
   public static void register(DutyCycleEncoder encoder) {
     register(
         () -> !encoder.isConnected(),
-        "Duty Cycle Encoder [" + encoder.getSourceChannel() + "]",
+        "Duty Cycle QuadratureEncoder [" + encoder.getSourceChannel() + "]",
         DISCONNECTED_DESCRIPTION,
         FaultType.ERROR);
-  }
-
-  /**
-   * Registers fault suppliers for a NavX.
-   *
-   * @param ahrs The NavX to manage.
-   */
-  public static void register(AHRS ahrs) {
-    register(() -> !ahrs.isConnected(), "NavX", DISCONNECTED_DESCRIPTION, FaultType.ERROR);
   }
 
   /**
@@ -371,17 +362,15 @@ public final class FaultLogger {
   public static void register(PowerDistribution powerDistribution) {
     var fields = PowerDistributionFaults.class.getFields();
     for (Field fault : fields) {
-      register(
-          () -> {
-            try {
-              if (fault.getBoolean(powerDistribution.getFaults())) {
-                return Optional.of(
-                    new Fault("Power Distribution", fault.getName(), FaultType.ERROR));
-              }
-            } catch (Exception ignored) {
-            }
-            return Optional.empty();
-          });
+      register(() -> {
+        try {
+          if (fault.getBoolean(powerDistribution.getFaults())) {
+            return Optional.of(new Fault("Power Distribution", fault.getName(), FaultType.ERROR));
+          }
+        } catch (Exception ignored) {
+        }
+        return Optional.empty();
+      });
     }
   }
 

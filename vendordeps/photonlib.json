@@ -1,9 +1,10 @@
 {
     "fileName": "photonlib.json",
     "name": "photonlib",
-    "version": "v2026.3.4",
+    "version": "v2027.0.0-alpha-2",
     "uuid": "515fe07e-bfc6-11fa-b3de-0242ac130004",
-    "frcYear": "2026",
+    "note": "TODO: THIS IS NOT REALLY WPILIB VERSION 2027.1-1",
+    "wpilibVersion": "2027.1-1",
     "mavenUrls": [
         "https://maven.photonvision.org/repository/internal",
         "https://maven.photonvision.org/repository/snapshots"
@@ -13,12 +14,12 @@
         {
             "groupId": "org.photonvision",
             "artifactId": "photontargeting-cpp",
-            "version": "v2026.3.4",
+            "version": "v2027.0.0-alpha-2",
             "skipInvalidPlatforms": true,
             "isJar": false,
             "validPlatforms": [
                 "windowsx86-64",
-                "linuxathena",
+                "linuxsystemcore",
                 "linuxx86-64",
                 "osxuniversal"
             ]
@@ -28,14 +29,14 @@
         {
             "groupId": "org.photonvision",
             "artifactId": "photonlib-cpp",
-            "version": "v2026.3.4",
+            "version": "v2027.0.0-alpha-2",
             "libName": "photonlib",
             "headerClassifier": "headers",
             "sharedLibrary": true,
             "skipInvalidPlatforms": true,
             "binaryPlatforms": [
                 "windowsx86-64",
-                "linuxathena",
+                "linuxsystemcore",
                 "linuxx86-64",
                 "osxuniversal"
             ]
@@ -43,14 +44,14 @@
         {
             "groupId": "org.photonvision",
             "artifactId": "photontargeting-cpp",
-            "version": "v2026.3.4",
+            "version": "v2027.0.0-alpha-2",
             "libName": "photontargeting",
             "headerClassifier": "headers",
             "sharedLibrary": true,
             "skipInvalidPlatforms": true,
             "binaryPlatforms": [
                 "windowsx86-64",
-                "linuxathena",
+                "linuxsystemcore",
                 "linuxx86-64",
                 "osxuniversal"
             ]
@@ -60,12 +61,12 @@
         {
             "groupId": "org.photonvision",
             "artifactId": "photonlib-java",
-            "version": "v2026.3.4"
+            "version": "v2027.0.0-alpha-2"
         },
         {
             "groupId": "org.photonvision",
             "artifactId": "photontargeting-java",
-            "version": "v2026.3.4"
+            "version": "v2027.0.0-alpha-2"
         }
     ]
 }

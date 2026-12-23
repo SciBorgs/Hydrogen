@@ -1,8 +1,8 @@
 package org.sciborgs1155.robot.led;
 
-import static edu.wpi.first.units.Units.Meters;
+import static org.wpilib.units.Units.Meters;
 
-import edu.wpi.first.units.measure.Distance;
+import org.wpilib.units.measure.Distance;
 
 public final class LEDConstants {
 

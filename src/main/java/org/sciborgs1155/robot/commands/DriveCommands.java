@@ -1,13 +1,7 @@
 package org.sciborgs1155.robot.commands;
 
-import static edu.wpi.first.units.Units.Meters;
+import static org.wpilib.units.Units.Meters;
 
-import edu.wpi.first.math.filter.SlewRateLimiter;
-import edu.wpi.first.math.geometry.Rotation2d;
-import edu.wpi.first.math.kinematics.ChassisSpeeds;
-import edu.wpi.first.math.util.Units;
-import edu.wpi.first.wpilibj2.command.Command;
-import edu.wpi.first.wpilibj2.command.Commands;
 import java.text.DecimalFormat;
 import java.text.NumberFormat;
 import org.sciborgs1155.lib.FaultLogger;
@@ -15,6 +9,12 @@ import org.sciborgs1155.lib.FaultLogger.FaultType;
 import org.sciborgs1155.robot.drive.Drive;
 import org.sciborgs1155.robot.drive.DriveConstants;
 import org.sciborgs1155.robot.drive.DriveConstants.ControlMode;
+import org.wpilib.command2.Command;
+import org.wpilib.command2.Commands;
+import org.wpilib.math.filter.SlewRateLimiter;
+import org.wpilib.math.geometry.Rotation2d;
+import org.wpilib.math.kinematics.ChassisVelocities;
+import org.wpilib.math.util.UnitConversions;
 
 /**
  * Source:
@@ -53,17 +53,16 @@ public final class DriveCommands {
         // Drive control sequence
         Commands.sequence(
             // Reset acceleration limiter
-            Commands.runOnce(
-                () -> {
-                  limiter.reset(0.0);
-                }),
+            Commands.runOnce(() -> {
+              limiter.reset(0.0);
+            }),
 
             // Turn in place, accelerating up to full speed
             Commands.run(
                 () -> {
                   double speed = limiter.calculate(WHEEL_RADIUS_MAX_VELOCITY);
-                  drive.setChassisSpeeds(
-                      new ChassisSpeeds(0, 0, speed), ControlMode.CLOSED_LOOP_VELOCITY);
+                  drive.setChassisVelocities(
+                      new ChassisVelocities(0, 0, speed), ControlMode.CLOSED_LOOP_VELOCITY);
                 },
                 drive)),
 
@@ -73,12 +72,11 @@ public final class DriveCommands {
             Commands.waitSeconds(1.0),
 
             // Record starting measurement
-            Commands.runOnce(
-                () -> {
-                  state.positions = drive.getWheelRadiusCharacterizationPositions();
-                  state.lastAngle = drive.heading();
-                  state.gyroDelta = 0.0;
-                }),
+            Commands.runOnce(() -> {
+              state.positions = drive.getWheelRadiusCharacterizationPositions();
+              state.lastAngle = drive.heading();
+              state.gyroDelta = 0.0;
+            }),
 
             // Update gyro delta
             Commands.run(
@@ -89,30 +87,29 @@ public final class DriveCommands {
                     })
 
                 // When cancelled, calculate and print results
-                .finallyDo(
-                    () -> {
-                      double[] positions = drive.getWheelRadiusCharacterizationPositions();
-                      double wheelDelta = 0.0;
-                      for (int i = 0; i < 4; i++) {
-                        wheelDelta += Math.abs(positions[i] - state.positions[i]) / 4.0;
-                      }
-                      double wheelRadius = state.gyroDelta * DRIVE_BASE_RADIUS / wheelDelta;
+                .finallyDo(() -> {
+                  double[] positions = drive.getWheelRadiusCharacterizationPositions();
+                  double wheelDelta = 0.0;
+                  for (int i = 0; i < 4; i++) {
+                    wheelDelta += Math.abs(positions[i] - state.positions[i]) / 4.0;
+                  }
+                  double wheelRadius = state.gyroDelta * DRIVE_BASE_RADIUS / wheelDelta;
 
-                      NumberFormat formatter = new DecimalFormat("#0.000");
-                      FaultLogger.report(
-                          "wheel characterization",
-                          "\tWheel Radius: "
-                              + formatter.format(wheelRadius)
-                              + " meters, "
-                              + formatter.format(Units.metersToInches(wheelRadius))
-                              + " inches",
-                          FaultType.INFO);
-                    })));
+                  NumberFormat formatter = new DecimalFormat("#0.000");
+                  FaultLogger.report(
+                      "wheel characterization",
+                      "\tWheel Radius: "
+                          + formatter.format(wheelRadius)
+                          + " meters, "
+                          + formatter.format(UnitConversions.metersToInches(wheelRadius))
+                          + " inches",
+                      FaultType.INFO);
+                })));
   }
 
   private static final class WheelRadiusCharacterizationState {
     double[] positions = new double[4];
-    Rotation2d lastAngle = Rotation2d.kZero;
+    Rotation2d lastAngle = Rotation2d.ZERO;
     double gyroDelta;
   }
 }

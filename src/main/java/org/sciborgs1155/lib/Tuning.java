@@ -1,27 +1,27 @@
 package org.sciborgs1155.lib;
 
-import static edu.wpi.first.units.Units.Milliseconds;
 import static org.sciborgs1155.robot.Constants.PERIOD;
+import static org.wpilib.units.Units.Milliseconds;
 
-import edu.wpi.first.networktables.BooleanEntry;
-import edu.wpi.first.networktables.BooleanPublisher;
-import edu.wpi.first.networktables.BooleanTopic;
-import edu.wpi.first.networktables.DoubleEntry;
-import edu.wpi.first.networktables.DoublePublisher;
-import edu.wpi.first.networktables.DoubleTopic;
-import edu.wpi.first.networktables.IntegerEntry;
-import edu.wpi.first.networktables.IntegerPublisher;
-import edu.wpi.first.networktables.IntegerTopic;
-import edu.wpi.first.networktables.NetworkTableInstance;
-import edu.wpi.first.networktables.StringEntry;
-import edu.wpi.first.networktables.StringPublisher;
-import edu.wpi.first.networktables.StringTopic;
-import edu.wpi.first.wpilibj2.command.button.Trigger;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import org.sciborgs1155.robot.Constants;
+import org.wpilib.command2.button.Trigger;
+import org.wpilib.networktables.BooleanEntry;
+import org.wpilib.networktables.BooleanPublisher;
+import org.wpilib.networktables.BooleanTopic;
+import org.wpilib.networktables.DoubleEntry;
+import org.wpilib.networktables.DoublePublisher;
+import org.wpilib.networktables.DoubleTopic;
+import org.wpilib.networktables.IntegerEntry;
+import org.wpilib.networktables.IntegerPublisher;
+import org.wpilib.networktables.IntegerTopic;
+import org.wpilib.networktables.NetworkTableInstance;
+import org.wpilib.networktables.StringEntry;
+import org.wpilib.networktables.StringPublisher;
+import org.wpilib.networktables.StringTopic;
 
 /**
  * Tuning creates an entry with a specified topic and configurable value in Network Tables.

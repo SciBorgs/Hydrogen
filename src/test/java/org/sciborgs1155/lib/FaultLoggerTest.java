@@ -2,16 +2,18 @@ package org.sciborgs1155.lib;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.sciborgs1155.lib.UnitTestingUtil.setupTests;
+import static org.sciborgs1155.robot.Constants.DRIVE_BUS;
+import static org.sciborgs1155.robot.Constants.DRIVE_CANPORT;
 
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.revrobotics.spark.SparkFlex;
 import com.revrobotics.spark.SparkLowLevel.MotorType;
-import edu.wpi.first.networktables.NetworkTable;
-import edu.wpi.first.networktables.NetworkTableInstance;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.sciborgs1155.lib.FaultLogger.FaultType;
+import org.wpilib.networktables.NetworkTable;
+import org.wpilib.networktables.NetworkTableInstance;
 
 final class FaultLoggerTest {
 
@@ -81,14 +83,14 @@ final class FaultLoggerTest {
 
   @Test
   void registerSpark() {
-    SparkFlex spark = new SparkFlex(10, MotorType.kBrushless);
+    SparkFlex spark = new SparkFlex(DRIVE_CANPORT, 10, MotorType.kBrushless);
     FaultLogger.register(spark);
     spark.close();
   }
 
   @Test
   void registerTalon() {
-    TalonFX talon = new TalonFX(10);
+    TalonFX talon = new TalonFX(10, DRIVE_BUS);
     FaultLogger.register(talon);
     talon.close();
   }

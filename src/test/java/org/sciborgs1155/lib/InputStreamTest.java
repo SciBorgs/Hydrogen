@@ -1,11 +1,11 @@
 package org.sciborgs1155.lib;
 
-import static edu.wpi.first.units.Units.Seconds;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.sciborgs1155.lib.InputStream.*;
+import static org.wpilib.units.Units.Seconds;
 
-import edu.wpi.first.math.MathSharedStore;
 import org.junit.jupiter.api.Test;
+import org.wpilib.math.util.MathSharedStore;
 
 class InputStreamTest {
 

@@ -1,19 +1,19 @@
 package org.sciborgs1155.robot.drive;
 
-import static edu.wpi.first.units.Units.Seconds;
 import static org.sciborgs1155.robot.Constants.ODOMETRY_PERIOD;
 import static org.sciborgs1155.robot.Constants.PERIOD;
 import static org.sciborgs1155.robot.Ports.Drive.GYRO;
+import static org.wpilib.units.Units.Seconds;
 
-import com.reduxrobotics.sensors.canandgyro.Canandgyro;
-import com.reduxrobotics.sensors.canandgyro.CanandgyroSettings;
-import edu.wpi.first.math.VecBuilder;
-import edu.wpi.first.math.Vector;
-import edu.wpi.first.math.geometry.Rotation2d;
-import edu.wpi.first.math.geometry.Rotation3d;
-import edu.wpi.first.math.numbers.N2;
+import com.reduxrobotics.canandgyro.Canandgyro;
+import com.reduxrobotics.canandgyro.CanandgyroSettings;
 import java.util.Queue;
 import org.sciborgs1155.lib.FaultLogger;
+import org.wpilib.math.geometry.Rotation2d;
+import org.wpilib.math.geometry.Rotation3d;
+import org.wpilib.math.linalg.VecBuilder;
+import org.wpilib.math.linalg.Vector;
+import org.wpilib.math.numbers.N2;
 
 /** GyroIO implementation for Canandgyro */
 public class ReduxGyro implements GyroIO {

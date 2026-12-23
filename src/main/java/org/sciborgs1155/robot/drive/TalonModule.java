@@ -1,12 +1,12 @@
 package org.sciborgs1155.robot.drive;
 
-import static edu.wpi.first.units.Units.Amps;
-import static edu.wpi.first.units.Units.Meters;
-import static edu.wpi.first.units.Units.Seconds;
 import static org.sciborgs1155.lib.FaultLogger.register;
-import static org.sciborgs1155.robot.Constants.DRIVE_CANIVORE;
+import static org.sciborgs1155.robot.Constants.DRIVE_BUS;
 import static org.sciborgs1155.robot.Constants.ODOMETRY_PERIOD;
 import static org.sciborgs1155.robot.Constants.PERIOD;
+import static org.wpilib.units.Units.Amps;
+import static org.wpilib.units.Units.Meters;
+import static org.wpilib.units.Units.Seconds;
 
 import com.ctre.phoenix6.BaseStatusSignal;
 import com.ctre.phoenix6.StatusCode;
@@ -20,11 +20,6 @@ import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.FeedbackSensorSourceValue;
 import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
-import edu.wpi.first.epilogue.Logged;
-import edu.wpi.first.math.controller.SimpleMotorFeedforward;
-import edu.wpi.first.math.geometry.Rotation2d;
-import edu.wpi.first.math.kinematics.SwerveModulePosition;
-import edu.wpi.first.math.kinematics.SwerveModuleState;
 import java.util.Queue;
 import org.sciborgs1155.lib.TalonUtils;
 import org.sciborgs1155.robot.drive.DriveConstants.ControlMode;
@@ -32,6 +27,11 @@ import org.sciborgs1155.robot.drive.DriveConstants.FFConstants;
 import org.sciborgs1155.robot.drive.DriveConstants.ModuleConstants.Driving;
 import org.sciborgs1155.robot.drive.DriveConstants.ModuleConstants.Turning;
 import org.sciborgs1155.robot.drive.DriveConstants.PIDConstants;
+import org.wpilib.epilogue.Logged;
+import org.wpilib.math.controller.SimpleMotorFeedforward;
+import org.wpilib.math.geometry.Rotation2d;
+import org.wpilib.math.kinematics.SwerveModulePosition;
+import org.wpilib.math.kinematics.SwerveModuleVelocity;
 
 public class TalonModule implements ModuleIO {
   private final TalonFX driveMotor; // Kraken X60
@@ -49,7 +49,7 @@ public class TalonModule implements ModuleIO {
   private final SimpleMotorFeedforward driveFF;
   private final SimpleMotorFeedforward turnFF;
 
-  @Logged private SwerveModuleState setpoint = new SwerveModuleState();
+  @Logged private SwerveModuleVelocity setpoint = new SwerveModuleVelocity();
 
   private final String name;
 
@@ -77,7 +77,7 @@ public class TalonModule implements ModuleIO {
       String name,
       boolean invert) {
     // drive motor
-    driveMotor = new TalonFX(drivePort, DRIVE_CANIVORE);
+    driveMotor = new TalonFX(drivePort, DRIVE_BUS);
     driveFF =
         new SimpleMotorFeedforward(
             driveFFConstants.kS(), driveFFConstants.kV(), driveFFConstants.kA());
@@ -99,8 +99,8 @@ public class TalonModule implements ModuleIO {
     talonDriveConfig.Slot0.kI = Driving.PID.I;
     talonDriveConfig.Slot0.kD = Driving.PID.D;
 
-    turnMotor = new TalonFX(turnPort, DRIVE_CANIVORE);
-    encoder = new CANcoder(sensorID, DRIVE_CANIVORE);
+    turnMotor = new TalonFX(turnPort, DRIVE_BUS);
+    encoder = new CANcoder(sensorID, DRIVE_BUS);
 
     CANcoderConfiguration encoderConfig = new CANcoderConfiguration();
     encoderConfig.MagnetSensor.SensorDirection = Turning.ENCODER_DIRECTION;
@@ -212,8 +212,8 @@ public class TalonModule implements ModuleIO {
   }
 
   @Override
-  public SwerveModuleState state() {
-    return new SwerveModuleState(driveVelocity(), rotation());
+  public SwerveModuleVelocity state() {
+    return new SwerveModuleVelocity(driveVelocity(), rotation());
   }
 
   @Override
@@ -222,7 +222,7 @@ public class TalonModule implements ModuleIO {
   }
 
   @Override
-  public SwerveModuleState desiredState() {
+  public SwerveModuleVelocity desiredState() {
     return setpoint;
   }
 
@@ -243,17 +243,17 @@ public class TalonModule implements ModuleIO {
   }
 
   @Override
-  public void updateSetpoint(SwerveModuleState setpoint, ControlMode mode) {
+  public void updateSetpoint(SwerveModuleVelocity setpoint, ControlMode mode) {
     Rotation2d rotation = rotation();
     // Optimize the reference state to avoid spinning further than 90 degrees
-    setpoint.optimize(rotation);
+    setpoint = setpoint.optimize(rotation);
     // Scale setpoint by cos of turning error to reduce tread wear
-    setpoint.cosineScale(rotation);
+    setpoint = setpoint.cosineScale(rotation);
 
     if (mode == ControlMode.OPEN_LOOP_VELOCITY) {
-      setDriveVoltage(driveFF.calculate(setpoint.speedMetersPerSecond));
+      setDriveVoltage(driveFF.calculate(setpoint.velocity));
     } else {
-      setDriveSetpoint(setpoint.speedMetersPerSecond);
+      setDriveSetpoint(setpoint.velocity);
     }
 
     setTurnSetpoint(setpoint.angle);

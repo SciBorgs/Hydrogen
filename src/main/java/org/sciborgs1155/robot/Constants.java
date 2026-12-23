@@ -1,16 +1,18 @@
 package org.sciborgs1155.robot;
 
-import static edu.wpi.first.units.Units.*;
+import static org.wpilib.units.Units.*;
 
 import com.ctre.phoenix6.CANBus;
-import edu.wpi.first.math.geometry.Rotation2d;
-import edu.wpi.first.math.util.Units;
-import edu.wpi.first.units.measure.Mass;
-import edu.wpi.first.units.measure.MomentOfInertia;
-import edu.wpi.first.units.measure.Time;
-import edu.wpi.first.wpilibj.DriverStation;
-import edu.wpi.first.wpilibj.DriverStation.Alliance;
 import org.sciborgs1155.robot.drive.DriveConstants;
+import org.wpilib.driverstation.Alliance;
+import org.wpilib.driverstation.MatchState;
+import org.wpilib.fields.Field;
+import org.wpilib.hardware.bus.CANPort;
+import org.wpilib.math.geometry.Rotation2d;
+import org.wpilib.math.util.UnitConversions;
+import org.wpilib.units.measure.Mass;
+import org.wpilib.units.measure.MomentOfInertia;
+import org.wpilib.units.measure.Time;
 
 /**
  * Constants is a globally accessible class for storing immutable values. Every value should be
@@ -22,6 +24,8 @@ import org.sciborgs1155.robot.drive.DriveConstants;
  * @see Units
  */
 public final class Constants {
+  /** wpilib fields constants class */
+  public static final Field FIELD = new Field();
 
   /** The current robot state, as in the type. Remember to update! */
   public static final RobotType ROBOT_TYPE = RobotType.FULL;
@@ -38,8 +42,9 @@ public final class Constants {
   public static final double SLOW_SPEED_MULTIPLIER = 0.33;
   public static final double FULL_SPEED_MULTIPLIER = 1.0;
 
-  // The name of seperate canivore, set to rio if no seperate canivore
-  public static final CANBus DRIVE_CANIVORE = new CANBus("drivetrain");
+  public static final CANPort DRIVE_CANPORT = CANPort.CAN_S0;
+  public static final CANBus DRIVE_BUS = new CANBus(DRIVE_CANPORT); // "drivetrain"
+  public static final CANPort PDH_CANPORT = CANPort.CAN_S0; // TODO: TEMPORARY
 
   // Prevents instantiation
   private Constants() {}
@@ -47,12 +52,12 @@ public final class Constants {
   // TODO: Modify as needed.
   /** Returns the robot's alliance. */
   public static Alliance alliance() {
-    return DriverStation.getAlliance().orElse(Alliance.Blue);
+    return MatchState.getAlliance().orElse(Alliance.BLUE);
   }
 
   /** Returns the rotation of the robot's alliance with respect to the origin. */
   public static Rotation2d allianceRotation() {
-    return Rotation2d.fromRotations(alliance() == Alliance.Blue ? 0 : 0.5);
+    return Rotation2d.fromRotations(alliance() == Alliance.BLUE ? 0 : 0.5);
   }
 
   /** Defines the various types the robot can be. Useful for only using select subsystems. */

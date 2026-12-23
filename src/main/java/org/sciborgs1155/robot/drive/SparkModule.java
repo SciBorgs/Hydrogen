@@ -1,9 +1,10 @@
 package org.sciborgs1155.robot.drive;
 
-import static edu.wpi.first.units.Units.*;
 import static org.sciborgs1155.lib.FaultLogger.*;
 import static org.sciborgs1155.lib.LoggingUtils.log;
+import static org.sciborgs1155.robot.Constants.DRIVE_CANPORT;
 import static org.sciborgs1155.robot.drive.DriveConstants.ModuleConstants.COUPLING_RATIO;
+import static org.wpilib.units.Units.*;
 
 import com.revrobotics.PersistMode;
 import com.revrobotics.RelativeEncoder;
@@ -11,19 +12,15 @@ import com.revrobotics.ResetMode;
 import com.revrobotics.spark.ClosedLoopSlot;
 import com.revrobotics.spark.FeedbackSensor;
 import com.revrobotics.spark.SparkAbsoluteEncoder;
-import com.revrobotics.spark.SparkBase.ControlType;
 import com.revrobotics.spark.SparkClosedLoopController;
 import com.revrobotics.spark.SparkFlex;
+import com.revrobotics.spark.SparkLowLevel.ControlType;
 import com.revrobotics.spark.SparkLowLevel.MotorType;
 import com.revrobotics.spark.SparkMax;
 import com.revrobotics.spark.config.SparkBaseConfig.IdleMode;
 import com.revrobotics.spark.config.SparkFlexConfig;
 import com.revrobotics.spark.config.SparkMaxConfig;
-import edu.wpi.first.epilogue.Logged;
-import edu.wpi.first.math.controller.SimpleMotorFeedforward;
-import edu.wpi.first.math.geometry.Rotation2d;
-import edu.wpi.first.math.kinematics.SwerveModulePosition;
-import edu.wpi.first.math.kinematics.SwerveModuleState;
+import com.revrobotics.util.Signal;
 import java.util.Queue;
 import java.util.Set;
 import org.sciborgs1155.lib.SparkUtils;
@@ -34,6 +31,11 @@ import org.sciborgs1155.robot.drive.DriveConstants.FFConstants;
 import org.sciborgs1155.robot.drive.DriveConstants.ModuleConstants.Driving;
 import org.sciborgs1155.robot.drive.DriveConstants.ModuleConstants.Turning;
 import org.sciborgs1155.robot.drive.DriveConstants.PIDConstants;
+import org.wpilib.epilogue.Logged;
+import org.wpilib.math.controller.SimpleMotorFeedforward;
+import org.wpilib.math.geometry.Rotation2d;
+import org.wpilib.math.kinematics.SwerveModulePosition;
+import org.wpilib.math.kinematics.SwerveModuleVelocity;
 
 public class SparkModule implements ModuleIO {
   private final SparkFlex driveMotor; // NEO Vortex
@@ -56,11 +58,11 @@ public class SparkModule implements ModuleIO {
 
   private final Rotation2d angularOffset;
 
-  private double lastPosition;
-  private double lastVelocity;
+  private Signal<Double> lastPosition;
+  private Signal<Double> lastVelocity;
   private Rotation2d lastRotation;
 
-  @Logged private SwerveModuleState setpoint = new SwerveModuleState();
+  @Logged private SwerveModuleVelocity setpoint = new SwerveModuleVelocity();
 
   private final String name;
 
@@ -76,7 +78,7 @@ public class SparkModule implements ModuleIO {
       boolean invert) {
     // Drive Motor
 
-    driveMotor = new SparkFlex(drivePort, MotorType.kBrushless);
+    driveMotor = new SparkFlex(DRIVE_CANPORT, drivePort, MotorType.kBrushless);
     driveEncoder = driveMotor.getEncoder();
     drivePID = driveMotor.getClosedLoopController();
     driveFF =
@@ -101,12 +103,7 @@ public class SparkModule implements ModuleIO {
             .smartCurrentLimit((int) Driving.CURRENT_LIMIT.in(Amps)));
 
     driveMotorConfig.apply(
-        driveMotorConfig
-            .encoder
-            .positionConversionFactor(Driving.POSITION_FACTOR.in(Meters))
-            .velocityConversionFactor(Driving.VELOCITY_FACTOR.in(MetersPerSecond))
-            .uvwAverageDepth(16)
-            .uvwMeasurementPeriod(32));
+        driveMotorConfig.encoder.quadratureAverageDepth(16).quadratureMeasurementPeriod(32));
 
     driveMotorConfig.apply(
         SparkUtils.getSignalsConfigurationFrameStrategy(
@@ -121,7 +118,7 @@ public class SparkModule implements ModuleIO {
 
     // Turn Motor
 
-    turnMotor = new SparkMax(turnPort, MotorType.kBrushless);
+    turnMotor = new SparkMax(DRIVE_CANPORT, turnPort, MotorType.kBrushless);
     turningEncoder = turnMotor.getAbsoluteEncoder();
     turnPID = turnMotor.getClosedLoopController();
     turnMotorConfig = new SparkMaxConfig();
@@ -146,12 +143,7 @@ public class SparkModule implements ModuleIO {
 
     turnMotorConfig.apply(turnMotorConfig.absoluteEncoder.inverted(invert));
 
-    turnMotorConfig.apply(
-        turnMotorConfig
-            .absoluteEncoder
-            .positionConversionFactor(Turning.POSITION_FACTOR.in(Radians))
-            .velocityConversionFactor(Turning.VELOCITY_FACTOR.in(RadiansPerSecond))
-            .averageDepth(2));
+    turnMotorConfig.apply(turnMotorConfig.absoluteEncoder.averageDepth(2));
 
     turnMotorConfig.apply(
         SparkUtils.getSignalsConfigurationFrameStrategy(
@@ -169,8 +161,14 @@ public class SparkModule implements ModuleIO {
 
     odometryThread = OdometryThread.getInstance();
 
-    position = odometryThread.registerSignal(() -> driveEncoder.getPosition());
-    rotation = odometryThread.registerSignal(() -> turningEncoder.getPosition());
+    position =
+        odometryThread.registerSignal(
+            () -> driveEncoder.getPosition().get() * Driving.CONVERSION_FACTOR);
+    rotation =
+        odometryThread.registerSignal(() ->
+            turningEncoder.getPosition().get()
+                * Turning.CONVERSION_FACTOR
+                * Turning.CONVERSION_FACTOR);
 
     timestamp = odometryThread.makeTimestampQueue();
 
@@ -189,27 +187,28 @@ public class SparkModule implements ModuleIO {
   public void setDriveVoltage(double voltage) {
     driveMotor.setVoltage(voltage);
     check(driveMotor);
-    log("/Robot/drive/" + name + "/drive current", driveMotor.getOutputCurrent());
+    log("/Robot/drive/" + name + "/drive current", driveMotor.getOutputCurrent().get());
   }
 
   @Override
   public void setTurnVoltage(double voltage) {
     turnMotor.setVoltage(voltage);
     check(turnMotor);
-    log("/Robot/drive/" + name + "/turn current", turnMotor.getOutputCurrent());
+    log("/Robot/drive/" + name + "/turn current", turnMotor.getOutputCurrent().get());
   }
 
   @Override
   public double drivePosition() {
     lastPosition = SparkUtils.wrapCall(driveMotor, driveEncoder.getPosition()).orElse(lastPosition);
     // account for rotation of turn motor on rotation of drive motor
-    return lastPosition - turningEncoder.getPosition() * COUPLING_RATIO;
+    return lastPosition.get()
+        - turningEncoder.getPosition().get() * Turning.CONVERSION_FACTOR * COUPLING_RATIO;
   }
 
   @Override
   public double driveVelocity() {
     lastVelocity = SparkUtils.wrapCall(driveMotor, driveEncoder.getVelocity()).orElse(lastVelocity);
-    return lastVelocity;
+    return lastVelocity.get();
   }
 
   @Override
@@ -217,14 +216,16 @@ public class SparkModule implements ModuleIO {
     lastRotation =
         SparkUtils.wrapCall(
                 turnMotor,
-                Rotation2d.fromRadians(turningEncoder.getPosition()).minus(angularOffset))
+                Rotation2d.fromRadians(
+                        turningEncoder.getPosition().get() * Turning.CONVERSION_FACTOR)
+                    .minus(angularOffset))
             .orElse(lastRotation);
     return lastRotation;
   }
 
   @Override
-  public SwerveModuleState state() {
-    return new SwerveModuleState(driveVelocity(), rotation());
+  public SwerveModuleVelocity state() {
+    return new SwerveModuleVelocity(driveVelocity(), rotation());
   }
 
   @Override
@@ -233,7 +234,7 @@ public class SparkModule implements ModuleIO {
   }
 
   @Override
-  public SwerveModuleState desiredState() {
+  public SwerveModuleVelocity desiredState() {
     return setpoint;
   }
 
@@ -254,21 +255,17 @@ public class SparkModule implements ModuleIO {
   }
 
   @Override
-  public void updateSetpoint(SwerveModuleState setpoint, ControlMode mode) {
-    Rotation2d rotation = rotation();
-    // Optimize the reference state to avoid spinning further than 90 degrees
-    setpoint.optimize(rotation);
-    // Scale setpoint by cos of turning error to reduce tread wear
-    setpoint.cosineScale(rotation);
+  public void updateSetpoint(SwerveModuleVelocity setpoint, ControlMode mode) {
+    SwerveModuleVelocity refined = setpoint.optimize(rotation()).cosineScale(rotation());
 
     if (mode == ControlMode.OPEN_LOOP_VELOCITY) {
-      setDriveVoltage(driveFF.calculate(setpoint.speedMetersPerSecond));
+      setDriveVoltage(driveFF.calculate(refined.velocity));
     } else {
-      setDriveSetpoint(setpoint.speedMetersPerSecond);
+      setDriveSetpoint(refined.velocity);
     }
 
-    setTurnSetpoint(setpoint.angle);
-    this.setpoint = setpoint;
+    setTurnSetpoint(refined.angle);
+    this.setpoint = refined;
   }
 
   @Override

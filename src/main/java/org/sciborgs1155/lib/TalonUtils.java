@@ -5,9 +5,9 @@ import com.ctre.phoenix6.Orchestra;
 import com.ctre.phoenix6.StatusSignal;
 import com.ctre.phoenix6.configs.AudioConfigs;
 import com.ctre.phoenix6.hardware.TalonFX;
-import edu.wpi.first.wpilibj.DriverStation;
 import java.util.ArrayList;
 import java.util.List;
+import org.wpilib.driverstation.DriverStationErrors;
 
 public final class TalonUtils {
   private static final Orchestra ORCHESTRA = new Orchestra();
@@ -119,7 +119,7 @@ public final class TalonUtils {
 
   private static void fileNotFound() {
     fileLoaded = false;
-    DriverStation.reportError(
+    DriverStationErrors.reportError(
         "CHRP file not loaded. Check that it is in the deploy directory & includes file extension.",
         true);
   }

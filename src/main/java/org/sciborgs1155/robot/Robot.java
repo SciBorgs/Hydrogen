@@ -1,33 +1,19 @@
 package org.sciborgs1155.robot;
 
-import static edu.wpi.first.units.Units.MetersPerSecond;
-import static edu.wpi.first.units.Units.MetersPerSecondPerSecond;
-import static edu.wpi.first.units.Units.RadiansPerSecond;
-import static edu.wpi.first.units.Units.Second;
-import static edu.wpi.first.units.Units.Seconds;
-import static edu.wpi.first.wpilibj2.command.button.RobotModeTriggers.*;
 import static org.sciborgs1155.lib.LoggingUtils.log;
 import static org.sciborgs1155.robot.Constants.DEADBAND;
+import static org.sciborgs1155.robot.Constants.PDH_CANPORT;
 import static org.sciborgs1155.robot.Constants.PERIOD;
 import static org.sciborgs1155.robot.Constants.TUNING;
 import static org.sciborgs1155.robot.drive.DriveConstants.*;
+import static org.wpilib.command2.button.RobotModeTriggers.*;
+import static org.wpilib.units.Units.MetersPerSecond;
+import static org.wpilib.units.Units.MetersPerSecondPerSecond;
+import static org.wpilib.units.Units.RadiansPerSecond;
+import static org.wpilib.units.Units.Second;
+import static org.wpilib.units.Units.Seconds;
 
 import com.ctre.phoenix6.SignalLogger;
-import edu.wpi.first.epilogue.Epilogue;
-import edu.wpi.first.epilogue.Logged;
-import edu.wpi.first.epilogue.NotLogged;
-import edu.wpi.first.math.geometry.Pose3d;
-import edu.wpi.first.wpilibj.DataLogManager;
-import edu.wpi.first.wpilibj.DriverStation;
-import edu.wpi.first.wpilibj.GenericHID.RumbleType;
-import edu.wpi.first.wpilibj.PowerDistribution;
-import edu.wpi.first.wpilibj.RobotController;
-import edu.wpi.first.wpilibj.smartdashboard.SendableChooser;
-import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
-import edu.wpi.first.wpilibj2.command.Command;
-import edu.wpi.first.wpilibj2.command.CommandScheduler;
-import edu.wpi.first.wpilibj2.command.Commands;
-import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import java.util.Arrays;
 import java.util.Set;
 import org.littletonrobotics.urcl.URCL;
@@ -36,10 +22,24 @@ import org.sciborgs1155.lib.FaultLogger;
 import org.sciborgs1155.lib.InputStream;
 import org.sciborgs1155.lib.Tracer;
 import org.sciborgs1155.robot.Ports.OI;
-import org.sciborgs1155.robot.commands.Alignment;
+// import org.sciborgs1155.robot.commands.Alignment;
 import org.sciborgs1155.robot.commands.Autos;
 import org.sciborgs1155.robot.drive.Drive;
 import org.sciborgs1155.robot.vision.Vision;
+import org.wpilib.command2.Command;
+import org.wpilib.command2.CommandScheduler;
+import org.wpilib.command2.Commands;
+import org.wpilib.command2.button.CommandXboxController;
+import org.wpilib.driverstation.GenericHID.RumbleType;
+import org.wpilib.driverstation.internal.DriverStationBackend;
+import org.wpilib.epilogue.Epilogue;
+import org.wpilib.epilogue.Logged;
+import org.wpilib.epilogue.NotLogged;
+import org.wpilib.hardware.power.PowerDistribution;
+import org.wpilib.math.geometry.Pose3d;
+import org.wpilib.system.DataLogManager;
+import org.wpilib.system.RobotController;
+import org.wpilib.tunable.Selectable;
 
 /**
  * This class is where the bulk of the robot should be declared. Since Command-based is a
@@ -53,16 +53,16 @@ public class Robot extends CommandRobot {
   private final CommandXboxController operator = new CommandXboxController(OI.OPERATOR);
   private final CommandXboxController driver = new CommandXboxController(OI.DRIVER);
 
-  private final PowerDistribution pdh = new PowerDistribution();
+  private final PowerDistribution pdh = new PowerDistribution(PDH_CANPORT);
 
   // SUBSYSTEMS
   private final Drive drive = Drive.create();
   private final Vision vision = Vision.create();
 
   // COMMANDS
-  private final Alignment align = new Alignment(drive);
+  // private final Alignment align = new Alignment(drive);
 
-  @NotLogged private final SendableChooser<Command> autos = Autos.configureAutos(drive);
+  @NotLogged private final Selectable<Command> autos = Autos.configureAutos(drive);
 
   @Logged private double speedMultiplier = Constants.FULL_SPEED_MULTIPLIER;
 
@@ -73,7 +73,7 @@ public class Robot extends CommandRobot {
     configureBindings();
 
     // Warms up pathfinding commands, as the first run could have significant delays.
-    CommandScheduler.getInstance().schedule(align.warmupCommand());
+    // CommandScheduler.getInstance().schedule(align.warmupCommand());
   }
 
   @Override
@@ -93,7 +93,7 @@ public class Robot extends CommandRobot {
     Epilogue.bind(this);
 
     FaultLogger.register(pdh);
-    SmartDashboard.putData("Auto Chooser", autos);
+    // Telemetry.log("Auto Chooser", autos);
 
     if (TUNING) {
       addPeriodic(
@@ -101,16 +101,13 @@ public class Robot extends CommandRobot {
               log(
                   "/Robot/camera transforms",
                   Arrays.stream(vision.cameraTransforms())
-                      .map(
-                          t ->
-                              new Pose3d(
-                                  drive
-                                      .pose3d()
-                                      .getTranslation()
-                                      .plus(
-                                          t.getTranslation()
-                                              .rotateBy(drive.pose3d().getRotation())),
-                                  t.getRotation().plus(drive.pose3d().getRotation())))
+                      .map(t ->
+                          new Pose3d(
+                              drive
+                                  .pose3d()
+                                  .getTranslation()
+                                  .plus(t.getTranslation().rotateBy(drive.pose3d().getRotation())),
+                              t.getRotation().rotateBy(drive.pose3d().getRotation())))
                       .toArray(Pose3d[]::new),
                   Pose3d.struct),
           PERIOD.in(Seconds));
@@ -121,16 +118,16 @@ public class Robot extends CommandRobot {
         () ->
             drive.updateEstimates(
                 vision.estimatedGlobalPoses(drive.gyroHeading(), disabled().getAsBoolean())),
-        PERIOD);
+        PERIOD.in(Seconds));
 
-    RobotController.setBrownoutVoltage(6.0);
+    RobotController.setBrownoutVoltages(6.0, 8.0); // TODO: magic numbers for now
 
     if (isReal()) {
       URCL.start();
       pdh.clearStickyFaults();
       pdh.setSwitchableChannel(true);
     } else {
-      DriverStation.silenceJoystickConnectionWarning(true);
+      DriverStationBackend.silenceJoystickConnectionAlert(true);
       addPeriodic(() -> vision.simulationPeriodic(drive.pose()), PERIOD.in(Seconds));
     }
   }
@@ -186,7 +183,7 @@ public class Robot extends CommandRobot {
 
     autonomous().whileTrue(Commands.defer(autos::getSelected, Set.of(drive)).asProxy());
 
-    test().whileTrue(systemsCheck());
+    utility().whileTrue(systemsCheck());
 
     driver.b().whileTrue(drive.zeroHeading());
     driver
@@ -212,11 +209,10 @@ public class Robot extends CommandRobot {
               operator.getHID().setRumble(rumbleType, strength);
             })
         .andThen(Commands.waitSeconds(0.3))
-        .finallyDo(
-            () -> {
-              driver.getHID().setRumble(rumbleType, 0);
-              operator.getHID().setRumble(rumbleType, 0);
-            });
+        .finallyDo(() -> {
+          driver.getHID().setRumble(rumbleType, 0);
+          operator.getHID().setRumble(rumbleType, 0);
+        });
   }
 
   /** Performs a systems check */
