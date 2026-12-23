@@ -16,21 +16,18 @@ import edu.wpi.first.math.trajectory.TrapezoidProfile;
 import edu.wpi.first.networktables.DoubleEntry;
 import edu.wpi.first.units.measure.Angle;
 import edu.wpi.first.wpilibj.smartdashboard.Mechanism2d;
-
 import edu.wpi.first.wpilibj.smartdashboard.MechanismLigament2d;
 import edu.wpi.first.wpilibj.smartdashboard.MechanismRoot2d;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj.util.Color;
 import edu.wpi.first.wpilibj.util.Color8Bit;
 import edu.wpi.first.wpilibj2.command.Command;
-
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine.Config;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine.Direction;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine.Mechanism;
 
-import java.util.Set;
 import java.util.function.DoubleSupplier;
 import org.sciborgs1155.lib.InputStream;
 import org.sciborgs1155.lib.Tuning;
@@ -201,20 +198,6 @@ public class Arm extends SubsystemBase implements AutoCloseable {
             .rateLimit(MAX_ACCEL.in(RadiansPerSecondPerSecond))
             .add(() -> fb.getGoal().position))
         .withName("manual arm");
-  }
-
-  /**
-   * A Test which moves the arm towards a goal angle and then asserts that it got there.
-   *
-   * @param goal The goal angle to which the arm will move to.
-   * @return A Test object which moves the arm and checks it got to its destination.
-   */
-  public Test goToTest(Angle goal) {
-    Command testCommand = goTo(goal).until(fb::atGoal).withTimeout(8).withName("Arm Test");
-    EqualityAssertion atGoal =
-        Assertion.eAssert(
-            "arm angle", () -> goal.in(Radians), this::position, POSITION_TOLERANCE.in(Radians));
-    return new Test(testCommand, Set.of(atGoal));
   }
 
   public Command quasistaticForward() {
