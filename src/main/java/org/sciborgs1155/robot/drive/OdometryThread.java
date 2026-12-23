@@ -1,19 +1,19 @@
 package org.sciborgs1155.robot.drive;
 
-import static edu.wpi.first.units.Units.Milliseconds;
-import static edu.wpi.first.units.Units.Seconds;
-import static org.sciborgs1155.robot.Constants.DRIVE_CANIVORE;
+import static org.sciborgs1155.robot.Constants.DRIVE_BUS;
 import static org.sciborgs1155.robot.Constants.ODOMETRY_PERIOD;
+import static org.wpilib.units.Units.Milliseconds;
+import static org.wpilib.units.Units.Seconds;
 
 import com.ctre.phoenix6.BaseStatusSignal;
 import com.ctre.phoenix6.StatusSignal;
-import edu.wpi.first.units.measure.Angle;
-import edu.wpi.first.wpilibj.RobotController;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Queue;
 import java.util.concurrent.ArrayBlockingQueue;
 import java.util.function.DoubleSupplier;
+import org.wpilib.system.RobotController;
+import org.wpilib.units.measure.Angle;
 
 /**
  * A class for faster Talon Odometry using a faster thread.
@@ -27,7 +27,7 @@ public class OdometryThread implements Runnable {
   private final List<Queue<Double>> otherQueues = new ArrayList<>();
   private final List<Queue<Double>> timestampQueues = new ArrayList<>();
 
-  private static boolean isCANFD = DRIVE_CANIVORE.isNetworkFD();
+  private static boolean isCANFD = DRIVE_BUS.isNetworkFD();
   private static OdometryThread instance;
 
   private Thread thread;
@@ -120,8 +120,8 @@ public class OdometryThread implements Runnable {
       Drive.LOCK.lock();
 
       try {
-        // FPGA returns in microseconds (1000000 microseconds in a second)
-        double timestamp = RobotController.getFPGATime() / 1e6;
+        // Capable of measuring timestamps in nanoseconds
+        double timestamp = RobotController.getMeasureTime().in(Seconds);
 
         double totalLatency = 0.0;
         for (BaseStatusSignal signal : talonSignals) {

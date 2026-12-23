@@ -1,13 +1,13 @@
 package org.sciborgs1155.lib;
 
-import static edu.wpi.first.units.Units.Seconds;
+import static org.wpilib.units.Units.Seconds;
 
-import edu.wpi.first.hal.HAL;
-import edu.wpi.first.units.measure.Time;
-import edu.wpi.first.wpilibj.simulation.DriverStationSim;
-import edu.wpi.first.wpilibj.simulation.SimHooks;
-import edu.wpi.first.wpilibj2.command.Command;
-import edu.wpi.first.wpilibj2.command.CommandScheduler;
+import org.wpilib.command2.Command;
+import org.wpilib.command2.CommandScheduler;
+import org.wpilib.hardware.hal.HAL;
+import org.wpilib.simulation.DriverStationSim;
+import org.wpilib.simulation.SimHooks;
+import org.wpilib.units.measure.Time;
 
 public final class UnitTestingUtil {
   public static final Time TICK_RATE = Seconds.of(0.02);
@@ -17,10 +17,10 @@ public final class UnitTestingUtil {
 
   /** Sets up DS and initializes HAL with default values and asserts that it doesn't fail. */
   public static void setupTests() {
-    assert HAL.initialize(500, 0);
+    assert HAL.initialize();
     DriverStationSim.resetData();
     DriverStationSim.setEnabled(true);
-    DriverStationSim.setTest(true);
+    // DriverStationSim.setTest(true); // TODO: replace/remove
     DriverStationSim.notifyNewData();
     FaultLogger.clear();
     FaultLogger.unregisterAll();

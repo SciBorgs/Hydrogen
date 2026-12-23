@@ -1,26 +1,26 @@
 package org.sciborgs1155.robot.drive;
 
-import static edu.wpi.first.units.Units.Seconds;
+import static org.wpilib.units.Units.Seconds;
 
-import edu.wpi.first.math.VecBuilder;
-import edu.wpi.first.math.controller.PIDController;
-import edu.wpi.first.math.controller.SimpleMotorFeedforward;
-import edu.wpi.first.math.geometry.Rotation2d;
-import edu.wpi.first.math.kinematics.SwerveModulePosition;
-import edu.wpi.first.math.kinematics.SwerveModuleState;
-import edu.wpi.first.math.system.plant.DCMotor;
-import edu.wpi.first.math.system.plant.LinearSystemId;
-import edu.wpi.first.wpilibj.simulation.DCMotorSim;
 import org.sciborgs1155.robot.Constants;
 import org.sciborgs1155.robot.drive.DriveConstants.ControlMode;
 import org.sciborgs1155.robot.drive.DriveConstants.ModuleConstants.Driving;
 import org.sciborgs1155.robot.drive.DriveConstants.ModuleConstants.Turning;
+import org.wpilib.math.controller.PIDController;
+import org.wpilib.math.controller.SimpleMotorFeedforward;
+import org.wpilib.math.geometry.Rotation2d;
+import org.wpilib.math.kinematics.SwerveModulePosition;
+import org.wpilib.math.kinematics.SwerveModuleVelocity;
+import org.wpilib.math.linalg.VecBuilder;
+import org.wpilib.math.system.DCMotor;
+import org.wpilib.math.system.Models;
+import org.wpilib.simulation.DCMotorSim;
 
 public class SimModule implements ModuleIO {
   private final DCMotorSim drive =
       new DCMotorSim(
-          LinearSystemId.createDCMotorSystem(
-              Driving.FRONT_LEFT_FF.kV(), Driving.FRONT_LEFT_FF.kA()),
+          Models.singleJointedArmFromSysId(
+              Driving.FRONT_LEFT_FF.kV(), Driving.FRONT_LEFT_FF.kA()), // TODO: might be evil?
           DCMotor.getKrakenX60(1));
   private final PIDController driveFeedback =
       new PIDController(Driving.PID.P, Driving.PID.I, Driving.PID.D);
@@ -31,14 +31,15 @@ public class SimModule implements ModuleIO {
 
   private final DCMotorSim turn =
       new DCMotorSim(
-          LinearSystemId.createDCMotorSystem(Turning.SIM.kV(), Turning.SIM.kA()),
+          Models.singleJointedArmFromSysId(
+              Turning.SIM.kV(), Turning.SIM.kA()), // TODO: might be evil?
           DCMotor.getKrakenX60(1));
 
   private final PIDController turnFeedback =
       new PIDController(
           Turning.FRONT_LEFT_PID.kP(), Turning.FRONT_LEFT_PID.kI(), Turning.FRONT_LEFT_PID.kD());
 
-  private SwerveModuleState setpoint = new SwerveModuleState();
+  private SwerveModuleVelocity setpoint = new SwerveModuleVelocity();
 
   private final String name;
 
@@ -72,22 +73,22 @@ public class SimModule implements ModuleIO {
 
   @Override
   public double drivePosition() {
-    return drive.getAngularPositionRad();
+    return drive.getAngularPosition();
   }
 
   @Override
   public double driveVelocity() {
-    return drive.getAngularVelocityRadPerSec();
+    return drive.getAngularVelocity();
   }
 
   @Override
   public Rotation2d rotation() {
-    return Rotation2d.fromRadians(turn.getAngularPositionRad());
+    return Rotation2d.fromRadians(turn.getAngularPosition());
   }
 
   @Override
-  public SwerveModuleState state() {
-    return new SwerveModuleState(driveVelocity(), rotation());
+  public SwerveModuleVelocity state() {
+    return new SwerveModuleVelocity(driveVelocity(), rotation());
   }
 
   @Override
@@ -96,7 +97,7 @@ public class SimModule implements ModuleIO {
   }
 
   @Override
-  public SwerveModuleState desiredState() {
+  public SwerveModuleVelocity desiredState() {
     return setpoint;
   }
 
@@ -118,20 +119,17 @@ public class SimModule implements ModuleIO {
   }
 
   @Override
-  public void updateSetpoint(SwerveModuleState setpoint, ControlMode mode) {
-    // Optimize the reference state to avoid spinning further than 90 degrees
-    setpoint.optimize(rotation());
-    // Scale setpoint by cos of turning error to reduce tread wear
-    setpoint.cosineScale(rotation());
+  public void updateSetpoint(SwerveModuleVelocity setpoint, ControlMode mode) {
+    SwerveModuleVelocity refined = setpoint.optimize(rotation()).cosineScale(rotation());
 
     if (mode == ControlMode.OPEN_LOOP_VELOCITY) {
-      setDriveVoltage(driveFF.calculate(setpoint.speedMetersPerSecond));
+      setDriveVoltage(driveFF.calculate(refined.velocity));
     } else {
-      setDriveSetpoint(setpoint.speedMetersPerSecond);
+      setDriveSetpoint(refined.velocity);
     }
 
-    setTurnSetpoint(setpoint.angle);
-    this.setpoint = setpoint;
+    setTurnSetpoint(refined.angle);
+    this.setpoint = refined;
   }
 
   @Override
