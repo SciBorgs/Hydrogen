@@ -19,7 +19,7 @@ import org.wpilib.simulation.DCMotorSim;
 public class SimModule implements ModuleIO {
   private final DCMotorSim drive =
       new DCMotorSim(
-          Models.singleJointedArmFromSysId(
+          Models.angularPositionFromSysId(
               Driving.FRONT_LEFT_FF.kV(), Driving.FRONT_LEFT_FF.kA()), // TODO: might be evil?
           DCMotor.getKrakenX60(1));
   private final PIDController driveFeedback =
@@ -31,7 +31,7 @@ public class SimModule implements ModuleIO {
 
   private final DCMotorSim turn =
       new DCMotorSim(
-          Models.singleJointedArmFromSysId(
+          Models.angularPositionFromSysId(
               Turning.SIM.kV(), Turning.SIM.kA()), // TODO: might be evil?
           DCMotor.getKrakenX60(1));
 

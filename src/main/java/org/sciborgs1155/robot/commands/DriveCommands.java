@@ -14,7 +14,7 @@ import org.wpilib.command2.Commands;
 import org.wpilib.math.filter.SlewRateLimiter;
 import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.math.kinematics.ChassisVelocities;
-import org.wpilib.math.util.Units;
+import org.wpilib.math.util.UnitConversions;
 
 /**
  * Source:
@@ -101,7 +101,7 @@ public final class DriveCommands {
                       "\tWheel Radius: "
                           + formatter.format(wheelRadius)
                           + " meters, "
-                          + formatter.format(Units.metersToInches(wheelRadius))
+                          + formatter.format(UnitConversions.metersToInches(wheelRadius))
                           + " inches",
                       FaultType.INFO);
                 })));

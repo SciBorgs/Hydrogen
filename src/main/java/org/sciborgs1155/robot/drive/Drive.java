@@ -67,7 +67,7 @@ import org.wpilib.math.numbers.N2;
 import org.wpilib.math.numbers.N3;
 import org.wpilib.math.trajectory.TrapezoidProfile;
 import org.wpilib.math.util.MathUtil;
-import org.wpilib.math.util.Units;
+import org.wpilib.math.util.UnitConversions;
 import org.wpilib.networktables.DoubleEntry;
 import org.wpilib.smartdashboard.Field2d;
 import org.wpilib.smartdashboard.FieldObject2d;
@@ -1068,7 +1068,7 @@ public class Drive extends SubsystemBase implements AutoCloseable {
                 FaultLogger.reportEquals(
                     "Drive Syst Check " + m.name() + " Module Angle (degrees)",
                     () -> 45,
-                    () -> Units.radiansToDegrees(atan(m.position().angle.getTan())),
+                    () -> UnitConversions.radiansToDegrees(atan(m.position().angle.getTan())),
                     1))
             .toArray(Command[]::new);
 

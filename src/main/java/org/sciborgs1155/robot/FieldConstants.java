@@ -14,7 +14,7 @@ import org.wpilib.math.geometry.Translation2d;
 import org.wpilib.math.linalg.VecBuilder;
 import org.wpilib.math.linalg.Vector;
 import org.wpilib.math.numbers.N2;
-import org.wpilib.math.util.Units;
+import org.wpilib.math.util.UnitConversions;
 import org.wpilib.units.measure.Distance;
 
 public final class FieldConstants {
@@ -23,7 +23,7 @@ public final class FieldConstants {
   // AprilTag related constants
   public static final Field FIELD_LAYOUT = Field.loadField(Fields.DEFAULT_FIELD);
   public static final int TAG_COUNT = FIELD_LAYOUT.getTags().size();
-  public static final double TAG_WIDTH = Units.inchesToMeters(6.5);
+  public static final double TAG_WIDTH = UnitConversions.inchesToMeters(6.5);
 
   // Field dimensions (METERS, TYPICALLY ONLY USED IN METERS)
   public static final Distance LENGTH = Meters.of(FIELD_LAYOUT.getFieldLength());

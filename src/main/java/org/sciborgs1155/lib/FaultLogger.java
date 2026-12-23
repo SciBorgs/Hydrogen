@@ -303,7 +303,7 @@ public final class FaultLogger {
   public static void register(DutyCycleEncoder encoder) {
     register(
         () -> !encoder.isConnected(),
-        "Duty Cycle Encoder [" + encoder.getSourceChannel() + "]",
+        "Duty Cycle QuadratureEncoder [" + encoder.getSourceChannel() + "]",
         DISCONNECTED_DESCRIPTION,
         FaultType.ERROR);
   }

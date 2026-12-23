@@ -14,7 +14,7 @@ final class SimpleMotorTest {
   void test() throws Exception {
     setupTests();
     DCMotorSim motor =
-        new DCMotorSim(Models.singleJointedArmFromSysId(1, 0.3), DCMotor.getKrakenX60(1));
+        new DCMotorSim(Models.angularPositionFromSysId(1, 0.3), DCMotor.getKrakenX60(1));
 
     assertEquals(0, motor.getAngularAcceleration());
 

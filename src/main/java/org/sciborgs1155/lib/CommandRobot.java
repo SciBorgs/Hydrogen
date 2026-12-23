@@ -37,7 +37,7 @@ public class CommandRobot extends TimedRobot {
   public void utilityPeriodic() {}
 
   @Override
-  public void utilityInit() {
+  public void utilityStart() {
     CommandScheduler.getInstance().cancelAll();
   }
 }
