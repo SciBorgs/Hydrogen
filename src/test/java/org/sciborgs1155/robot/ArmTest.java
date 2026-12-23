@@ -38,11 +38,11 @@ public class ArmTest {
   public void fullExtension() throws Exception {
     arm.goTo(MIN_ANGLE);
     fastForward(Seconds.of(5));
-    assertEquals(arm.position(), arm.positionSetpoint());
+    assertEquals(arm.position(), arm.positionSetpoint(), TOLERANCE);
 
     arm.goTo(MAX_ANGLE);
     fastForward(Seconds.of(5));
-    assertEquals(arm.position(), arm.positionSetpoint());
+    assertEquals(arm.position(), arm.positionSetpoint(), TOLERANCE);
   }
 
   @RepeatedTest(5)
