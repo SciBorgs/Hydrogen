@@ -1,12 +1,11 @@
 package org.sciborgs1155.robot;
 
-import static org.sciborgs1155.lib.LoggingUtils.log;
 import static org.sciborgs1155.robot.Constants.DEADBAND;
 import static org.sciborgs1155.robot.Constants.PDH_CANPORT;
 import static org.sciborgs1155.robot.Constants.PERIOD;
 import static org.sciborgs1155.robot.Constants.TUNING;
 import static org.sciborgs1155.robot.drive.DriveConstants.*;
-import static org.wpilib.command2.button.RobotModeTriggers.*;
+import static org.wpilib.command3.button.RobotModeTriggers.*;
 import static org.wpilib.units.Units.MetersPerSecond;
 import static org.wpilib.units.Units.MetersPerSecondPerSecond;
 import static org.wpilib.units.Units.RadiansPerSecond;
@@ -14,32 +13,26 @@ import static org.wpilib.units.Units.Second;
 import static org.wpilib.units.Units.Seconds;
 
 import com.ctre.phoenix6.SignalLogger;
-import java.util.Arrays;
-import java.util.Set;
 import org.littletonrobotics.urcl.URCL;
-import org.sciborgs1155.lib.CommandRobot;
 import org.sciborgs1155.lib.FaultLogger;
 import org.sciborgs1155.lib.InputStream;
 import org.sciborgs1155.lib.Tracer;
 import org.sciborgs1155.robot.Ports.OI;
 // import org.sciborgs1155.robot.commands.Alignment;
-import org.sciborgs1155.robot.commands.Autos;
+// import org.sciborgs1155.robot.commands.Autos;
 import org.sciborgs1155.robot.drive.Drive;
-import org.sciborgs1155.robot.vision.Vision;
-import org.wpilib.command2.Command;
-import org.wpilib.command2.CommandScheduler;
-import org.wpilib.command2.Commands;
-import org.wpilib.command2.button.CommandXboxController;
+import org.wpilib.command3.Command;
+import org.wpilib.command3.Scheduler;
+import org.wpilib.command3.button.CommandXboxController;
 import org.wpilib.driverstation.GenericHID.RumbleType;
 import org.wpilib.driverstation.internal.DriverStationBackend;
 import org.wpilib.epilogue.Epilogue;
 import org.wpilib.epilogue.Logged;
-import org.wpilib.epilogue.NotLogged;
+import org.wpilib.framework.OpModeRobot;
 import org.wpilib.hardware.power.PowerDistribution;
-import org.wpilib.math.geometry.Pose3d;
 import org.wpilib.system.DataLogManager;
 import org.wpilib.system.RobotController;
-import org.wpilib.tunable.Selectable;
+import org.wpilib.telemetry.Telemetry;
 
 /**
  * This class is where the bulk of the robot should be declared. Since Command-based is a
@@ -48,7 +41,7 @@ import org.wpilib.tunable.Selectable;
  * subsystems, commands, and trigger mappings) should be declared here.
  */
 @Logged
-public class Robot extends CommandRobot {
+public class Robot extends OpModeRobot {
   // INPUT DEVICES
   private final CommandXboxController operator = new CommandXboxController(OI.OPERATOR);
   private final CommandXboxController driver = new CommandXboxController(OI.DRIVER);
@@ -57,12 +50,12 @@ public class Robot extends CommandRobot {
 
   // SUBSYSTEMS
   private final Drive drive = Drive.create();
-  private final Vision vision = Vision.create();
 
   // COMMANDS
+  private final Scheduler scheduler = Scheduler.getDefault();
   // private final Alignment align = new Alignment(drive);
 
-  @NotLogged private final Selectable<Command> autos = Autos.configureAutos(drive);
+  // @NotLogged private final Selectable<Command> autos = Autos.configureAutos(drive);
 
   @Logged private double speedMultiplier = Constants.FULL_SPEED_MULTIPLIER;
 
@@ -79,8 +72,15 @@ public class Robot extends CommandRobot {
   @Override
   public void robotPeriodic() {
     Tracer.startTrace("commands");
-    CommandScheduler.getInstance().run();
+    scheduler.run();
+    Epilogue.update(this);
     Tracer.endTrace();
+  }
+
+  @Override
+  public void simulationPeriodic() {
+    super.simulationPeriodic();
+    drive.simulationPeriodic();
   }
 
   /** Configures basic behavior for different periods during the game. */
@@ -90,35 +90,11 @@ public class Robot extends CommandRobot {
     DataLogManager.start();
     SignalLogger.enableAutoLogging(true);
     addPeriodic(FaultLogger::update, 2);
-    Epilogue.bind(this);
+
+    Telemetry.log("Scheduler", scheduler);
 
     FaultLogger.register(pdh);
     // Telemetry.log("Auto Chooser", autos);
-
-    if (TUNING) {
-      addPeriodic(
-          () ->
-              log(
-                  "/Robot/camera transforms",
-                  Arrays.stream(vision.cameraTransforms())
-                      .map(t ->
-                          new Pose3d(
-                              drive
-                                  .pose3d()
-                                  .getTranslation()
-                                  .plus(t.getTranslation().rotateBy(drive.pose3d().getRotation())),
-                              t.getRotation().rotateBy(drive.pose3d().getRotation())))
-                      .toArray(Pose3d[]::new),
-                  Pose3d.struct),
-          PERIOD.in(Seconds));
-    }
-
-    // Configure pose estimation updates every tick
-    addPeriodic(
-        () ->
-            drive.updateEstimates(
-                vision.estimatedGlobalPoses(drive.gyroHeading(), disabled().getAsBoolean())),
-        PERIOD.in(Seconds));
 
     RobotController.setBrownoutVoltages(6.0, 8.0); // TODO: magic numbers for now
 
@@ -128,7 +104,6 @@ public class Robot extends CommandRobot {
       pdh.setSwitchableChannel(true);
     } else {
       DriverStationBackend.silenceJoystickConnectionAlert(true);
-      addPeriodic(() -> vision.simulationPeriodic(drive.pose()), PERIOD.in(Seconds));
     }
   }
 
@@ -171,17 +146,18 @@ public class Robot extends CommandRobot {
             .scale(TELEOP_ANGULAR_SPEED.in(RadiansPerSecond))
             .rateLimit(MAX_ANGULAR_ACCEL.in(RadiansPerSecond.per(Second)));
 
-    drive.setDefaultCommand(drive.drive(x, y, omega).withName("joysticks"));
+    drive.setDefaultCommand(drive.drive(x, y, omega));
 
     if (TUNING) {
       SignalLogger.enableAutoLogging(false);
 
       // manual .start() call is blocking, for up to 100ms
-      teleop().onTrue(Commands.runOnce(() -> SignalLogger.start()));
-      disabled().onTrue(Commands.runOnce(() -> SignalLogger.stop()));
+      teleop().onTrue(Command.noRequirements(co -> SignalLogger.start()).named(""));
+      disabled().onTrue(Command.noRequirements(co -> SignalLogger.stop()).named(""));
     }
 
-    autonomous().whileTrue(Commands.defer(autos::getSelected, Set.of(drive)).asProxy());
+    // autonomous().whileTrue(Commands.defer(autos::getSelected, Set.of(drive)).asProxy()); TODO:
+    // Make our own AutoOpMode or use Choreo's
 
     utility().whileTrue(systemsCheck());
 
@@ -189,8 +165,12 @@ public class Robot extends CommandRobot {
     driver
         .leftBumper()
         .or(driver.rightBumper())
-        .onTrue(Commands.runOnce(() -> speedMultiplier = Constants.SLOW_SPEED_MULTIPLIER))
-        .onFalse(Commands.runOnce(() -> speedMultiplier = Constants.FULL_SPEED_MULTIPLIER));
+        .onTrue(
+            Command.noRequirements(co -> speedMultiplier = Constants.SLOW_SPEED_MULTIPLIER)
+                .named(""))
+        .onFalse(
+            Command.noRequirements(co -> speedMultiplier = Constants.FULL_SPEED_MULTIPLIER)
+                .named(""));
 
     // TODO: Add any additional bindings.
   }
@@ -203,21 +183,22 @@ public class Robot extends CommandRobot {
    * @return The command to rumble both controllers.
    */
   public Command rumble(RumbleType rumbleType, double strength) {
-    return Commands.runOnce(
-            () -> {
+    return Command.noRequirements(
+            co -> {
               driver.getHID().setRumble(rumbleType, strength);
               operator.getHID().setRumble(rumbleType, strength);
+
+              co.wait(Seconds.of(0.3));
+
+              driver.getHID().setRumble(rumbleType, 0);
+              operator.getHID().setRumble(rumbleType, 0);
             })
-        .andThen(Commands.waitSeconds(0.3))
-        .finallyDo(() -> {
-          driver.getHID().setRumble(rumbleType, 0);
-          operator.getHID().setRumble(rumbleType, 0);
-        });
+        .named("The Rumbling");
   }
 
   /** Performs a systems check */
   public Command systemsCheck() {
-    return Commands.sequence(drive.systemsCheck()).withName("Test Mechanisms");
+    return Command.sequence(drive.systemsCheck()).named("Test Mechanisms");
   }
 
   @Override

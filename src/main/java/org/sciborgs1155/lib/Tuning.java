@@ -8,7 +8,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import org.sciborgs1155.robot.Constants;
-import org.wpilib.command2.button.Trigger;
+import org.wpilib.command3.Trigger;
 import org.wpilib.networktables.BooleanEntry;
 import org.wpilib.networktables.BooleanPublisher;
 import org.wpilib.networktables.BooleanTopic;

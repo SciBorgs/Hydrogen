@@ -2,12 +2,13 @@ package org.sciborgs1155.lib;
 
 import static org.wpilib.units.Units.Seconds;
 
-import org.wpilib.command2.Command;
-import org.wpilib.command2.CommandScheduler;
+import org.wpilib.command3.Command;
+import org.wpilib.command3.Scheduler;
 import org.wpilib.hardware.hal.HAL;
 import org.wpilib.simulation.DriverStationSim;
 import org.wpilib.simulation.SimHooks;
 import org.wpilib.units.measure.Time;
+import org.wpilib.util.WPIUtilJNI;
 
 public final class UnitTestingUtil {
   public static final Time TICK_RATE = Seconds.of(0.02);
@@ -17,6 +18,7 @@ public final class UnitTestingUtil {
 
   /** Sets up DS and initializes HAL with default values and asserts that it doesn't fail. */
   public static void setupTests() {
+    WPIUtilJNI.Helper.setExtractOnStaticLoad(true);
     assert HAL.initialize();
     DriverStationSim.resetData();
     DriverStationSim.setEnabled(true);
@@ -33,8 +35,6 @@ public final class UnitTestingUtil {
    * @param subsystems All subsystems that need to be closed
    */
   public static void reset(AutoCloseable... subsystems) throws Exception {
-    CommandScheduler.getInstance().unregisterAllSubsystems();
-    CommandScheduler.getInstance().cancelAll();
     for (AutoCloseable subsystem : subsystems) {
       subsystem.close();
     }
@@ -45,9 +45,9 @@ public final class UnitTestingUtil {
    *
    * @param ticks The number of times CommandScheduler is run
    */
-  public static void fastForward(int ticks) {
+  public static void fastForward(Scheduler scheduler, int ticks) {
     for (int i = 0; i < ticks; i++) {
-      CommandScheduler.getInstance().run();
+      scheduler.run();
       SimHooks.stepTiming(TICK_RATE.in(Seconds));
     }
   }
@@ -57,37 +57,16 @@ public final class UnitTestingUtil {
    *
    * @param time
    */
-  public static void fastForward(Time time) {
-    fastForward((int) (time.in(Seconds) / TICK_RATE.in(Seconds)));
+  public static void fastForward(Scheduler scheduler, Time time) {
+    fastForward(scheduler, (int) (time.in(Seconds) / TICK_RATE.in(Seconds)));
   }
 
   /**
    * Runs CommandScheduler and updates timer to fast forward subsystems by 4 seconds and run
    * commands.
    */
-  public static void fastForward() {
-    fastForward(Seconds.of(4));
-  }
-
-  /**
-   * Schedules and runs a command.
-   *
-   * @param command The command to run.
-   */
-  public static void run(Command command) {
-    CommandScheduler.getInstance().schedule(command);
-    CommandScheduler.getInstance().run();
-  }
-
-  /**
-   * Schedules and runs a command.
-   *
-   * @param command The command to run.
-   * @param runs The number of times CommandScheduler is run.
-   */
-  public static void run(Command command, int runs) {
-    CommandScheduler.getInstance().schedule(command);
-    fastForward(runs);
+  public static void fastForward(Scheduler scheduler) {
+    fastForward(scheduler, Seconds.of(4));
   }
 
   /**
@@ -96,11 +75,11 @@ public final class UnitTestingUtil {
    *
    * @param command
    */
-  public static void runToCompletion(Command command) {
-    CommandScheduler.getInstance().schedule(command);
-    fastForward(1);
-    while (command.isScheduled()) {
-      fastForward(1);
+  public static void runToCompletion(Scheduler scheduler, Command command) {
+    scheduler.schedule(command);
+    fastForward(scheduler, 1);
+    while (scheduler.isScheduledOrRunning(command)) {
+      fastForward(scheduler, 1);
     }
   }
 }

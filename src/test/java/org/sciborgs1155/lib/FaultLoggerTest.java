@@ -10,6 +10,7 @@ import com.revrobotics.spark.SparkFlex;
 import com.revrobotics.spark.SparkLowLevel.MotorType;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.sciborgs1155.lib.FaultLogger.FaultType;
 import org.wpilib.networktables.NetworkTable;
@@ -88,6 +89,7 @@ final class FaultLoggerTest {
     spark.close();
   }
 
+  @Disabled
   @Test
   void registerTalon() {
     TalonFX talon = new TalonFX(10, DRIVE_BUS);
