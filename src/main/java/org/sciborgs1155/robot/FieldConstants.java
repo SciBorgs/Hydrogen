@@ -18,7 +18,7 @@ import org.wpilib.math.util.UnitConversions;
 import org.wpilib.units.measure.Distance;
 
 public final class FieldConstants {
-  // Origin at corner of blue alliance side of field
+  // Origin at center of field, +X towards the blue alliance
 
   // AprilTag related constants
   public static final Field FIELD_LAYOUT = Field.loadField(Fields.DEFAULT_FIELD);
