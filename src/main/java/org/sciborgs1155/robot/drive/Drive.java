@@ -358,7 +358,7 @@ public class Drive extends SubsystemBase implements AutoCloseable {
           "Robot/translation/dynamic backward",
           translationCharacterization
               .dynamic(Direction.REVERSE)
-              .withName("translation quasistatic backward"));
+              .withName("translation dynamic backward"));
       Tunables.publish(
           "Robot/rotation/quasistatic forward",
           rotationalCharacterization.quasistatic(Direction.FORWARD));
@@ -366,7 +366,7 @@ public class Drive extends SubsystemBase implements AutoCloseable {
           "Robot/rotation/dynamic forward",
           rotationalCharacterization
               .dynamic(Direction.FORWARD)
-              .withName("rotation quasistatic forward"));
+              .withName("rotation dynamic forward"));
       Tunables.publish(
           "Robot/rotation/quasistatic backward",
           rotationalCharacterization
