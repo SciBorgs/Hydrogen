@@ -30,7 +30,6 @@ import org.sciborgs1155.lib.FaultLogger;
 import org.sciborgs1155.lib.FaultLogger.FaultType;
 import org.sciborgs1155.lib.InputStream;
 import org.sciborgs1155.lib.Tracer;
-import org.sciborgs1155.lib.Tuning;
 import org.sciborgs1155.robot.FieldConstants;
 import org.sciborgs1155.robot.Robot;
 import org.sciborgs1155.robot.drive.DriveConstants.Assisted;
@@ -72,6 +71,8 @@ import org.wpilib.networktables.DoubleEntry;
 import org.wpilib.smartdashboard.Field2d;
 import org.wpilib.smartdashboard.FieldObject2d;
 import org.wpilib.telemetry.Telemetry;
+import org.wpilib.tunable.TunableDouble;
+import org.wpilib.tunable.Tunables;
 import org.wpilib.units.measure.Angle;
 import org.wpilib.units.measure.Distance;
 
@@ -94,37 +95,37 @@ public class Drive extends SubsystemBase implements AutoCloseable {
 
   // Translation PID Tuning
   @NotLogged
-  private final DoubleEntry translationP =
-      Tuning.entry("Robot/tuning/drive/translation p", Translation.P);
+  private final TunableDouble translationP =
+      Tunables.addDouble("Robot/tuning/drive/translation p", Translation.P);
 
   @NotLogged
-  private final DoubleEntry translationI =
-      Tuning.entry("Robot/tuning/drive/translation i", Translation.I);
+  private final TunableDouble translationI =
+      Tunables.addDouble("Robot/tuning/drive/translation i", Translation.I);
 
   @NotLogged
-  private final DoubleEntry translationD =
-      Tuning.entry("Robot/tuning/drive/translation d", Translation.D);
+  private final TunableDouble translationD =
+      Tunables.addDouble("Robot/tuning/drive/translation d", Translation.D);
 
   // Rotation PID Tuning
   @NotLogged
-  private final DoubleEntry rotationP = Tuning.entry("Robot/tuning/drive/rotation p", Rotation.P);
+  private final TunableDouble rotationP = Tunables.addDouble("Robot/tuning/drive/rotation p", Rotation.P);
 
   @NotLogged
-  private final DoubleEntry rotationI = Tuning.entry("Robot/tuning/drive/rotation i", Rotation.I);
+  private final TunableDouble rotationI = Tunables.addDouble("Robot/tuning/drive/rotation i", Rotation.I);
 
   @NotLogged
-  private final DoubleEntry rotationD = Tuning.entry("Robot/tuning/drive/rotation d", Rotation.D);
+  private final TunableDouble rotationD = Tunables.addDouble("Robot/tuning/drive/rotation d", Rotation.D);
 
   // Max acceleration and skid
   @NotLogged
-  private final DoubleEntry maxAccel =
-      Tuning.entry("Robot/tuning/drive/Max Accel", MAX_ACCEL.in(MetersPerSecondPerSecond));
+  private final TunableDouble maxAccel =
+      Tunables.addDouble("Robot/tuning/drive/Max Accel", MAX_ACCEL.in(MetersPerSecondPerSecond));
 
-  @NotLogged private final DoubleEntry maxSkidAccel;
+  @NotLogged private final TunableDouble maxSkidAccel;
 
   @NotLogged
-  private final DoubleEntry maxTiltAccel =
-      Tuning.entry(
+  private final TunableDouble maxTiltAccel =
+      Tunables.addDouble(
           "Robot/tuning/drive/Max Tilt Accel", MAX_TILT_ACCEL.in(MetersPerSecondPerSecond));
 
   // Odometry and pose estimation
@@ -276,7 +277,7 @@ public class Drive extends SubsystemBase implements AutoCloseable {
 
     // Max skid accleration
     this.maxSkidAccel =
-        Tuning.entry(
+        Tunables.addDouble(
             "Robot/tuning/drive/Max Skid Accel", MAX_SKID_ACCEL.in(MetersPerSecondPerSecond));
 
     // Module lists
