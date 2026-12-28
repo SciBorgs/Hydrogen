@@ -9,7 +9,6 @@ import org.wpilib.driverstation.MatchState;
 import org.wpilib.fields.Field;
 import org.wpilib.hardware.bus.CANPort;
 import org.wpilib.math.geometry.Rotation2d;
-import org.wpilib.math.util.UnitConversions;
 import org.wpilib.units.measure.Mass;
 import org.wpilib.units.measure.MomentOfInertia;
 import org.wpilib.units.measure.Time;
@@ -57,7 +56,7 @@ public final class Constants {
 
   /** Returns the rotation of the robot's alliance with respect to the origin. */
   public static Rotation2d allianceRotation() {
-    return Rotation2d.fromRotations(alliance() == Alliance.BLUE ? 0 : 0.5);
+    return Rotation2d.fromRotations(alliance() == Alliance.RED ? 0 : 0.5);
   }
 
   /** Defines the various types the robot can be. Useful for only using select subsystems. */
