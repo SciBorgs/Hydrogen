@@ -1,6 +1,7 @@
 package org.sciborgs1155.lib.pathfinding;
 
 import static org.sciborgs1155.lib.LoggingUtils.*;
+import static org.sciborgs1155.robot.Constants.FIELD;
 import static org.wpilib.units.Units.Meters;
 import static org.wpilib.units.Units.Seconds;
 
@@ -12,6 +13,7 @@ import org.sciborgs1155.robot.Constants;
 import org.sciborgs1155.robot.FieldConstants;
 import org.wpilib.epilogue.Logged;
 import org.wpilib.epilogue.NotLogged;
+import org.wpilib.framework.RobotBase;
 import org.wpilib.math.geometry.Pose2d;
 import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.math.geometry.Translation2d;
@@ -47,6 +49,13 @@ public class RepulsorFieldPlanner {
   @NotLogged private boolean useGoalInArrows;
   @NotLogged private static final boolean USE_OBSTACLES_IN_ARROWS = true;
   @NotLogged private static final boolean USE_WALLS_IN_ARROWS = true;
+
+  // A grid of arrows drawn in AScope, used in simulation
+  private static final int ARROWS_X = RobotBase.isSimulation() ? 40 : 0;
+  private static final int ARROWS_Y = RobotBase.isSimulation() ? 20 : 0;
+  private static final int ARROWS_SIZE = (ARROWS_X + 1) * (ARROWS_Y + 1);
+  private static final Pose2d ARROW_BACKSTAGE = new Pose2d(-10, -10, Rotation2d.ZERO);
+  private final List<Pose2d> arrows = new ArrayList<>(ARROWS_SIZE);
 
   public double pathLength;
 
@@ -259,47 +268,39 @@ public class RepulsorFieldPlanner {
     return new Pose2d(goalOpt.orElse(Translation2d.ZERO), Rotation2d.ZERO);
   }
 
-  // A grid of arrows drawn in AScope
-  // private static final int ARROWS_X = RobotBase.isSimulation() ? 40 : 0;
-  // private static final int ARROWS_Y = RobotBase.isSimulation() ? 20 : 0;
-  // private static final int ARROWS_SIZE = (ARROWS_X + 1) * (ARROWS_Y + 1);
-  // private ArrayList<Pose2d> arrows = new ArrayList<>(ARROWS_SIZE);
-
   /** Creates a new RepulsorFieldPlanner with default field obstacles and walls. */
   public RepulsorFieldPlanner() {
     fixedObstacles.addAll(FIELD_OBSTACLES);
     fixedObstacles.addAll(WALLS);
-    // for (int i = 0; i < ARROWS_SIZE; i++) {
-    //   // arrows.add(new Pose2d());
-    // }
+    for (int i = 0; i < ARROWS_SIZE; i++) {
+      arrows.add(new Pose2d());
+    }
   }
 
-  // private Pose2d arrowBackstage = new Pose2d(-10, -10, Rotation2d.kZero);
+  /** Updates the grid of vectors, seemingly for debug purposes. */
+  public void updateArrows() {
+    for (int x = 0; x <= ARROWS_X; x++) {
+      for (int y = 0; y <= ARROWS_Y; y++) {
+        Translation2d position =
+            new Translation2d(x * FIELD.length / ARROWS_X, y * FIELD.width / ARROWS_Y);
+        Force force = Force.K_ZERO;
+        if (USE_OBSTACLES_IN_ARROWS)
+          force = force.plus(getObstacleForce(position, goal().getTranslation()));
+        if (USE_WALLS_IN_ARROWS)
+          force = force.plus(getWallForce(position, goal().getTranslation()));
+        if (useGoalInArrows) {
+          force = force.plus(getGoalForce(position, goal().getTranslation()));
+        }
+        if (force.getNorm() < 1e-6) {
+          arrows.set(x * (ARROWS_Y + 1) + y, ARROW_BACKSTAGE);
+        } else {
+          var rotation = force.getAngle();
 
-  /* Updates the grid of vectors // */
-  // void updateArrows() {
-  //   for (int x = 0; x <= ARROWS_X; x++) {
-  //     for (int y = 0; y <= ARROWS_Y; y++) {
-  //       Translation2d position =
-  //           new Translation2d(x * FIELD_LENGTH / ARROWS_X, y * FIELD_WIDTH / ARROWS_Y);
-  //       Force force = Force.kZero;
-  //       if (useObstaclesInArrows)
-  //         force = force.plus(getObstacleForce(position, goal().getTranslation()));
-  //       if (useWallsInArrows)
-  //         force = force.plus(getWallForce(position, goal().getTranslation()));
-  //       if (useGoalInArrows) {
-  //         force = force.plus(getGoalForce(position, goal().getTranslation()));
-  //       }
-  //       if (force.getNorm() < 1e-6) {
-  //         arrows.set(x * (ARROWS_Y + 1) + y, arrowBackstage);
-  //       } else {
-  //         var rotation = force.getAngle();
-
-  //         arrows.set(x * (ARROWS_Y + 1) + y, new Pose2d(position, rotation));
-  //       }
-  //     }
-  //   }
-  // }
+          arrows.set(x * (ARROWS_Y + 1) + y, new Pose2d(position, rotation));
+        }
+      }
+    }
+  }
 
   /**
    * Force towards the goal.
