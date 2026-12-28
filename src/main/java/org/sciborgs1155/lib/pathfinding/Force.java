@@ -6,23 +6,19 @@ package org.sciborgs1155.lib.pathfinding;
 
 import static org.wpilib.units.Units.Meters;
 
-import com.fasterxml.jackson.annotation.JsonAutoDetect;
-import com.fasterxml.jackson.annotation.JsonCreator;
-import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-import com.fasterxml.jackson.annotation.JsonProperty;
-import org.wpilib.math.util.MathUtil;
-import org.wpilib.math.linalg.VecBuilder;
-import org.wpilib.math.linalg.Vector;
-import org.wpilib.math.geometry.Rotation2d;
-import org.wpilib.math.interpolation.Interpolatable;
-import org.wpilib.math.numbers.N2;
-import org.wpilib.units.measure.Distance;
-import org.wpilib.util.protobuf.ProtobufSerializable;
-import org.wpilib.util.struct.StructSerializable;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
+import org.wpilib.math.geometry.Rotation2d;
+import org.wpilib.math.interpolation.Interpolatable;
+import org.wpilib.math.linalg.VecBuilder;
+import org.wpilib.math.linalg.Vector;
+import org.wpilib.math.numbers.N2;
+import org.wpilib.math.util.MathUtil;
+import org.wpilib.units.measure.Distance;
+import org.wpilib.util.protobuf.ProtobufSerializable;
+import org.wpilib.util.struct.StructSerializable;
 
 /**
  * Represents a translation in 2D space. This object can be used to represent a point or a vector.
@@ -30,8 +26,6 @@ import java.util.Objects;
  * <p>This assumes that you are using conventional mathematical axes. When the robot is at the
  * origin facing in the positive X direction, forward is positive X and left is positive Y.
  */
-@JsonIgnoreProperties(ignoreUnknown = true)
-@JsonAutoDetect(getterVisibility = JsonAutoDetect.Visibility.NONE)
 public class Force implements Interpolatable<Force>, ProtobufSerializable, StructSerializable {
   /**
    * A preallocated Force representing the origin.
@@ -54,10 +48,7 @@ public class Force implements Interpolatable<Force>, ProtobufSerializable, Struc
    * @param x The x component of the translation.
    * @param y The y component of the translation.
    */
-  @JsonCreator
-  public Force(
-      @JsonProperty(required = true, value = "x") double x,
-      @JsonProperty(required = true, value = "y") double y) {
+  public Force(double x, double y) {
     mX = x;
     mY = y;
   }
@@ -112,7 +103,6 @@ public class Force implements Interpolatable<Force>, ProtobufSerializable, Struc
    *
    * @return The X component of the translation.
    */
-  @JsonProperty
   public double getX() {
     return mX;
   }
@@ -122,7 +112,6 @@ public class Force implements Interpolatable<Force>, ProtobufSerializable, Struc
    *
    * @return The Y component of the translation.
    */
-  @JsonProperty
   public double getY() {
     return mY;
   }
@@ -306,7 +295,7 @@ public class Force implements Interpolatable<Force>, ProtobufSerializable, Struc
   @Override
   public Force interpolate(Force endValue, double t) {
     return new Force(
-        MathUtil.interpolate(this.getX(), endValue.getX(), t),
-        MathUtil.interpolate(this.getY(), endValue.getY(), t));
+        MathUtil.lerp(this.getX(), endValue.getX(), t),
+        MathUtil.lerp(this.getY(), endValue.getY(), t));
   }
 }

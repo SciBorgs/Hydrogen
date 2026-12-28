@@ -1,17 +1,10 @@
 package org.sciborgs1155.robot.commands;
 
-import static org.wpilib.units.Units.Meters;
-import static org.wpilib.units.Units.MetersPerSecond;
 import static org.sciborgs1155.lib.LoggingUtils.log;
 import static org.sciborgs1155.robot.FieldConstants.allianceFromPose;
+import static org.wpilib.units.Units.Meters;
+import static org.wpilib.units.Units.MetersPerSecond;
 
-import org.wpilib.epilogue.NotLogged;
-import org.wpilib.math.geometry.Pose2d;
-import org.wpilib.math.geometry.Transform2d;
-import org.wpilib.units.measure.Distance;
-import org.wpilib.units.measure.LinearVelocity;
-import org.wpilib.command2.Command;
-import org.wpilib.command2.Commands;
 import java.util.Set;
 import java.util.function.Supplier;
 import org.sciborgs1155.lib.FaultLogger;
@@ -22,6 +15,13 @@ import org.sciborgs1155.lib.pathfinding.RepulsorFieldPlanner;
 import org.sciborgs1155.robot.drive.Drive;
 import org.sciborgs1155.robot.drive.DriveConstants;
 import org.sciborgs1155.robot.drive.DriveConstants.Translation;
+import org.wpilib.command2.Command;
+import org.wpilib.command2.Commands;
+import org.wpilib.epilogue.NotLogged;
+import org.wpilib.math.geometry.Pose2d;
+import org.wpilib.math.geometry.Transform2d;
+import org.wpilib.units.measure.Distance;
+import org.wpilib.units.measure.LinearVelocity;
 
 public class Alignment {
   @NotLogged private final Drive drive;
@@ -71,11 +71,10 @@ public class Alignment {
             pathfind(goal, Meters.of(1))
                 .asProxy()
                 .andThen(drive.driveTo(goal).asProxy())
-                .onlyWhile(
-                    () ->
-                        !FaultLogger.report(
-                            allianceFromPose(goal.get()) != allianceFromPose(drive.pose()),
-                            alternateAlliancePathfinding)));
+                .onlyWhile(() ->
+                    !FaultLogger.report(
+                        allianceFromPose(goal.get()) != allianceFromPose(drive.pose()),
+                        alternateAlliancePathfinding)));
   }
 
   /**
@@ -88,21 +87,19 @@ public class Alignment {
   public Command pathfind(Supplier<Pose2d> goal, LinearVelocity maxSpeed, Distance tolerance) {
     double speed = maxSpeed.in(MetersPerSecond);
     return drive
-        .run(
-            () -> {
-              Tracer.startTrace("repulsor pathfinding");
-              planner.setGoal(goal.get().getTranslation());
-              drive.goToSample(
-                  planner.getCmd(drive.pose(), drive.fieldRelativeChassisVelocities(), speed, true),
-                  goal.get().getRotation());
-              Tracer.endTrace();
-            })
+        .run(() -> {
+          Tracer.startTrace("repulsor pathfinding");
+          planner.setGoal(goal.get().getTranslation());
+          drive.goToSample(
+              planner.getCmd(drive.pose(), drive.fieldRelativeChassisVelocities(), speed, true),
+              goal.get().getRotation());
+          Tracer.endTrace();
+        })
         .until(() -> drive.atTranslation(goal.get().getTranslation(), tolerance))
-        .onlyWhile(
-            () ->
-                !FaultLogger.report(
-                    allianceFromPose(goal.get()) != allianceFromPose(drive.pose()),
-                    alternateAlliancePathfinding))
+        .onlyWhile(() ->
+            !FaultLogger.report(
+                allianceFromPose(goal.get()) != allianceFromPose(drive.pose()),
+                alternateAlliancePathfinding))
         .withName("pathfind");
   }
 

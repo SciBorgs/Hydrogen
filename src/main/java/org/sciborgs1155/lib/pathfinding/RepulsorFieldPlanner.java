@@ -1,22 +1,22 @@
 package org.sciborgs1155.lib.pathfinding;
 
+import static org.sciborgs1155.lib.LoggingUtils.*;
 import static org.wpilib.units.Units.Meters;
 import static org.wpilib.units.Units.Seconds;
-import static org.sciborgs1155.lib.LoggingUtils.*;
 
 import choreo.trajectory.SwerveSample;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import org.sciborgs1155.robot.Constants;
+import org.sciborgs1155.robot.FieldConstants;
 import org.wpilib.epilogue.Logged;
 import org.wpilib.epilogue.NotLogged;
 import org.wpilib.math.geometry.Pose2d;
 import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.math.geometry.Translation2d;
 import org.wpilib.math.kinematics.ChassisVelocities;
-import org.wpilib.math.util.Units;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
-import org.sciborgs1155.robot.Constants;
-import org.sciborgs1155.robot.FieldConstants;
+import org.wpilib.math.util.UnitConversions;
 
 /**
  * Repulsor field planner
@@ -30,9 +30,9 @@ public class RepulsorFieldPlanner {
   public static final List<Obstacle> FIELD_OBSTACLES =
       List.of(
           new CircleObstacle(
-              new Translation2d(4.49, 4), 0.6, Units.inchesToMeters(65.5 / 2.0), true),
+              new Translation2d(4.49, 4), 0.6, UnitConversions.inchesToMeters(65.5 / 2.0), true),
           new CircleObstacle(
-              new Translation2d(13.08, 4), 0.6, Units.inchesToMeters(65.5 / 2.0), true));
+              new Translation2d(13.08, 4), 0.6, UnitConversions.inchesToMeters(65.5 / 2.0), true));
 
   public static final List<Obstacle> WALLS =
       List.of(
@@ -123,16 +123,22 @@ public class RepulsorFieldPlanner {
       double outwardsMag = distToForceMag(loc.getDistance(position) - radius);
 
       // initial calculated force; vector from the obstacle to the position.
-      Force initial = new Force(outwardsMag, position.minus(loc).getAngle());
+      Force initial =
+          new Force(outwardsMag, position.minus(loc).getAngle().orElse(Rotation2d.ZERO));
 
       // theta = angle between position->target vector and obstacle->position vector
-      Rotation2d theta = target.minus(position).getAngle().minus(position.minus(loc).getAngle());
+      Rotation2d theta =
+          target
+              .minus(position)
+              .getAngle()
+              .orElse(Rotation2d.ZERO)
+              .minus(position.minus(loc).getAngle().orElse(Rotation2d.ZERO));
 
       // divide magnitude by 2 and multiply by the sign of theta
       double mag = outwardsMag * Math.signum(Math.sin(theta.getRadians() / 2)) / 2;
 
       return initial
-          .rotateBy(Rotation2d.kCCW_90deg) // rotate left 90 degrees
+          .rotateBy(Rotation2d.CCW_90DEG) // rotate left 90 degrees
           .div(initial.getNorm()) // normalize
           .times(mag) // set magnitude
           .plus(initial); // add initial force
@@ -163,7 +169,8 @@ public class RepulsorFieldPlanner {
       Translation2d targetToLoc = loc.minus(target);
 
       // 1 meter from loc, direction is away from target
-      Translation2d sidewaysCircle = new Translation2d(1, targetToLoc.getAngle()).plus(loc);
+      Translation2d sidewaysCircle =
+          new Translation2d(1, targetToLoc.getAngle().orElse(Rotation2d.ZERO)).plus(loc);
 
       // force magnitude from the sidewaysCircle to the position
       double sidewaysMag = distToForceMag(sidewaysCircle.getDistance(position));
@@ -176,19 +183,24 @@ public class RepulsorFieldPlanner {
           new Force(
               outwardsMag,
               position.minus(loc).getNorm() > 1e-4
-                  ? position.minus(loc).getAngle()
-                  : Rotation2d.kZero);
+                  ? position.minus(loc).getAngle().orElse(Rotation2d.ZERO)
+                  : Rotation2d.ZERO);
 
       // flip the sidewaysMag based on which side of the goal-sideways circle the robot is on
       Rotation2d sidewaysTheta =
           target.minus(position).getNorm() > 1e-4
-              ? target.minus(position).getAngle().minus(position.minus(sidewaysCircle).getAngle())
-              : Rotation2d.kZero;
+              ? target
+                  .minus(position)
+                  .getAngle()
+                  .orElse(Rotation2d.ZERO)
+                  .minus(position.minus(sidewaysCircle).getAngle().orElse(Rotation2d.ZERO))
+              : Rotation2d.ZERO;
 
       // sideways force calculations to go AROUND objects. sine sign is used to figure out which way
       // to go around
       double sideways = sidewaysMag * Math.signum(Math.sin(sidewaysTheta.getRadians()));
-      Rotation2d sidewaysAngle = targetToLoc.getAngle().rotateBy(Rotation2d.kCCW_90deg);
+      Rotation2d sidewaysAngle =
+          targetToLoc.getAngle().orElse(Rotation2d.ZERO).rotateBy(Rotation2d.CCW_90DEG);
 
       // adds sideways to force for resultant force
       return new Force(sideways, sidewaysAngle).plus(initial);
@@ -244,7 +256,7 @@ public class RepulsorFieldPlanner {
    */
   @Logged
   public Pose2d goal() {
-    return new Pose2d(goalOpt.orElse(Translation2d.kZero), Rotation2d.kZero);
+    return new Pose2d(goalOpt.orElse(Translation2d.ZERO), Rotation2d.ZERO);
   }
 
   // A grid of arrows drawn in AScope
@@ -304,7 +316,7 @@ public class RepulsorFieldPlanner {
     var direction = displacement.getAngle();
     var mag =
         GOAL_STRENGTH * (1 + 1.0 / (0.0001 + displacement.getNorm() * displacement.getNorm()));
-    return new Force(mag, direction);
+    return new Force(mag, direction.orElse(Rotation2d.ZERO));
   }
 
   /**

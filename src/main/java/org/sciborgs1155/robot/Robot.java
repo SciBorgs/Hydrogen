@@ -22,7 +22,7 @@ import org.sciborgs1155.lib.FaultLogger;
 import org.sciborgs1155.lib.InputStream;
 import org.sciborgs1155.lib.Tracer;
 import org.sciborgs1155.robot.Ports.OI;
-// import org.sciborgs1155.robot.commands.Alignment;
+import org.sciborgs1155.robot.commands.Alignment;
 import org.sciborgs1155.robot.commands.Autos;
 import org.sciborgs1155.robot.drive.Drive;
 import org.sciborgs1155.robot.vision.Vision;
@@ -60,7 +60,7 @@ public class Robot extends CommandRobot {
   private final Vision vision = Vision.create();
 
   // COMMANDS
-  // private final Alignment align = new Alignment(drive);
+  private final Alignment align = new Alignment(drive);
 
   @NotLogged private final Selectable<Command> autos = Autos.configureAutos(drive);
 
@@ -73,7 +73,7 @@ public class Robot extends CommandRobot {
     configureBindings();
 
     // Warms up pathfinding commands, as the first run could have significant delays.
-    // CommandScheduler.getInstance().schedule(align.warmupCommand());
+    CommandScheduler.getInstance().schedule(align.warmupCommand());
   }
 
   @Override
