@@ -92,39 +92,18 @@ public class Drive extends SubsystemBase implements AutoCloseable {
 
   public final SwerveDriveKinematics kinematics = new SwerveDriveKinematics(MODULE_OFFSET);
 
-  // Translation PID Tuning
-  @NotLogged
-  private final TunableDouble translationP =
-      Tunables.addDouble("drive/translation p", Translation.P);
-
-  @NotLogged
-  private final TunableDouble translationI =
-      Tunables.addDouble("drive/translation i", Translation.I);
-
-  @NotLogged
-  private final TunableDouble translationD =
-      Tunables.addDouble("drive/translation d", Translation.D);
-
-  // Rotation PID Tuning
-  @NotLogged
-  private final TunableDouble rotationP = Tunables.addDouble("drive/rotation p", Rotation.P);
-
-  @NotLogged
-  private final TunableDouble rotationI = Tunables.addDouble("drive/rotation i", Rotation.I);
-
-  @NotLogged
-  private final TunableDouble rotationD = Tunables.addDouble("drive/rotation d", Rotation.D);
-
-  // Max acceleration and skid
+  // Max accelerations
   @NotLogged
   private final TunableDouble maxAccel =
-      Tunables.addDouble("drive/Max Accel", MAX_ACCEL.in(MetersPerSecondPerSecond));
-
-  @NotLogged private final TunableDouble maxSkidAccel;
+      Tunables.addDouble("drive/max/max accel", MAX_ACCEL.in(MetersPerSecondPerSecond));
 
   @NotLogged
   private final TunableDouble maxTiltAccel =
-      Tunables.addDouble("drive/Max Tilt Accel", MAX_TILT_ACCEL.in(MetersPerSecondPerSecond));
+      Tunables.addDouble("drive/max/max tilt accel", MAX_TILT_ACCEL.in(MetersPerSecondPerSecond));
+
+  @NotLogged
+  private final TunableDouble maxSkidAccel =
+      Tunables.addDouble("drive/max/max skid accel", MAX_SKID_ACCEL.in(MetersPerSecondPerSecond));
 
   // Odometry and pose estimation
   private final SwerveDrivePoseEstimator odometry;
@@ -148,15 +127,15 @@ public class Drive extends SubsystemBase implements AutoCloseable {
   @Logged
   private final ProfiledPIDController translationController =
       new ProfiledPIDController(
-          translationP.get(),
-          translationI.get(),
-          translationD.get(),
+          Translation.P,
+          Translation.I,
+          Translation.D,
           new TrapezoidProfile.Constraints(
               MAX_SPEED.in(MetersPerSecond), MAX_ACCEL.in(MetersPerSecondPerSecond)));
 
   @Logged
   private final PIDController rotationController =
-      new PIDController(rotationP.get(), rotationI.get(), rotationD.get());
+      new PIDController(Rotation.P, Rotation.I, Rotation.D);
 
   /**
    * A factory to create a new swerve drive based on the type of module used / real or simulation.
@@ -273,10 +252,6 @@ public class Drive extends SubsystemBase implements AutoCloseable {
     this.rearLeft = rearLeft;
     this.rearRight = rearRight;
 
-    // Max skid accleration
-    this.maxSkidAccel =
-        Tunables.addDouble("drive/Max Skid Accel", MAX_SKID_ACCEL.in(MetersPerSecondPerSecond));
-
     // Module lists
     modules = List.of(this.frontLeft, this.frontRight, this.rearLeft, this.rearRight);
     modules2d = new FieldObject2d[modules.size()];
@@ -375,6 +350,8 @@ public class Drive extends SubsystemBase implements AutoCloseable {
           rotationalCharacterization
               .dynamic(Direction.REVERSE)
               .withName("rotation dynamic backward"));
+      Tunables.publish("drive/translation", translationController);
+      Tunables.publish("drive/rotation", rotationController);
     }
   }
 
@@ -1008,8 +985,8 @@ public class Drive extends SubsystemBase implements AutoCloseable {
     }
 
     if (TUNING) {
-      translationController.setPID(translationP.get(), translationI.get(), translationD.get());
-      rotationController.setPID(rotationP.get(), rotationI.get(), rotationD.get());
+      translationController.updateTunable();
+      rotationController.updateTunable();
     }
 
     log(
