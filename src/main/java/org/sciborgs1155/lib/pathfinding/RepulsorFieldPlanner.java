@@ -46,7 +46,7 @@ public class RepulsorFieldPlanner {
   private final List<Obstacle> fixedObstacles = new ArrayList<>();
   private Optional<Translation2d> goalOpt = Optional.empty();
 
-  @NotLogged private boolean USE_GOAL_IN_ARROWS;
+  @NotLogged private static final boolean USE_GOAL_IN_ARROWS = true;
   @NotLogged private static final boolean USE_OBSTACLES_IN_ARROWS = true;
   @NotLogged private static final boolean USE_WALLS_IN_ARROWS = true;
 
