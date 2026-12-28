@@ -12,6 +12,7 @@ import java.util.List;
 import java.util.Queue;
 import java.util.concurrent.ArrayBlockingQueue;
 import java.util.function.DoubleSupplier;
+import org.sciborgs1155.robot.Robot;
 import org.wpilib.system.RobotController;
 import org.wpilib.units.measure.Angle;
 
@@ -108,10 +109,13 @@ public class OdometryThread implements Runnable {
     while (true) {
       try {
         if (isCANFD && talonSignals.length > 0) {
-          BaseStatusSignal.waitForAll(2.0 * ODOMETRY_PERIOD.in(Seconds), talonSignals);
+          // reports errors if real, supresses in sim
+          BaseStatusSignal.waitForAll(
+              2.0 * ODOMETRY_PERIOD.in(Seconds), Robot.isReal(), talonSignals);
         } else {
           Thread.sleep(Math.round(ODOMETRY_PERIOD.in(Milliseconds)));
-          if (talonSignals.length > 0) BaseStatusSignal.refreshAll(talonSignals);
+          // reports errors if real, supresses in sim
+          if (talonSignals.length > 0) BaseStatusSignal.refreshAll(Robot.isReal(), talonSignals);
         }
       } catch (Exception e) {
         e.printStackTrace();

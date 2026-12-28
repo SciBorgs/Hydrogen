@@ -1,5 +1,6 @@
 package org.sciborgs1155.lib;
 
+import static org.sciborgs1155.robot.Constants.PERIOD;
 import static org.wpilib.units.Units.Seconds;
 
 import org.wpilib.command2.Command;
@@ -12,7 +13,7 @@ import org.wpilib.telemetry.TelemetryRegistry;
 import org.wpilib.units.measure.Time;
 
 public final class UnitTestingUtil {
-  public static final Time TICK_RATE = Seconds.of(0.02);
+  public static final Time TICK_RATE = PERIOD;
 
   // Prevents instantiation
   private UnitTestingUtil() {}
@@ -21,6 +22,12 @@ public final class UnitTestingUtil {
   public static void setupTests() {
     assert HAL.initialize();
     TelemetryRegistry.registerBackend("/", new MockTelemetryBackend());
+    // TODO: supresses non-immutable and non-cloneable struct
+    TelemetryRegistry.setReportWarning((path, message) -> {
+      if ((!message.contains("logging non-immutable and non-cloneable struct"))) {
+        System.err.println(path + ": " + message);
+      }
+    });
     DriverStationSim.resetData();
     DriverStationSim.setEnabled(true);
     // DriverStationSim.setTest(true); // TODO: replace/remove

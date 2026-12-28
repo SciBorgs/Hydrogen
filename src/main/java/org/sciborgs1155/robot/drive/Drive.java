@@ -676,7 +676,7 @@ public class Drive extends SubsystemBase implements AutoCloseable {
         new ChassisVelocities(limitedVelocity.get(0), limitedVelocity.get(1), desired.omega);
 
     log(
-        "/Robot/tuning/drive/changeInSpeeds",
+        "/Robot/tuning/drive/changeInVelocities",
         newSpeeds.minus(
             new ChassisVelocities(currentVelocity.get(0), currentVelocity.get(1), desired.omega)),
         ChassisVelocities.struct);
