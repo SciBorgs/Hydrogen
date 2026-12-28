@@ -24,7 +24,7 @@ public final class UnitTestingUtil {
     TelemetryRegistry.registerBackend("/", new MockTelemetryBackend());
     // TODO: supresses non-immutable and non-cloneable struct
     TelemetryRegistry.setReportWarning((path, message) -> {
-      if ((!message.contains("logging non-immutable and non-cloneable struct"))) {
+      if (!message.contains("logging non-immutable and non-cloneable struct")) {
         System.err.println(path + ": " + message);
       }
     });
