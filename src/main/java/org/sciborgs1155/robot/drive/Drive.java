@@ -67,7 +67,6 @@ import org.wpilib.math.numbers.N3;
 import org.wpilib.math.trajectory.TrapezoidProfile;
 import org.wpilib.math.util.MathUtil;
 import org.wpilib.math.util.UnitConversions;
-import org.wpilib.networktables.DoubleEntry;
 import org.wpilib.smartdashboard.Field2d;
 import org.wpilib.smartdashboard.FieldObject2d;
 import org.wpilib.telemetry.Telemetry;
@@ -108,13 +107,16 @@ public class Drive extends SubsystemBase implements AutoCloseable {
 
   // Rotation PID Tuning
   @NotLogged
-  private final TunableDouble rotationP = Tunables.addDouble("Robot/tuning/drive/rotation p", Rotation.P);
+  private final TunableDouble rotationP =
+      Tunables.addDouble("Robot/tuning/drive/rotation p", Rotation.P);
 
   @NotLogged
-  private final TunableDouble rotationI = Tunables.addDouble("Robot/tuning/drive/rotation i", Rotation.I);
+  private final TunableDouble rotationI =
+      Tunables.addDouble("Robot/tuning/drive/rotation i", Rotation.I);
 
   @NotLogged
-  private final TunableDouble rotationD = Tunables.addDouble("Robot/tuning/drive/rotation d", Rotation.D);
+  private final TunableDouble rotationD =
+      Tunables.addDouble("Robot/tuning/drive/rotation d", Rotation.D);
 
   // Max acceleration and skid
   @NotLogged
