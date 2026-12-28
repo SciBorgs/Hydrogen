@@ -7,6 +7,8 @@ import org.wpilib.command2.CommandScheduler;
 import org.wpilib.hardware.hal.HAL;
 import org.wpilib.simulation.DriverStationSim;
 import org.wpilib.simulation.SimHooks;
+import org.wpilib.telemetry.MockTelemetryBackend;
+import org.wpilib.telemetry.TelemetryRegistry;
 import org.wpilib.units.measure.Time;
 
 public final class UnitTestingUtil {
@@ -18,6 +20,7 @@ public final class UnitTestingUtil {
   /** Sets up DS and initializes HAL with default values and asserts that it doesn't fail. */
   public static void setupTests() {
     assert HAL.initialize();
+    TelemetryRegistry.registerBackend("/", new MockTelemetryBackend());
     DriverStationSim.resetData();
     DriverStationSim.setEnabled(true);
     // DriverStationSim.setTest(true); // TODO: replace/remove
