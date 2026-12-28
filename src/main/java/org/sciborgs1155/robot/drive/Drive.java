@@ -95,40 +95,36 @@ public class Drive extends SubsystemBase implements AutoCloseable {
   // Translation PID Tuning
   @NotLogged
   private final TunableDouble translationP =
-      Tunables.addDouble("Robot/tuning/drive/translation p", Translation.P);
+      Tunables.addDouble("drive/translation p", Translation.P);
 
   @NotLogged
   private final TunableDouble translationI =
-      Tunables.addDouble("Robot/tuning/drive/translation i", Translation.I);
+      Tunables.addDouble("drive/translation i", Translation.I);
 
   @NotLogged
   private final TunableDouble translationD =
-      Tunables.addDouble("Robot/tuning/drive/translation d", Translation.D);
+      Tunables.addDouble("drive/translation d", Translation.D);
 
   // Rotation PID Tuning
   @NotLogged
-  private final TunableDouble rotationP =
-      Tunables.addDouble("Robot/tuning/drive/rotation p", Rotation.P);
+  private final TunableDouble rotationP = Tunables.addDouble("drive/rotation p", Rotation.P);
 
   @NotLogged
-  private final TunableDouble rotationI =
-      Tunables.addDouble("Robot/tuning/drive/rotation i", Rotation.I);
+  private final TunableDouble rotationI = Tunables.addDouble("drive/rotation i", Rotation.I);
 
   @NotLogged
-  private final TunableDouble rotationD =
-      Tunables.addDouble("Robot/tuning/drive/rotation d", Rotation.D);
+  private final TunableDouble rotationD = Tunables.addDouble("drive/rotation d", Rotation.D);
 
   // Max acceleration and skid
   @NotLogged
   private final TunableDouble maxAccel =
-      Tunables.addDouble("Robot/tuning/drive/Max Accel", MAX_ACCEL.in(MetersPerSecondPerSecond));
+      Tunables.addDouble("drive/Max Accel", MAX_ACCEL.in(MetersPerSecondPerSecond));
 
   @NotLogged private final TunableDouble maxSkidAccel;
 
   @NotLogged
   private final TunableDouble maxTiltAccel =
-      Tunables.addDouble(
-          "Robot/tuning/drive/Max Tilt Accel", MAX_TILT_ACCEL.in(MetersPerSecondPerSecond));
+      Tunables.addDouble("drive/Max Tilt Accel", MAX_TILT_ACCEL.in(MetersPerSecondPerSecond));
 
   // Odometry and pose estimation
   private final SwerveDrivePoseEstimator odometry;
@@ -279,8 +275,7 @@ public class Drive extends SubsystemBase implements AutoCloseable {
 
     // Max skid accleration
     this.maxSkidAccel =
-        Tunables.addDouble(
-            "Robot/tuning/drive/Max Skid Accel", MAX_SKID_ACCEL.in(MetersPerSecondPerSecond));
+        Tunables.addDouble("drive/Max Skid Accel", MAX_SKID_ACCEL.in(MetersPerSecondPerSecond));
 
     // Module lists
     modules = List.of(this.frontLeft, this.frontRight, this.rearLeft, this.rearRight);
@@ -679,7 +674,7 @@ public class Drive extends SubsystemBase implements AutoCloseable {
         new ChassisVelocities(limitedVelocity.get(0), limitedVelocity.get(1), desired.omega);
 
     log(
-        "/Robot/tuning/drive/changeInSpeeds",
+        "/Robot/drive/changeInSpeeds",
         newSpeeds.minus(
             new ChassisVelocities(currentVelocity.get(0), currentVelocity.get(1), desired.omega)),
         ChassisVelocities.struct);
