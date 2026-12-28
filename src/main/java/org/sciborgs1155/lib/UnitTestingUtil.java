@@ -30,18 +30,18 @@ public final class UnitTestingUtil {
   }
 
   /**
-   * Resets CommandScheduler and closes all subsystems. Please call in an @AfterEach method!
+   * Resets CommandScheduler and closes all mechanisms. Please call in an @AfterEach method!
    *
-   * @param subsystems All subsystems that need to be closed
+   * @param mechanisms All mechanisms that need to be closed
    */
-  public static void reset(AutoCloseable... subsystems) throws Exception {
-    for (AutoCloseable subsystem : subsystems) {
-      subsystem.close();
+  public static void reset(AutoCloseable... mechanisms) throws Exception {
+    for (AutoCloseable mechanism : mechanisms) {
+      mechanism.close();
     }
   }
 
   /**
-   * Runs CommandScheduler and updates timer repeatedly to fast forward subsystems and run commands.
+   * Runs CommandScheduler and updates timer repeatedly to fast forward mechanisms and run commands.
    *
    * @param ticks The number of times CommandScheduler is run
    */
@@ -62,7 +62,7 @@ public final class UnitTestingUtil {
   }
 
   /**
-   * Runs CommandScheduler and updates timer to fast forward subsystems by 4 seconds and run
+   * Runs CommandScheduler and updates timer to fast forward mechanisms by 4 seconds and run
    * commands.
    */
   public static void fastForward(Scheduler scheduler) {

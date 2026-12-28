@@ -28,10 +28,10 @@ import org.wpilib.system.Timer;
  * }
  * </code></pre>
  *
- * <p>Example inside a {@code Drive Subsystem}
+ * <p>Example inside a {@code Drive mechanism}
  *
  * <pre><code>
- * // Subsystem periodics are automaticall traced
+ * // mechanism periodics are automaticall traced
  * public void periodic() {
  *   for (var module : modules) {
  *     Tracer.traceFunc("Module" + module.getName(), module::update);

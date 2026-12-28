@@ -95,7 +95,7 @@
     <exclude name="AvoidLiteralsInIfCondition" /> <!-- Overly sensitive, should be configured later -->
     <exclude name="CloseResource" /> <!-- Many violations exist currently. We may want to do something about this
       to prevent resource leaks. -->
-    <exclude name="ConstructorCallsOverridableMethod" /> <!-- This is used often in subsystem construction -->
+    <exclude name="ConstructorCallsOverridableMethod" /> <!-- This is used often in mechanism construction -->
   </rule>
 
   <rule ref="category/java/multithreading.xml">

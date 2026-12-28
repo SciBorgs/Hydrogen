@@ -20,7 +20,6 @@ import com.ctre.phoenix6.SignalLogger;
 import java.util.Arrays;
 import java.util.DoubleSummaryStatistics;
 import java.util.List;
-import java.util.Optional;
 import java.util.concurrent.locks.ReentrantLock;
 import java.util.function.BooleanSupplier;
 import java.util.function.DoubleSupplier;
@@ -76,6 +75,7 @@ import org.wpilib.units.measure.Angle;
 import org.wpilib.units.measure.Distance;
 
 public class Drive implements Mechanism, AutoCloseable {
+  private final Scheduler scheduler;
   // Modules
   private final ModuleIO frontLeft;
   private final ModuleIO frontRight;
@@ -162,11 +162,12 @@ public class Drive implements Mechanism, AutoCloseable {
   /**
    * A factory to create a new swerve drive based on the type of module used / real or simulation.
    */
-  public static Drive create() {
+  public static Drive create(Scheduler scheduler) {
     if (Robot.isReal()) {
       return switch (TYPE) {
         case TALON ->
             new Drive(
+                scheduler,
                 new ReduxGyro(),
                 new TalonModule(
                     FRONT_LEFT_DRIVE,
@@ -211,6 +212,7 @@ public class Drive implements Mechanism, AutoCloseable {
 
         case SPARK ->
             new Drive(
+                scheduler,
                 new ReduxGyro(),
                 new SparkModule(
                     FRONT_LEFT_DRIVE,
@@ -251,6 +253,7 @@ public class Drive implements Mechanism, AutoCloseable {
       };
     } else {
       return new Drive(
+          scheduler,
           new NoGyro(),
           new SimModule("FL"),
           new SimModule("FR"),
@@ -261,12 +264,24 @@ public class Drive implements Mechanism, AutoCloseable {
 
   /** A factory to create a nonexistent swerve drive. */
   public static Drive none() {
-    return new Drive(new NoGyro(), new NoModule(), new NoModule(), new NoModule(), new NoModule());
+    return new Drive(
+        Scheduler.getDefault(),
+        new NoGyro(),
+        new NoModule(),
+        new NoModule(),
+        new NoModule(),
+        new NoModule());
   }
 
-  /** A swerve drive subsystem containing four {@link ModuleIO} modules and a gyroscope. */
+  /** A swerve drive mechanism containing four {@link ModuleIO} modules and a gyroscope. */
   public Drive(
-      GyroIO gyro, ModuleIO frontLeft, ModuleIO frontRight, ModuleIO rearLeft, ModuleIO rearRight) {
+      Scheduler scheduler,
+      GyroIO gyro,
+      ModuleIO frontLeft,
+      ModuleIO frontRight,
+      ModuleIO rearLeft,
+      ModuleIO rearRight) {
+    this.scheduler = scheduler;
     // Swerve drive bits
     this.gyro = gyro;
     this.frontLeft = frontLeft;
@@ -338,7 +353,7 @@ public class Drive implements Mechanism, AutoCloseable {
     rotationController.setTolerance(Rotation.TOLERANCE.in(Radians));
 
     OdometryThread.getInstance().start();
-    Scheduler.getDefault().addPeriodic(this::periodic);
+    scheduler.addPeriodic(this::periodic);
   }
 
   /**
@@ -987,10 +1002,6 @@ public class Drive implements Mechanism, AutoCloseable {
       rotationController.setPID(rotationP.get(), rotationI.get(), rotationD.get());
     }
 
-    log(
-        "/Robot/drive/command",
-        Optional.ofNullable(getRunningCommands().get(0)).map(Command::name).orElse("none"));
-
     Tracer.endTrace();
   }
 
@@ -1056,6 +1067,11 @@ public class Drive implements Mechanism, AutoCloseable {
               co.awaitAll(atAngle);
             })
         .named("Drive System Check");
+  }
+
+  @Override
+  public Scheduler getRegisteredScheduler() {
+    return scheduler;
   }
 
   @Override

@@ -38,28 +38,29 @@ import org.wpilib.telemetry.Telemetry;
  * This class is where the bulk of the robot should be declared. Since Command-based is a
  * "declarative" paradigm, very little robot logic should actually be handled in the {@link Robot}
  * periodic methods (other than the scheduler calls). Instead, the structure of the robot (including
- * subsystems, commands, and trigger mappings) should be declared here.
+ * mechanisms, commands, and trigger mappings) should be declared here.
  */
 @Logged
 public class Robot extends OpModeRobot {
+  private final Scheduler scheduler = Scheduler.getDefault();
+
   // INPUT DEVICES
   private final CommandXboxController operator = new CommandXboxController(OI.OPERATOR);
   private final CommandXboxController driver = new CommandXboxController(OI.DRIVER);
 
   private final PowerDistribution pdh = new PowerDistribution(PDH_CANPORT);
 
-  // SUBSYSTEMS
-  private final Drive drive = Drive.create();
+  // mechanismS
+  private final Drive drive = Drive.create(scheduler);
 
   // COMMANDS
-  private final Scheduler scheduler = Scheduler.getDefault();
   // private final Alignment align = new Alignment(drive);
 
   // @NotLogged private final Selectable<Command> autos = Autos.configureAutos(drive);
 
   @Logged private double speedMultiplier = Constants.FULL_SPEED_MULTIPLIER;
 
-  /** The robot contains subsystems, OI devices, and commands. */
+  /** The robot contains mechanisms, OI devices, and commands. */
   public Robot() {
     super(PERIOD.in(Seconds));
     configureGameBehavior();
@@ -85,7 +86,7 @@ public class Robot extends OpModeRobot {
 
   /** Configures basic behavior for different periods during the game. */
   private void configureGameBehavior() {
-    // TODO: Add configs for all additional libraries, components, intersubsystem interaction
+    // TODO: Add configs for all additional libraries, components, intermechanism interaction
     // Configure logging with DataLogManager, Epilogue, and FaultLogger
     DataLogManager.start();
     SignalLogger.enableAutoLogging(true);

@@ -22,7 +22,6 @@ import org.wpilib.math.geometry.Pose2d;
 import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.math.geometry.Translation2d;
 import org.wpilib.math.kinematics.ChassisVelocities;
-import org.wpilib.simulation.DriverStationSim;
 
 /** Swerve test. Currently incomplete and does nothing. */
 class SwerveTest {
@@ -41,7 +40,7 @@ class SwerveTest {
     SimModule rearLeft = new SimModule("RL");
     SimModule rearRight = new SimModule("RR");
     NoGyro gyro = new NoGyro();
-    drive = new Drive(gyro, frontLeft, frontRight, rearLeft, rearRight);
+    drive = new Drive(scheduler, gyro, frontLeft, frontRight, rearLeft, rearRight);
   }
 
   @AfterEach
@@ -56,7 +55,7 @@ class SwerveTest {
   }
 
   // TODO: Un-disable once drive rotation2d wrapping is fixed
-  @Disabled 
+  @Disabled
   @RepeatedTest(5)
   void reachesRobotVelocity() {
     double xVelocitySetpoint = Math.random() * 2 * 2.265 - 2.265;
@@ -96,10 +95,6 @@ class SwerveTest {
     double xVelocitySetpoint = Math.random() * 2 * 2.265 - 2.265;
     double yVelocitySetpoint = Math.random() * 2 * 2.265 - 2.265;
 
-    double deltaT = 4;
-    double deltaX = xVelocitySetpoint * deltaT;
-    double deltaY = yVelocitySetpoint * deltaT;
-
     String name = "test run " + Math.floor(Math.random() * 1000);
 
     Command c =
@@ -116,11 +111,14 @@ class SwerveTest {
     fastForward(scheduler);
 
     assertTrue(scheduler.isRunning(c));
+    assertTrue(c.requirements().contains(drive));
+    assertEquals(drive.getRegisteredScheduler(), scheduler);
+    assertEquals(drive.getRunningCommands().get(0).name(), name);
 
     Pose2d pose = drive.pose();
 
-    assertEquals(deltaX, pose.getX(), DELTA * 4);
-    assertEquals(deltaY, pose.getY(), DELTA * 4);
+    assertEquals(xVelocitySetpoint * 4, pose.getX(), DELTA * 4);
+    assertEquals(yVelocitySetpoint * 4, pose.getY(), DELTA * 4);
   }
 
   @Disabled
