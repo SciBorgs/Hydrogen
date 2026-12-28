@@ -46,7 +46,7 @@ public class RepulsorFieldPlanner {
   private final List<Obstacle> fixedObstacles = new ArrayList<>();
   private Optional<Translation2d> goalOpt = Optional.empty();
 
-  @NotLogged private boolean useGoalInArrows;
+  @NotLogged private boolean USE_GOAL_IN_ARROWS;
   @NotLogged private static final boolean USE_OBSTACLES_IN_ARROWS = true;
   @NotLogged private static final boolean USE_WALLS_IN_ARROWS = true;
 
@@ -288,7 +288,7 @@ public class RepulsorFieldPlanner {
           force = force.plus(getObstacleForce(position, goal().getTranslation()));
         if (USE_WALLS_IN_ARROWS)
           force = force.plus(getWallForce(position, goal().getTranslation()));
-        if (useGoalInArrows) {
+        if (USE_GOAL_IN_ARROWS) {
           force = force.plus(getGoalForce(position, goal().getTranslation()));
         }
         if (force.getNorm() < 1e-6) {

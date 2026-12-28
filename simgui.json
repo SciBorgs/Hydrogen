@@ -157,6 +157,14 @@
           },
           "open": true
         },
+        "open": true,
+        "tuning": {
+          "drive": {"open": true},
+          "open": true
+        }
+      },
+      "Telemetry": {
+        "Drive Field": {"open": true},
         "open": true
       }
     }
