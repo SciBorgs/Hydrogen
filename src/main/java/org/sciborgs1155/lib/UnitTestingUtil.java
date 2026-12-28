@@ -6,6 +6,7 @@ import static org.wpilib.units.Units.Seconds;
 import org.wpilib.command2.Command;
 import org.wpilib.command2.CommandScheduler;
 import org.wpilib.hardware.hal.HAL;
+import org.wpilib.hardware.hal.RobotMode;
 import org.wpilib.simulation.DriverStationSim;
 import org.wpilib.simulation.SimHooks;
 import org.wpilib.telemetry.MockTelemetryBackend;
@@ -22,7 +23,7 @@ public final class UnitTestingUtil {
   public static void setupTests() {
     assert HAL.initialize();
     TelemetryRegistry.registerBackend("/", new MockTelemetryBackend());
-    // TODO: supresses non-immutable and non-cloneable struct
+    // TODO: this supresses non-immutable and non-cloneable struct
     TelemetryRegistry.setReportWarning((path, message) -> {
       if (!message.contains("logging non-immutable and non-cloneable struct")) {
         System.err.println(path + ": " + message);
@@ -30,7 +31,7 @@ public final class UnitTestingUtil {
     });
     DriverStationSim.resetData();
     DriverStationSim.setEnabled(true);
-    // DriverStationSim.setTest(true); // TODO: replace/remove
+    DriverStationSim.setRobotMode(RobotMode.UTILITY);
     DriverStationSim.notifyNewData();
     FaultLogger.clear();
     FaultLogger.unregisterAll();

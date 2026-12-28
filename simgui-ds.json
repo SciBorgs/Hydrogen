@@ -4,14 +4,14 @@
   "System Joysticks": {"window": {"visible": false}},
   "keyboardJoysticks": [{
     "axisConfig": [{
-      "decKey": 568,
-      "incKey": 564
+      "decKey": 564,
+      "incKey": 568
     }, {
-      "decKey": 549,
-      "incKey": 546
+      "decKey": 546,
+      "incKey": 549
     }, {
-      "decKey": 557,
-      "incKey": 555
+      "decKey": 555,
+      "incKey": 557
     }],
     "axisCount": 6,
     "buttonCount": 4,
