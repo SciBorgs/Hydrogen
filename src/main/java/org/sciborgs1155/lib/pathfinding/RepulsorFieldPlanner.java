@@ -401,22 +401,22 @@ public class RepulsorFieldPlanner {
 
   /**
    * @param pose The current pose of the robot.
-   * @param currentSpeeds The current {@link ChassisVelocities} of the robot.
+   * @param currentVelocities The current {@link ChassisVelocities} of the robot.
    * @param maxSpeed The desired maximum speed of the robot.
    * @param useGoal Whether or not to use the given goal.
    * @return A {@link SwerveSample} representing the next desired robot swerve state to get to the
    *     goal. Includes obstacle avoidance.
    */
   public SwerveSample getCmd(
-      Pose2d pose, ChassisVelocities currentSpeeds, double maxSpeed, boolean useGoal) {
-    return getCmd(pose, currentSpeeds, maxSpeed, useGoal, pose.getRotation());
+      Pose2d pose, ChassisVelocities currentVelocities, double maxSpeed, boolean useGoal) {
+    return getCmd(pose, currentVelocities, maxSpeed, useGoal, pose.getRotation());
   }
 
   /**
    * Gets the next command sample with a specified goal rotation.
    *
    * @param pose The current pose of the robot.
-   * @param currentSpeeds The current chassis speeds of the robot.
+   * @param currentVelocities The current chassis velocities of the robot.
    * @param maxSpeed The desired maximum speed of the robot.
    * @param useGoal Whether or not to use the given goal.
    * @param goalRotation The desired goal rotation.
@@ -424,7 +424,7 @@ public class RepulsorFieldPlanner {
    */
   public SwerveSample getCmd(
       Pose2d pose,
-      ChassisVelocities currentSpeeds,
+      ChassisVelocities currentVelocities,
       double maxSpeed,
       boolean useGoal,
       Rotation2d goalRotation) {
