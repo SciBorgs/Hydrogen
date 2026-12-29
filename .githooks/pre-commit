@@ -1,0 +1,20 @@
+#!/bin/sh
+# Keeps simulator settings out of commits. Your local copies are not changed.
+# To commit them on purpose: git commit --no-verify
+
+SIM_FILES="simgui.json simgui-ds.json networktables.json networktables.json.bck"
+
+# Leave merges alone, or we would drop changes coming from the other branch.
+git rev-parse -q --verify MERGE_HEAD >/dev/null && exit 0
+
+# Stop here if no sim files are staged.
+git diff --cached --quiet -- $SIM_FILES && exit 0
+
+git reset -q HEAD -- $SIM_FILES || exit 1
+echo "pre-commit: left simulator settings out of this commit" >&2
+
+# Without this, Git would create an empty commit.
+if git diff --cached --quiet; then
+  echo "pre-commit: nothing else to commit (use --no-verify to commit them on purpose)" >&2
+  exit 1
+fi
