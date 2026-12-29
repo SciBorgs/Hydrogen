@@ -71,13 +71,10 @@ public class SysIdOps extends PeriodicOpMode {
     this.sysIdRoutine = null;
   }
 
-  public void start() {}
-
   public void periodic() {
-    // TODO: add state to withName
-    driver.leftBumper().onTrue(sysIdRoutine.quasistatic(Direction.FORWARD)); // qf
-    driver.rightBumper().onTrue(sysIdRoutine.quasistatic(Direction.REVERSE)); // qb
-    driver.leftTrigger().onTrue(sysIdRoutine.dynamic(Direction.FORWARD)); // df
-    driver.rightTrigger().onTrue(sysIdRoutine.dynamic(Direction.REVERSE)); // db
+    driver.leftBumper().onTrue(sysIdRoutine.quasistatic(Direction.FORWARD));
+    driver.rightBumper().onTrue(sysIdRoutine.quasistatic(Direction.REVERSE));
+    driver.leftTrigger().onTrue(sysIdRoutine.dynamic(Direction.FORWARD));
+    driver.rightTrigger().onTrue(sysIdRoutine.dynamic(Direction.REVERSE));
   }
 }
