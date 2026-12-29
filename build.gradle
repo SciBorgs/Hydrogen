@@ -192,6 +192,10 @@ spotless {
     }
 }
 
+if (System.getenv('CI') == null) {
+    tasks.named('compileJava') { dependsOn 'spotlessApply' }
+}
+
 // Gradle 9 removed project.exec, so tasks need an injected ExecOperations
 interface InjectedExecOps {
     @javax.inject.Inject
