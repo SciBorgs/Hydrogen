@@ -1,27 +1,25 @@
 package org.sciborgs1155.robot.led;
 
-import static edu.wpi.first.units.Units.MetersPerSecond;
-import static edu.wpi.first.units.Units.Seconds;
-import static org.sciborgs1155.lib.LoggingUtils.log;
 import static org.sciborgs1155.robot.Ports.LEDs.LED_PORT;
 import static org.sciborgs1155.robot.led.LEDConstants.LED_LENGTH;
 import static org.sciborgs1155.robot.led.LEDConstants.LED_SPACING;
+import static org.wpilib.units.Units.MetersPerSecond;
+import static org.wpilib.units.Units.Seconds;
 
-import edu.wpi.first.math.MathUtil;
-import edu.wpi.first.wpilibj.AddressableLED;
-import edu.wpi.first.wpilibj.AddressableLEDBuffer;
-import edu.wpi.first.wpilibj.DriverStation.Alliance;
-import edu.wpi.first.wpilibj.LEDPattern;
-import edu.wpi.first.wpilibj.RobotController;
-import edu.wpi.first.wpilibj.util.Color;
-import edu.wpi.first.wpilibj2.command.Command;
-import edu.wpi.first.wpilibj2.command.SubsystemBase;
-import java.util.Optional;
 import java.util.function.BooleanSupplier;
 import java.util.function.DoubleSupplier;
 import org.sciborgs1155.robot.Constants;
+import org.wpilib.command3.Command;
+import org.wpilib.command3.Mechanism;
+import org.wpilib.command3.NeedsNameBuilderStage;
+import org.wpilib.driverstation.Alliance;
+import org.wpilib.hardware.led.AddressableLED;
+import org.wpilib.hardware.led.AddressableLEDBuffer;
+import org.wpilib.hardware.led.LEDPattern;
+import org.wpilib.system.RobotController;
+import org.wpilib.util.Color;
 
-public class LEDStrip extends SubsystemBase implements AutoCloseable {
+public class LEDStrip implements Mechanism, AutoCloseable {
   private static final AddressableLED LED = new AddressableLED(LED_PORT);
   private static final AddressableLEDBuffer ALL_BUFFER = new AddressableLEDBuffer(LED_LENGTH);
 
@@ -33,7 +31,7 @@ public class LEDStrip extends SubsystemBase implements AutoCloseable {
   static {
     LED.setLength(LED_LENGTH);
     LED.setData(ALL_BUFFER);
-    LED.start();
+    LED.setStart(0); // TODO: test that
   }
 
   /**
@@ -50,11 +48,13 @@ public class LEDStrip extends SubsystemBase implements AutoCloseable {
     inverted = invert;
     selfBuffer = new AddressableLEDBuffer(end - start + 1);
     setDefaultCommand(
-        run(
-            () ->
-                update(
-                    LEDPattern.rainbow(225, 225)
-                        .scrollAtAbsoluteSpeed(MetersPerSecond.of(0.5), LED_SPACING))));
+        runRepeatedly(
+                () -> {
+                  update(
+                      LEDPattern.rainbow(225, 225)
+                          .scrollAtAbsoluteVelocity(MetersPerSecond.of(0.5), LED_SPACING));
+                })
+            .named("Rainbow"));
   }
 
   /** Rainbow LEDs, scrolling at 0.5 m/s. Very cool. */
@@ -65,7 +65,8 @@ public class LEDStrip extends SubsystemBase implements AutoCloseable {
   /** Rainbow LEDs, scrolling at 0.5 m/s. Very cool. */
   public Command rainbow() {
     return set(
-        LEDPattern.rainbow(225, 225).scrollAtAbsoluteSpeed(MetersPerSecond.of(0.5), LED_SPACING));
+        LEDPattern.rainbow(225, 225)
+            .scrollAtAbsoluteVelocity(MetersPerSecond.of(0.5), LED_SPACING));
   }
 
   /**
@@ -87,11 +88,15 @@ public class LEDStrip extends SubsystemBase implements AutoCloseable {
    * @param percent A double supplier for the current progress percentage.
    * @param atGoal A boolean supplier that supplies whether the mechanism is at its goal.
    */
-  public Command progressGradient(DoubleSupplier percent, BooleanSupplier atGoal) {
-    return set(solidGradient(percent, 0)
-            .mask(LEDPattern.progressMaskLayer(() -> 1 - percent.getAsDouble())))
-        .until(atGoal)
-        .andThen(solid(Color.kAqua));
+  public NeedsNameBuilderStage progressGradient(DoubleSupplier percent, BooleanSupplier atGoal) {
+    return run(co -> {
+      co.fork(
+          set(
+              solidGradient(percent, 0)
+                  .mask(LEDPattern.progressMaskLayer(() -> 1 - percent.getAsDouble()))));
+      co.waitUntil(atGoal);
+      co.await(solid(Color.AQUA));
+    });
   }
 
   /**
@@ -108,31 +113,29 @@ public class LEDStrip extends SubsystemBase implements AutoCloseable {
   /** A gradient of green to yellow LEDs, moving at 60 bpm, which synchronizes with many songs. */
   public Command music() {
     return set(
-        LEDPattern.gradient(LEDPattern.GradientType.kContinuous, Color.kGreen, Color.kYellow)
+        LEDPattern.gradient(LEDPattern.GradientType.CONTINUOUS, Color.GREEN, Color.YELLOW)
             .mask(
-                LEDPattern.progressMaskLayer(
-                    () ->
-                        Math.sin(RobotController.getMeasureTime().in(Seconds) * Math.PI * 2) / 3
-                            + 0.5)));
+                LEDPattern.progressMaskLayer(() ->
+                    Math.sin(RobotController.getMeasureTime().in(Seconds) * Math.PI * 2) / 3
+                        + 0.5)));
   }
 
   /** An alernating pattern of a given color and black that is scrolled through. */
   public Command scrolling(Color color) {
     return set(
-        alternatingColor(color, 5, Color.kBlack, 5)
-            .scrollAtAbsoluteSpeed(MetersPerSecond.of(0.25), LED_SPACING));
+        alternatingColor(color, 5, Color.BLACK, 5)
+            .scrollAtAbsoluteVelocity(MetersPerSecond.of(0.25), LED_SPACING));
   }
 
   /** A breathing gradient that matches the alliance colors. */
   public Command autos() {
-    if (Constants.alliance() == Alliance.Red) {
+    if (Constants.alliance() == Alliance.RED) {
       return set(
-          LEDPattern.gradient(
-                  LEDPattern.GradientType.kContinuous, Color.kFirstRed, Color.kOrangeRed)
+          LEDPattern.gradient(LEDPattern.GradientType.CONTINUOUS, Color.FIRST_RED, Color.ORANGE_RED)
               .breathe(Seconds.of(1)));
     } else {
       return set(
-          LEDPattern.gradient(LEDPattern.GradientType.kContinuous, Color.kFirstBlue, Color.kAqua)
+          LEDPattern.gradient(LEDPattern.GradientType.CONTINUOUS, Color.FIRST_BLUE, Color.AQUA)
               .breathe(Seconds.of(1)));
     }
   }
@@ -144,7 +147,12 @@ public class LEDStrip extends SubsystemBase implements AutoCloseable {
 
   /** Applies an LEDPattern to the set of LEDs controlled by the LEDStrip. */
   public Command set(LEDPattern pattern) {
-    return run(() -> update(pattern)).asProxy();
+    return run(
+            co -> {
+              update(pattern);
+              co.park();
+            })
+        .named("set pattern");
   }
 
   private void update(LEDPattern pattern) {
@@ -174,23 +182,14 @@ public class LEDStrip extends SubsystemBase implements AutoCloseable {
     return (reader, writer) -> {
       Color color =
           error.getAsDouble() < tolerance
-              ? Color.kAqua
+              ? Color.AQUA
               : Color.fromHSV(
-                  (int) MathUtil.clamp(Math.round((1 - error.getAsDouble()) * 45), 0, 50),
-                  255,
-                  255);
+                  Math.clamp(Math.round((1 - error.getAsDouble()) * 45), 0, 50), 255, 255);
       int bufLen = reader.getLength();
       for (int i = 0; i < bufLen; i++) {
         writer.setLED(i, color);
       }
     };
-  }
-
-  @Override
-  public void periodic() {
-    log(
-        "/Robot/LEDs/command",
-        Optional.ofNullable(getCurrentCommand()).map(Command::getName).orElse("none"));
   }
 
   @Override

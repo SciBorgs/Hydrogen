@@ -42,7 +42,7 @@ public class SimpleMotor {
     FaultLogger.register(motor);
     TalonUtils.addMotor(motor);
     motor.getConfigurator().apply(config);
-    return new SimpleMotor(motor::set, motor::setVoltage, motor::close);
+    return new SimpleMotor(motor::setThrottle, motor::setVoltage, motor::close);
   }
 
   /** Returns a new {@link SimpleMotor} that does absolutely nothing. */

@@ -2,6 +2,7 @@ package org.sciborgs1155.lib;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.sciborgs1155.lib.UnitTestingUtil.setupTests;
+import static org.sciborgs1155.robot.Constants.DRIVE_CANPORT;
 
 import com.revrobotics.PersistMode;
 import com.revrobotics.ResetMode;
@@ -24,7 +25,7 @@ final class SparkUtilsTest {
 
   @Test
   void configure() {
-    SparkFlex motor = new SparkFlex(1, MotorType.kBrushless);
+    SparkFlex motor = new SparkFlex(DRIVE_CANPORT, 1, MotorType.kBrushless);
     SparkFlexConfig config = new SparkFlexConfig();
 
     motor.configure(config, ResetMode.kResetSafeParameters, PersistMode.kNoPersistParameters);
@@ -35,21 +36,13 @@ final class SparkUtilsTest {
             false));
     config.apply(config.idleMode(IdleMode.kBrake).smartCurrentLimit(30));
 
-    config.apply(
-        config
-            .encoder
-            .positionConversionFactor(0.5)
-            .velocityConversionFactor(0.25)
-            .uvwMeasurementPeriod(8)
-            .uvwAverageDepth(2));
+    config.apply(config.encoder.quadratureMeasurementPeriod(8).quadratureAverageDepth(2));
 
     motor.configure(config, ResetMode.kNoResetSafeParameters, PersistMode.kPersistParameters);
 
     assertEquals(IdleMode.kBrake, motor.configAccessor.getIdleMode());
-    assertEquals(0.5, motor.configAccessor.encoder.getPositionConversionFactor());
-    assertEquals(0.25, motor.configAccessor.encoder.getVelocityConversionFactor());
-    assertEquals(8, motor.configAccessor.encoder.getUvwMeasurementPeriod());
-    assertEquals(2, motor.configAccessor.encoder.getUvwAverageDepth());
+    assertEquals(8, motor.configAccessor.encoder.getQuadratureMeasurementPeriod());
+    assertEquals(2, motor.configAccessor.encoder.getQuadratureAverageDepth());
 
     motor.close();
   }

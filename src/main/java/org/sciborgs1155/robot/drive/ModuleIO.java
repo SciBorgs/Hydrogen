@@ -1,9 +1,9 @@
 package org.sciborgs1155.robot.drive;
 
-import edu.wpi.first.math.geometry.Rotation2d;
-import edu.wpi.first.math.kinematics.SwerveModulePosition;
-import edu.wpi.first.math.kinematics.SwerveModuleState;
 import org.sciborgs1155.robot.drive.DriveConstants.ControlMode;
+import org.wpilib.math.geometry.Rotation2d;
+import org.wpilib.math.kinematics.SwerveModulePosition;
+import org.wpilib.math.kinematics.SwerveModuleVelocity;
 
 /** Generalized hardware internals for a swerve module */
 public interface ModuleIO extends AutoCloseable {
@@ -54,7 +54,7 @@ public interface ModuleIO extends AutoCloseable {
    *
    * @return The current state of the module.
    */
-  SwerveModuleState state();
+  SwerveModuleVelocity state();
 
   /**
    * Returns the current position of the module.
@@ -68,7 +68,7 @@ public interface ModuleIO extends AutoCloseable {
    *
    * @return The desired position of the module.
    */
-  SwerveModuleState desiredState();
+  SwerveModuleVelocity desiredState();
 
   /** Resets all encoders. */
   void resetEncoders();
@@ -95,7 +95,7 @@ public interface ModuleIO extends AutoCloseable {
    * @param setpoint The desired state of the module.
    * @param mode The control mode to use when calculating drive voltage.
    */
-  void updateSetpoint(SwerveModuleState setpoint, ControlMode mode);
+  void updateSetpoint(SwerveModuleVelocity setpoint, ControlMode mode);
 
   /**
    * Updates the drive voltage and turn angle.

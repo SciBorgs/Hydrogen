@@ -1,18 +1,12 @@
 package org.sciborgs1155.robot.commands;
 
-import static edu.wpi.first.units.Units.Meters;
-import static edu.wpi.first.units.Units.MetersPerSecond;
-import static org.sciborgs1155.lib.LoggingUtils.log;
+import static java.lang.Math.log;
 import static org.sciborgs1155.robot.FieldConstants.allianceFromPose;
+import static org.wpilib.telemetry.Telemetry.log;
+import static org.wpilib.units.Units.Meters;
+import static org.wpilib.units.Units.MetersPerSecond;
+import static org.wpilib.units.Units.Seconds;
 
-import edu.wpi.first.epilogue.NotLogged;
-import edu.wpi.first.math.geometry.Pose2d;
-import edu.wpi.first.math.geometry.Transform2d;
-import edu.wpi.first.units.measure.Distance;
-import edu.wpi.first.units.measure.LinearVelocity;
-import edu.wpi.first.wpilibj2.command.Command;
-import edu.wpi.first.wpilibj2.command.Commands;
-import java.util.Set;
 import java.util.function.Supplier;
 import org.sciborgs1155.lib.FaultLogger;
 import org.sciborgs1155.lib.FaultLogger.Fault;
@@ -22,6 +16,13 @@ import org.sciborgs1155.lib.pathfinding.RepulsorFieldPlanner;
 import org.sciborgs1155.robot.drive.Drive;
 import org.sciborgs1155.robot.drive.DriveConstants;
 import org.sciborgs1155.robot.drive.DriveConstants.Translation;
+import org.wpilib.command3.Command;
+import org.wpilib.command3.Scheduler;
+import org.wpilib.epilogue.NotLogged;
+import org.wpilib.math.geometry.Pose2d;
+import org.wpilib.math.geometry.Transform2d;
+import org.wpilib.units.measure.Distance;
+import org.wpilib.units.measure.LinearVelocity;
 
 public class Alignment {
   @NotLogged private final Drive drive;
@@ -51,12 +52,7 @@ public class Alignment {
    * @return A Command that drives to the transformed pose.
    */
   public Command moveRobotRelative(Transform2d transform) {
-    return Commands.defer(
-        () -> {
-          Pose2d goal = drive.pose().transformBy(transform);
-          return drive.driveTo(goal);
-        },
-        Set.of(drive));
+    return drive.driveTo(() -> drive.pose().transformBy(transform));
   }
 
   /**
@@ -66,16 +62,17 @@ public class Alignment {
    * @return A Command to pathfind align to the pose.
    */
   public Command alignTo(Supplier<Pose2d> goal) {
-    return Commands.runOnce(() -> log("/Robot/alignment/goal pose", goal.get(), Pose2d.struct))
-        .andThen(
-            pathfind(goal, Meters.of(1))
-                .asProxy()
-                .andThen(drive.driveTo(goal).asProxy())
-                .onlyWhile(
-                    () ->
-                        !FaultLogger.report(
-                            allianceFromPose(goal.get()) != allianceFromPose(drive.pose()),
-                            alternateAlliancePathfinding)));
+    return Command.noRequirements(
+            co -> {
+              log("/Robot/alignment/goal pose", goal.get(), Pose2d.struct);
+              co.await(pathfind(goal, Meters.of(1)));
+              Command driveTo = drive.driveTo(goal);
+              co.await(driveTo);
+              while (onSameAlliance(goal) && Scheduler.getDefault().isScheduledOrRunning(driveTo)) {
+                co.yield();
+              }
+            })
+        .named("Align to goal");
   }
 
   /**
@@ -86,24 +83,30 @@ public class Alignment {
    * @return A Command to pathfind to an onfield pose.
    */
   public Command pathfind(Supplier<Pose2d> goal, LinearVelocity maxSpeed, Distance tolerance) {
-    double speed = maxSpeed.in(MetersPerSecond);
-    return drive
-        .run(
-            () -> {
-              Tracer.startTrace("repulsor pathfinding");
-              planner.setGoal(goal.get().getTranslation());
-              drive.goToSample(
-                  planner.getCmd(drive.pose(), drive.fieldRelativeChassisSpeeds(), speed, true),
-                  goal.get().getRotation());
-              Tracer.endTrace();
+    return Command.noRequirements(
+            co -> {
+              while (onSameAlliance(goal)
+                  && !drive.atTranslation(goal.get().getTranslation(), tolerance)) {
+                Tracer.startTrace("repulsor pathfinding");
+                planner.setGoal(goal.get().getTranslation());
+                drive.goToSample(
+                    planner.getCmd(
+                        drive.pose(),
+                        drive.fieldRelativeChassisVelocities(),
+                        maxSpeed.in(MetersPerSecond),
+                        true),
+                    goal.get().getRotation());
+                Tracer.endTrace();
+                co.yield();
+              }
             })
-        .until(() -> drive.atTranslation(goal.get().getTranslation(), tolerance))
-        .onlyWhile(
-            () ->
-                !FaultLogger.report(
-                    allianceFromPose(goal.get()) != allianceFromPose(drive.pose()),
-                    alternateAlliancePathfinding))
-        .withName("pathfind");
+        .named("pathfind");
+  }
+
+  private boolean onSameAlliance(Supplier<Pose2d> goal) {
+    return !FaultLogger.report(
+        allianceFromPose(goal.get()) != allianceFromPose(drive.pose()),
+        alternateAlliancePathfinding);
   }
 
   /**
@@ -142,9 +145,12 @@ public class Alignment {
    * @return A warmup command that pathfinds to the robot's current position.
    */
   public Command warmupCommand() {
-    return pathfind(() -> drive.pose(), MetersPerSecond.of(0))
-        .withTimeout(3)
-        .andThen(() -> System.out.println("[Alignment] Finished warmup"))
-        .ignoringDisable(true);
+    return Command.noRequirements(
+            co -> {
+              co.fork(pathfind(() -> drive.pose(), MetersPerSecond.of(0)));
+              co.wait(Seconds.of(3));
+              System.out.println("[Alignment] Finished warmup");
+            })
+        .named("Warmup Command");
   }
 }

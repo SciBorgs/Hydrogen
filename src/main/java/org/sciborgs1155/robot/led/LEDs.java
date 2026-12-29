@@ -2,10 +2,11 @@ package org.sciborgs1155.robot.led;
 
 import static org.sciborgs1155.robot.led.LEDConstants.LED_LENGTH;
 
-import edu.wpi.first.wpilibj.util.Color;
-import edu.wpi.first.wpilibj2.command.Command;
 import java.util.function.BooleanSupplier;
 import java.util.function.DoubleSupplier;
+import org.wpilib.command3.Command;
+import org.wpilib.command3.NeedsNameBuilderStage;
+import org.wpilib.util.Color;
 
 // TODO: Update every year. Very important.
 /** Used to tell multiple LEDStrip to do things in a cleaner way. */
@@ -24,7 +25,7 @@ public class LEDs implements AutoCloseable {
   }
 
   /** Sets all LEDStrips to a progress gradient. */
-  public Command progressGradient(DoubleSupplier percent, BooleanSupplier atGoal) {
+  public NeedsNameBuilderStage progressGradient(DoubleSupplier percent, BooleanSupplier atGoal) {
     return tempStrip.progressGradient(percent, atGoal);
   }
 

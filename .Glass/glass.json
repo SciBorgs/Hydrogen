@@ -10,7 +10,7 @@
               },
               "open": true
             },
-            "SwerveModuleState##v_/Robot/drive/frontRight/state": {
+            "SwerveModuleVelocity##v_/Robot/drive/frontRight/state": {
               "Rotation2d##v_angle": {
                 "open": true
               },

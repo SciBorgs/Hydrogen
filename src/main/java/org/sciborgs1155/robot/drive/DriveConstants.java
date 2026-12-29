@@ -1,21 +1,21 @@
 package org.sciborgs1155.robot.drive;
 
-import static edu.wpi.first.units.Units.*;
 import static java.lang.Math.PI;
+import static org.wpilib.units.Units.*;
 
 import com.ctre.phoenix6.signals.SensorDirectionValue;
-import edu.wpi.first.math.geometry.Rotation2d;
-import edu.wpi.first.math.geometry.Rotation3d;
-import edu.wpi.first.math.geometry.Translation2d;
-import edu.wpi.first.units.measure.Angle;
-import edu.wpi.first.units.measure.AngularAcceleration;
-import edu.wpi.first.units.measure.AngularVelocity;
-import edu.wpi.first.units.measure.Current;
-import edu.wpi.first.units.measure.Distance;
-import edu.wpi.first.units.measure.LinearAcceleration;
-import edu.wpi.first.units.measure.LinearVelocity;
-import edu.wpi.first.units.measure.Time;
 import java.util.List;
+import org.wpilib.math.geometry.Rotation2d;
+import org.wpilib.math.geometry.Rotation3d;
+import org.wpilib.math.geometry.Translation2d;
+import org.wpilib.units.measure.Angle;
+import org.wpilib.units.measure.AngularAcceleration;
+import org.wpilib.units.measure.AngularVelocity;
+import org.wpilib.units.measure.Current;
+import org.wpilib.units.measure.Distance;
+import org.wpilib.units.measure.LinearAcceleration;
+import org.wpilib.units.measure.LinearVelocity;
+import org.wpilib.units.measure.Time;
 
 /**
  * Constants for our 2026 Swerve X2t drivetrain! All fields in this file should be updated for the
@@ -72,10 +72,10 @@ public final class DriveConstants {
   // ignored (used as 0) in simulation because the simulated robot doesn't have offsets
   public static final List<Rotation2d> ANGULAR_OFFSETS =
       List.of(
-          Rotation2d.kZero, // front left
-          Rotation2d.kZero, // front right
-          Rotation2d.kZero, // rear left
-          Rotation2d.kZero // rear right
+          Rotation2d.ZERO, // front left
+          Rotation2d.ZERO, // front right
+          Rotation2d.ZERO, // rear left
+          Rotation2d.ZERO // rear right
           );
 
   public static final Rotation3d GYRO_OFFSET = new Rotation3d(0, 0, PI);
@@ -151,8 +151,7 @@ public final class DriveConstants {
       public static final Current SUPPLY_LIMIT = Amps.of(70);
 
       // TODO these factors are for SparkModule only!
-      public static final Distance POSITION_FACTOR = CIRCUMFERENCE.times(GEARING);
-      public static final LinearVelocity VELOCITY_FACTOR = POSITION_FACTOR.per(Minute);
+      public static final double CONVERSION_FACTOR = CIRCUMFERENCE.in(Meters) * GEARING;
 
       public static final Current CURRENT_LIMIT = Amps.of(80);
 
@@ -180,8 +179,7 @@ public final class DriveConstants {
       public static final double ENCODER_GEARING = 1.0;
 
       // TODO these factors are for SparkModule only!
-      public static final Angle POSITION_FACTOR = Rotations.of(ENCODER_GEARING);
-      public static final AngularVelocity VELOCITY_FACTOR = POSITION_FACTOR.per(Minute);
+      public static final double CONVERSION_FACTOR = ENCODER_GEARING;
 
       // TODO Must match the turn motor's positive direction at the module output shaft.
       // TODO Verify on bench: rotate module clockwise — if encoder reads negative, flip to

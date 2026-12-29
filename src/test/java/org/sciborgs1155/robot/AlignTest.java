@@ -1,17 +1,13 @@
 package org.sciborgs1155.robot;
 
-import static edu.wpi.first.units.Units.Meters;
-import static edu.wpi.first.units.Units.Radians;
-import static edu.wpi.first.units.Units.Seconds;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.sciborgs1155.lib.UnitTestingUtil.fastForward;
 import static org.sciborgs1155.lib.UnitTestingUtil.reset;
-import static org.sciborgs1155.lib.UnitTestingUtil.runToCompletion;
 import static org.sciborgs1155.lib.UnitTestingUtil.setupTests;
+import static org.wpilib.units.Units.Meters;
+import static org.wpilib.units.Units.Radians;
+import static org.wpilib.units.Units.Seconds;
 
-import edu.wpi.first.hal.AllianceStationID;
-import edu.wpi.first.math.geometry.Pose2d;
-import edu.wpi.first.math.geometry.Rotation2d;
-import edu.wpi.first.wpilibj.simulation.DriverStationSim;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -19,19 +15,26 @@ import org.sciborgs1155.robot.commands.Alignment;
 import org.sciborgs1155.robot.drive.Drive;
 import org.sciborgs1155.robot.drive.DriveConstants.Rotation;
 import org.sciborgs1155.robot.drive.DriveConstants.Translation;
+import org.wpilib.command3.Scheduler;
+import org.wpilib.hardware.hal.AllianceStationID;
+import org.wpilib.math.geometry.Pose2d;
+import org.wpilib.math.geometry.Rotation2d;
+import org.wpilib.simulation.DriverStationSim;
 
 class AlignTest {
+  private Scheduler scheduler;
   private Drive drive;
   private Alignment align;
 
   @BeforeEach
   void setup() {
     setupTests();
-    drive = Drive.create();
+    scheduler = Scheduler.createIndependentScheduler();
+    drive = Drive.create(scheduler);
     drive.resetEncoders();
-    drive.resetOdometry(Pose2d.kZero);
+    drive.resetOdometry(Pose2d.ZERO);
     align = new Alignment(drive);
-    DriverStationSim.setAllianceStationId(AllianceStationID.Blue1);
+    DriverStationSim.setAllianceStationId(AllianceStationID.BLUE_1);
     DriverStationSim.notifyNewData();
   }
 
@@ -43,9 +46,10 @@ class AlignTest {
   /** Tests whether the obstacle-avoiding pathing works correctly. */
   @Test
   void pathfindTest() throws Exception {
-    Pose2d pose = new Pose2d(Meters.of(1), Meters.of(1), Rotation2d.kZero);
+    Pose2d pose = new Pose2d(Meters.of(1), Meters.of(1), Rotation2d.ZERO);
     // Make and run the pathfinding command
-    runToCompletion(align.alignTo(() -> pose).withTimeout(Seconds.of(20)));
+    scheduler.schedule(align.alignTo(() -> pose));
+    fastForward(scheduler, Seconds.of(20));
 
     // Assert the command works
     assertEquals(pose.getX(), drive.pose().getX(), Translation.TOLERANCE.in(Meters));

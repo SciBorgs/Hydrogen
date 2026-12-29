@@ -5,11 +5,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.sciborgs1155.lib.UnitTestingUtil.reset;
 import static org.sciborgs1155.lib.UnitTestingUtil.runToCompletion;
 import static org.sciborgs1155.lib.UnitTestingUtil.setupTests;
+import static org.wpilib.units.Units.Seconds;
 
-import edu.wpi.first.wpilibj.DriverStation;
-import edu.wpi.first.wpilibj.Timer;
-import edu.wpi.first.wpilibj2.command.Command;
-import edu.wpi.first.wpilibj2.command.Commands;
 import java.util.Set;
 import java.util.stream.Collectors;
 import org.junit.jupiter.api.AfterEach;
@@ -18,36 +15,29 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.sciborgs1155.lib.FaultLogger.Fault;
 import org.sciborgs1155.lib.FaultLogger.FaultType;
+import org.wpilib.command3.Command;
+import org.wpilib.command3.Scheduler;
+import org.wpilib.driverstation.RobotState;
+import org.wpilib.system.Timer;
 
 class TestingUtilTest {
-  int x;
 
   /** Sets up the test environment and initializes x to 0 before each test. */
   @BeforeEach
   void setup() {
     setupTests();
-    x = 0;
   }
 
   /** Resets the test environment and x to 0 after each test. */
   @AfterEach
   void clear() throws Exception {
     reset();
-    x = 0;
-  }
-
-  private void increment() {
-    x += 1;
-  }
-
-  private void set(int x) {
-    this.x = x;
   }
 
   /** Tests that the driver station is enabled during tests. */
   @org.junit.jupiter.api.Test
   void enabled() {
-    assertTrue(DriverStation.isEnabled());
+    assertTrue(RobotState.isEnabled());
   }
 
   /**
@@ -58,10 +48,10 @@ class TestingUtilTest {
   @ParameterizedTest
   @ValueSource(doubles = {0.4, 2, 3.2, 4.03})
   void runToCompletionTest(double timeout) {
-    Command c = Commands.run(() -> {}).withTimeout(timeout);
-    double startTime = Timer.getFPGATimestamp();
-    runToCompletion(c);
-    assertEquals(timeout, Timer.getFPGATimestamp() - startTime, 0.3);
+    Command c = Command.waitFor(Seconds.of(timeout)).named("Wait for " + timeout + " seconds");
+    double startTime = Timer.getTimestamp();
+    runToCompletion(Scheduler.createIndependentScheduler(), c);
+    assertEquals(timeout, Timer.getTimestamp() - startTime, 0.3);
   }
 
   /**

@@ -1,22 +1,24 @@
 package org.sciborgs1155.lib.pathfinding;
 
-import static edu.wpi.first.units.Units.Meters;
-import static edu.wpi.first.units.Units.Seconds;
-import static org.sciborgs1155.lib.LoggingUtils.*;
+import static org.sciborgs1155.robot.Constants.FIELD;
+import static org.wpilib.telemetry.Telemetry.log;
+import static org.wpilib.units.Units.Meters;
+import static org.wpilib.units.Units.Seconds;
 
 import choreo.trajectory.SwerveSample;
-import edu.wpi.first.epilogue.Logged;
-import edu.wpi.first.epilogue.NotLogged;
-import edu.wpi.first.math.geometry.Pose2d;
-import edu.wpi.first.math.geometry.Rotation2d;
-import edu.wpi.first.math.geometry.Translation2d;
-import edu.wpi.first.math.kinematics.ChassisSpeeds;
-import edu.wpi.first.math.util.Units;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import org.sciborgs1155.robot.Constants;
 import org.sciborgs1155.robot.FieldConstants;
+import org.wpilib.epilogue.Logged;
+import org.wpilib.epilogue.NotLogged;
+import org.wpilib.framework.RobotBase;
+import org.wpilib.math.geometry.Pose2d;
+import org.wpilib.math.geometry.Rotation2d;
+import org.wpilib.math.geometry.Translation2d;
+import org.wpilib.math.kinematics.ChassisVelocities;
+import org.wpilib.math.util.UnitConversions;
 
 /**
  * Repulsor field planner
@@ -30,9 +32,9 @@ public class RepulsorFieldPlanner {
   public static final List<Obstacle> FIELD_OBSTACLES =
       List.of(
           new CircleObstacle(
-              new Translation2d(4.49, 4), 0.6, Units.inchesToMeters(65.5 / 2.0), true),
+              new Translation2d(4.49, 4), 0.6, UnitConversions.inchesToMeters(65.5 / 2.0), true),
           new CircleObstacle(
-              new Translation2d(13.08, 4), 0.6, Units.inchesToMeters(65.5 / 2.0), true));
+              new Translation2d(13.08, 4), 0.6, UnitConversions.inchesToMeters(65.5 / 2.0), true));
 
   public static final List<Obstacle> WALLS =
       List.of(
@@ -44,9 +46,16 @@ public class RepulsorFieldPlanner {
   private final List<Obstacle> fixedObstacles = new ArrayList<>();
   private Optional<Translation2d> goalOpt = Optional.empty();
 
-  @NotLogged private boolean useGoalInArrows;
+  @NotLogged private static final boolean USE_GOAL_IN_ARROWS = true;
   @NotLogged private static final boolean USE_OBSTACLES_IN_ARROWS = true;
   @NotLogged private static final boolean USE_WALLS_IN_ARROWS = true;
+
+  // A grid of arrows drawn in AScope, used in simulation
+  private static final int ARROWS_X = RobotBase.isSimulation() ? 40 : 0;
+  private static final int ARROWS_Y = RobotBase.isSimulation() ? 20 : 0;
+  private static final int ARROWS_SIZE = (ARROWS_X + 1) * (ARROWS_Y + 1);
+  private static final Pose2d ARROW_BACKSTAGE = new Pose2d(-10, -10, Rotation2d.ZERO);
+  private final List<Pose2d> arrows = new ArrayList<>(ARROWS_SIZE);
 
   public double pathLength;
 
@@ -123,16 +132,22 @@ public class RepulsorFieldPlanner {
       double outwardsMag = distToForceMag(loc.getDistance(position) - radius);
 
       // initial calculated force; vector from the obstacle to the position.
-      Force initial = new Force(outwardsMag, position.minus(loc).getAngle());
+      Force initial =
+          new Force(outwardsMag, position.minus(loc).getAngle().orElse(Rotation2d.ZERO));
 
       // theta = angle between position->target vector and obstacle->position vector
-      Rotation2d theta = target.minus(position).getAngle().minus(position.minus(loc).getAngle());
+      Rotation2d theta =
+          target
+              .minus(position)
+              .getAngle()
+              .orElse(Rotation2d.ZERO)
+              .minus(position.minus(loc).getAngle().orElse(Rotation2d.ZERO));
 
       // divide magnitude by 2 and multiply by the sign of theta
       double mag = outwardsMag * Math.signum(Math.sin(theta.getRadians() / 2)) / 2;
 
       return initial
-          .rotateBy(Rotation2d.kCCW_90deg) // rotate left 90 degrees
+          .rotateBy(Rotation2d.CCW_90DEG) // rotate left 90 degrees
           .div(initial.getNorm()) // normalize
           .times(mag) // set magnitude
           .plus(initial); // add initial force
@@ -163,7 +178,8 @@ public class RepulsorFieldPlanner {
       Translation2d targetToLoc = loc.minus(target);
 
       // 1 meter from loc, direction is away from target
-      Translation2d sidewaysCircle = new Translation2d(1, targetToLoc.getAngle()).plus(loc);
+      Translation2d sidewaysCircle =
+          new Translation2d(1, targetToLoc.getAngle().orElse(Rotation2d.ZERO)).plus(loc);
 
       // force magnitude from the sidewaysCircle to the position
       double sidewaysMag = distToForceMag(sidewaysCircle.getDistance(position));
@@ -176,19 +192,24 @@ public class RepulsorFieldPlanner {
           new Force(
               outwardsMag,
               position.minus(loc).getNorm() > 1e-4
-                  ? position.minus(loc).getAngle()
-                  : Rotation2d.kZero);
+                  ? position.minus(loc).getAngle().orElse(Rotation2d.ZERO)
+                  : Rotation2d.ZERO);
 
       // flip the sidewaysMag based on which side of the goal-sideways circle the robot is on
       Rotation2d sidewaysTheta =
           target.minus(position).getNorm() > 1e-4
-              ? target.minus(position).getAngle().minus(position.minus(sidewaysCircle).getAngle())
-              : Rotation2d.kZero;
+              ? target
+                  .minus(position)
+                  .getAngle()
+                  .orElse(Rotation2d.ZERO)
+                  .minus(position.minus(sidewaysCircle).getAngle().orElse(Rotation2d.ZERO))
+              : Rotation2d.ZERO;
 
       // sideways force calculations to go AROUND objects. sine sign is used to figure out which way
       // to go around
       double sideways = sidewaysMag * Math.signum(Math.sin(sidewaysTheta.getRadians()));
-      Rotation2d sidewaysAngle = targetToLoc.getAngle().rotateBy(Rotation2d.kCCW_90deg);
+      Rotation2d sidewaysAngle =
+          targetToLoc.getAngle().orElse(Rotation2d.ZERO).rotateBy(Rotation2d.CCW_90DEG);
 
       // adds sideways to force for resultant force
       return new Force(sideways, sidewaysAngle).plus(initial);
@@ -244,50 +265,42 @@ public class RepulsorFieldPlanner {
    */
   @Logged
   public Pose2d goal() {
-    return new Pose2d(goalOpt.orElse(Translation2d.kZero), Rotation2d.kZero);
+    return new Pose2d(goalOpt.orElse(Translation2d.ZERO), Rotation2d.ZERO);
   }
-
-  // A grid of arrows drawn in AScope
-  // private static final int ARROWS_X = RobotBase.isSimulation() ? 40 : 0;
-  // private static final int ARROWS_Y = RobotBase.isSimulation() ? 20 : 0;
-  // private static final int ARROWS_SIZE = (ARROWS_X + 1) * (ARROWS_Y + 1);
-  // private ArrayList<Pose2d> arrows = new ArrayList<>(ARROWS_SIZE);
 
   /** Creates a new RepulsorFieldPlanner with default field obstacles and walls. */
   public RepulsorFieldPlanner() {
     fixedObstacles.addAll(FIELD_OBSTACLES);
     fixedObstacles.addAll(WALLS);
-    // for (int i = 0; i < ARROWS_SIZE; i++) {
-    //   // arrows.add(new Pose2d());
-    // }
+    for (int i = 0; i < ARROWS_SIZE; i++) {
+      arrows.add(new Pose2d());
+    }
   }
 
-  // private Pose2d arrowBackstage = new Pose2d(-10, -10, Rotation2d.kZero);
+  /** Updates the grid of vectors, seemingly for debug purposes. */
+  public void updateArrows() {
+    for (int x = 0; x <= ARROWS_X; x++) {
+      for (int y = 0; y <= ARROWS_Y; y++) {
+        Translation2d position =
+            new Translation2d(x * FIELD.length / ARROWS_X, y * FIELD.width / ARROWS_Y);
+        Force force = Force.K_ZERO;
+        if (USE_OBSTACLES_IN_ARROWS)
+          force = force.plus(getObstacleForce(position, goal().getTranslation()));
+        if (USE_WALLS_IN_ARROWS)
+          force = force.plus(getWallForce(position, goal().getTranslation()));
+        if (USE_GOAL_IN_ARROWS) {
+          force = force.plus(getGoalForce(position, goal().getTranslation()));
+        }
+        if (force.getNorm() < 1e-6) {
+          arrows.set(x * (ARROWS_Y + 1) + y, ARROW_BACKSTAGE);
+        } else {
+          var rotation = force.getAngle();
 
-  /* Updates the grid of vectors // */
-  // void updateArrows() {
-  //   for (int x = 0; x <= ARROWS_X; x++) {
-  //     for (int y = 0; y <= ARROWS_Y; y++) {
-  //       Translation2d position =
-  //           new Translation2d(x * FIELD_LENGTH / ARROWS_X, y * FIELD_WIDTH / ARROWS_Y);
-  //       Force force = Force.kZero;
-  //       if (useObstaclesInArrows)
-  //         force = force.plus(getObstacleForce(position, goal().getTranslation()));
-  //       if (useWallsInArrows)
-  //         force = force.plus(getWallForce(position, goal().getTranslation()));
-  //       if (useGoalInArrows) {
-  //         force = force.plus(getGoalForce(position, goal().getTranslation()));
-  //       }
-  //       if (force.getNorm() < 1e-6) {
-  //         arrows.set(x * (ARROWS_Y + 1) + y, arrowBackstage);
-  //       } else {
-  //         var rotation = force.getAngle();
-
-  //         arrows.set(x * (ARROWS_Y + 1) + y, new Pose2d(position, rotation));
-  //       }
-  //     }
-  //   }
-  // }
+          arrows.set(x * (ARROWS_Y + 1) + y, new Pose2d(position, rotation));
+        }
+      }
+    }
+  }
 
   /**
    * Force towards the goal.
@@ -304,7 +317,7 @@ public class RepulsorFieldPlanner {
     var direction = displacement.getAngle();
     var mag =
         GOAL_STRENGTH * (1 + 1.0 / (0.0001 + displacement.getNorm() * displacement.getNorm()));
-    return new Force(mag, direction);
+    return new Force(mag, direction.orElse(Rotation2d.ZERO));
   }
 
   /**
@@ -389,22 +402,22 @@ public class RepulsorFieldPlanner {
 
   /**
    * @param pose The current pose of the robot.
-   * @param currentSpeeds The current {@link ChassisSpeeds} of the robot.
+   * @param currentVelocities The current {@link ChassisVelocities} of the robot.
    * @param maxSpeed The desired maximum speed of the robot.
    * @param useGoal Whether or not to use the given goal.
    * @return A {@link SwerveSample} representing the next desired robot swerve state to get to the
    *     goal. Includes obstacle avoidance.
    */
   public SwerveSample getCmd(
-      Pose2d pose, ChassisSpeeds currentSpeeds, double maxSpeed, boolean useGoal) {
-    return getCmd(pose, currentSpeeds, maxSpeed, useGoal, pose.getRotation());
+      Pose2d pose, ChassisVelocities currentVelocities, double maxSpeed, boolean useGoal) {
+    return getCmd(pose, currentVelocities, maxSpeed, useGoal, pose.getRotation());
   }
 
   /**
    * Gets the next command sample with a specified goal rotation.
    *
    * @param pose The current pose of the robot.
-   * @param currentSpeeds The current chassis speeds of the robot.
+   * @param currentVelocities The current chassis velocities of the robot.
    * @param maxSpeed The desired maximum speed of the robot.
    * @param useGoal Whether or not to use the given goal.
    * @param goalRotation The desired goal rotation.
@@ -412,7 +425,7 @@ public class RepulsorFieldPlanner {
    */
   public SwerveSample getCmd(
       Pose2d pose,
-      ChassisSpeeds currentSpeeds,
+      ChassisVelocities currentVelocities,
       double maxSpeed,
       boolean useGoal,
       Rotation2d goalRotation) {

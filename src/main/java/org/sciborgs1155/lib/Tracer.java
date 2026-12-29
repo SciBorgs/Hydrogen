@@ -1,10 +1,5 @@
 package org.sciborgs1155.lib;
 
-import edu.wpi.first.networktables.DoublePublisher;
-import edu.wpi.first.networktables.NetworkTable;
-import edu.wpi.first.networktables.NetworkTableInstance;
-import edu.wpi.first.wpilibj.DriverStation;
-import edu.wpi.first.wpilibj.Timer;
 import java.lang.management.GarbageCollectorMXBean;
 import java.lang.management.ManagementFactory;
 import java.util.ArrayList;
@@ -13,6 +8,11 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Supplier;
+import org.wpilib.driverstation.DriverStationErrors;
+import org.wpilib.networktables.DoublePublisher;
+import org.wpilib.networktables.NetworkTable;
+import org.wpilib.networktables.NetworkTableInstance;
+import org.wpilib.system.Timer;
 
 /**
  * A utility class for tracing code execution time. Will put info to NetworkTables under the
@@ -23,15 +23,14 @@ import java.util.function.Supplier;
  * <pre><code>
  *
  * public void robotPeriodic() {
- *   Tracer.trace("CommandScheduler", CommandScheduler.getInstance()::run); // CommandScheduler is already traced
  *   Tracer.trace("MyVendorDep", MyVendorDep::updateAll);
  * }
  * </code></pre>
  *
- * <p>Example inside a {@code Drive Subsystem}
+ * <p>Example inside a {@code Drive mechanism}
  *
  * <pre><code>
- * // Subsystem periodics are automaticall traced
+ * // mechanism periodics are automaticall traced
  * public void periodic() {
  *   for (var module : modules) {
  *     Tracer.traceFunc("Module" + module.getName(), module::update);
@@ -118,7 +117,7 @@ public final class Tracer {
 
     private TracerState(String name, boolean threadLocalConstruction) {
       if (SINGLE_THREADED_MODE.get() && threadLocalConstruction) {
-        DriverStation.reportError(
+        DriverStationErrors.reportError(
             "[Tracer] Tracer is in single threaded mode, cannot start traces on multiple threads",
             true);
         this.mDisabled = true;
@@ -215,14 +214,14 @@ public final class Tracer {
       return;
     }
     TraceStartData data = state.mTraceStartTimes.computeIfAbsent(stack, k -> new TraceStartData());
-    data.set(Timer.getFPGATimestamp(), state.totalGCTime());
+    data.set(Timer.getTimestamp(), state.totalGCTime());
   }
 
   private static void endTraceInner(final TracerState state) {
     String stack = state.popTraceStack();
     if (!state.mDisabled) {
       if (stack.isEmpty()) {
-        DriverStation.reportError(
+        DriverStationErrors.reportError(
             "[Tracer] Stack is empty,"
                 + "this means that there are more endTrace calls than startTrace calls",
             true);
@@ -231,8 +230,7 @@ public final class Tracer {
       var startData = state.mTraceStartTimes.get(stack);
       double gcTimeSinceStart = state.totalGCTime() - startData.mStartGCTotalTime;
       state.mGcTimeThisCycle += gcTimeSinceStart;
-      state.mTraceTimes.put(
-          stack, Timer.getFPGATimestamp() - startData.mStartTime - gcTimeSinceStart);
+      state.mTraceTimes.put(stack, Timer.getTimestamp() - startData.mStartTime - gcTimeSinceStart);
     }
     if (state.mTraceStack.isEmpty()) {
       state.endCycle();
@@ -281,7 +279,7 @@ public final class Tracer {
    */
   public static void enableSingleThreadedMode() {
     if (ANY_TRACES_STARTED.get()) {
-      DriverStation.reportError(
+      DriverStationErrors.reportError(
           "[Tracer] Cannot enable single-threaded mode after traces have been started", true);
     } else {
       THREAD_LOCAL_STATE.set(new TracerState(null, false));
@@ -316,8 +314,8 @@ public final class Tracer {
 
   /**
    * Traces a function, should be used in place of {@link #startTrace(String)} and {@link
-   * #endTrace()} for functions called by user code like {@code CommandScheduler.run()} and other
-   * expensive functions.
+   * #endTrace()} for functions called by user code like {@code scheduler.run()} and other expensive
+   * functions.
    *
    * @param name the name of the trace, should be unique to the function.
    * @param runnable the function to trace.
