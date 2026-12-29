@@ -6,6 +6,9 @@ import org.wpilib.units.measure.Voltage;
 public interface SysIdIO extends AutoCloseable {
   // all of the subsystems with sysid and systemscheck should implement this interface
 
+  /**
+   * @param voltage self explanatory
+   */
   void setVoltage(Voltage voltage);
 
   /**

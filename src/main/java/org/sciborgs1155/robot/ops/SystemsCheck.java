@@ -13,6 +13,9 @@ public class SystemsCheck extends PeriodicOpMode {
   private final CommandXboxController operator = new CommandXboxController(OI.OPERATOR);
   private final CommandXboxController driver = new CommandXboxController(OI.DRIVER);
 
+  /**
+   * @param robot refs robot
+   */
   public SystemsCheck(Robot robot) {
     this.robot = robot;
   }

@@ -29,24 +29,36 @@ public class SysIdOps extends PeriodicOpMode {
 
   //   private final NetworkTable table;
 
+  /**
+   * @param RAMP_RATE
+   * @param STEP_VOLTAGE
+   * @param TIMEOUT
+   * @param state
+   * @param sub
+   * @param subsystem
+   * @return sysidroutine
+   */
   public SysIdRoutine sysid(
-      Velocity<VoltageUnit> RAMP_RATE,
-      Voltage STEP_VOLTAGE,
-      Time TIMEOUT,
+      Velocity<VoltageUnit> rampRate,
+      Voltage stepVolt,
+      Time timeout,
       String state,
       SysIdIO sub,
       Subsystem subsystem) {
     sysIdRoutine =
         new SysIdRoutine(
             new Config(
-                RAMP_RATE,
-                STEP_VOLTAGE,
-                TIMEOUT,
+                rampRate,
+                stepVolt,
+                timeout,
                 state1 -> SignalLogger.writeString(state1 + "state", state1.toString())),
             new Mechanism(sub::setVoltage, null, subsystem));
     return sysIdRoutine;
   }
 
+  /**
+   * @param sub logged with telemetry the data
+   */
   public void logging(Subsystem sub) {
     Telemetry.log(
         "Robot/" + sub.toString() + "/quasistatic forward",
@@ -66,9 +78,12 @@ public class SysIdOps extends PeriodicOpMode {
         sysIdRoutine.dynamic(Direction.REVERSE).withName(sub.toString() + "dynamic reverse"));
   }
 
+  /**
+   * @param robot refs robot, sysid
+   */
   public SysIdOps(Robot robot) {
     this.robot = robot;
-    this.sysIdRoutine = null;
+    this.sysIdRoutine = sysIdRoutine;
   }
 
   public void periodic() {
