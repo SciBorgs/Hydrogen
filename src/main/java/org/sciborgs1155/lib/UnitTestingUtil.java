@@ -11,6 +11,8 @@ import org.wpilib.simulation.DriverStationSim;
 import org.wpilib.simulation.SimHooks;
 import org.wpilib.telemetry.MockTelemetryBackend;
 import org.wpilib.telemetry.TelemetryRegistry;
+import org.wpilib.tunable.MockTunableBackend;
+import org.wpilib.tunable.TunableRegistry;
 import org.wpilib.units.measure.Time;
 
 public final class UnitTestingUtil {
@@ -29,6 +31,7 @@ public final class UnitTestingUtil {
         System.err.println(path + ": " + message);
       }
     });
+    TunableRegistry.registerBackend("/", new MockTunableBackend());
     DriverStationSim.resetData();
     DriverStationSim.setEnabled(true);
     DriverStationSim.setRobotMode(RobotMode.UTILITY);

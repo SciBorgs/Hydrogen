@@ -93,15 +93,15 @@ public class Drive extends SubsystemBase implements AutoCloseable {
 
   // Max accelerations
   @NotLogged
-  private final TunableDouble maxAccel =
+  private static final TunableDouble TUNABLE_MAX_ACCEL =
       Tunables.addDouble("drive/max/max accel", MAX_ACCEL.in(MetersPerSecondPerSecond));
 
   @NotLogged
-  private final TunableDouble maxTiltAccel =
+  private static final TunableDouble TUNABLE_MAX_TILT_ACCEL =
       Tunables.addDouble("drive/max/max tilt accel", MAX_TILT_ACCEL.in(MetersPerSecondPerSecond));
 
   @NotLogged
-  private final TunableDouble maxSkidAccel =
+  private static final TunableDouble TUNABLE_MAX_SKID_ACCEL =
       Tunables.addDouble("drive/max/max skid accel", MAX_SKID_ACCEL.in(MetersPerSecondPerSecond));
 
   // Odometry and pose estimation
@@ -677,7 +677,7 @@ public class Drive extends SubsystemBase implements AutoCloseable {
     Vector<N2> currVel =
         VecBuilder.fill(fieldRelativeChassisVelocities().vx, fieldRelativeChassisVelocities().vy);
     double limit =
-        maxAccel.get()
+        TUNABLE_MAX_ACCEL.get()
             * PERIOD.in(Seconds)
             * (1 - Math.min(1, currVel.norm() / MAX_SPEED.in(MetersPerSecond)));
     log("/Robot/drive/accel limit", limit);
@@ -700,7 +700,9 @@ public class Drive extends SubsystemBase implements AutoCloseable {
   private Vector<N2> skidAccelerationLimit(Vector<N2> deltaV) {
     return deltaV.norm() == 0
         ? deltaV
-        : deltaV.unit().times(Math.min(deltaV.norm(), maxSkidAccel.get() * PERIOD.in(Seconds)));
+        : deltaV
+            .unit()
+            .times(Math.min(deltaV.norm(), TUNABLE_MAX_SKID_ACCEL.get() * PERIOD.in(Seconds)));
   }
 
   /**
