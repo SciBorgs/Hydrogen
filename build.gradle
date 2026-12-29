@@ -198,6 +198,27 @@ interface InjectedExecOps {
     ExecOperations getExecOps()
 }
 
+// Points Git at .githooks, so everyone who builds or runs the sim gets the pre-commit hook
+tasks.register("installGitHooks") {
+    def execOps = project.objects.newInstance(InjectedExecOps).execOps
+
+    doLast {
+        try {
+            execOps.exec {
+                commandLine "git", "config", "core.hooksPath", ".githooks"
+                ignoreExitValue = true
+            }
+        } catch (Exception e) {
+            // Never fail a build or deploy because of this
+            logger.warn("Could not install Git hooks: ${e.message}")
+        }
+    }
+}
+
+tasks.named("compileJava") {
+    dependsOn "installGitHooks"
+}
+
 tasks.register("fullPush") {
     group = "git"
     description = "Runs spotless, builds, commits, and safely pushes changes."
