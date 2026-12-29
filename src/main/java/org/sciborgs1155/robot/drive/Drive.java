@@ -131,8 +131,8 @@ public class Drive implements Mechanism, AutoCloseable {
   // Odometry and pose estimation
   private final SwerveDrivePoseEstimator odometry;
 
-  private ChassisVelocities desiredSpeeds = new ChassisVelocities();
-  private ChassisVelocities prevSpeeds = new ChassisVelocities();
+  private ChassisVelocities desiredVelocities = new ChassisVelocities();
+  private ChassisVelocities prevVelocities = new ChassisVelocities();
 
   // Faster Odometry
   private SwerveModulePosition[] lastPositions;
@@ -359,34 +359,26 @@ public class Drive implements Mechanism, AutoCloseable {
     if (TUNING) {
       Tunables.publish(
           "Robot/translation/quasistatic forward",
-          translationCharacterization
-              .quasistatic(Direction.FORWARD));
+          translationCharacterization.quasistatic(Direction.FORWARD));
       Tunables.publish(
           "Robot/translation/dynamic forward",
-          translationCharacterization
-              .dynamic(Direction.FORWARD));
+          translationCharacterization.dynamic(Direction.FORWARD));
       Tunables.publish(
           "Robot/translation/quasistatic backward",
           translationCharacterization.quasistatic(Direction.REVERSE));
       Tunables.publish(
           "Robot/translation/dynamic backward",
-          translationCharacterization
-              .dynamic(Direction.REVERSE));
+          translationCharacterization.dynamic(Direction.REVERSE));
       Tunables.publish(
           "Robot/rotation/quasistatic forward",
           rotationalCharacterization.quasistatic(Direction.FORWARD));
       Tunables.publish(
-          "Robot/rotation/dynamic forward",
-          rotationalCharacterization
-              .dynamic(Direction.FORWARD));
+          "Robot/rotation/dynamic forward", rotationalCharacterization.dynamic(Direction.FORWARD));
       Tunables.publish(
           "Robot/rotation/quasistatic backward",
-          rotationalCharacterization
-              .quasistatic(Direction.REVERSE));
+          rotationalCharacterization.quasistatic(Direction.REVERSE));
       Tunables.publish(
-          "Robot/rotation/dynamic backward",
-          rotationalCharacterization
-              .dynamic(Direction.REVERSE));
+          "Robot/rotation/dynamic backward", rotationalCharacterization.dynamic(Direction.REVERSE));
     }
   }
 
@@ -403,8 +395,8 @@ public class Drive implements Mechanism, AutoCloseable {
    */
   @Logged
   public Translation2d velocity() {
-    ChassisVelocities speeds = fieldRelativeChassisVelocities();
-    return new Translation2d(speeds.vx, speeds.vy);
+    ChassisVelocities velocities = fieldRelativeChassisVelocities();
+    return new Translation2d(velocities.vx, velocities.vy);
   }
 
   /**
@@ -672,16 +664,16 @@ public class Drive implements Mechanism, AutoCloseable {
   }
 
   /**
-   * Sets the states of each swerve module using target speeds that the drivetrain will work to
+   * Sets the states of each swerve module using target velocities that the drivetrain will work to
    * reach with applied acceleration limits to ensure smooth and safe operation.
    *
-   * @param desired The robot relative speeds the drivetrain will run at.
-   * @param mode The control loop used to achieve those speeds.
+   * @param desired The robot relative velocities the drivetrain will run at.
+   * @param mode The control loop used to achieve those velocities.
    */
   public void setChassisVelocities(ChassisVelocities desired, ControlMode mode) {
-    desiredSpeeds = desired;
-    ChassisVelocities speeds = prevSpeeds;
-    Vector<N2> currentVelocity = VecBuilder.fill(speeds.vx, speeds.vy);
+    desiredVelocities = desired;
+    ChassisVelocities velocities = prevVelocities;
+    Vector<N2> currentVelocity = VecBuilder.fill(velocities.vx, velocities.vy);
 
     Vector<N2> deltaV = VecBuilder.fill(desired.vx, desired.vy).minus(currentVelocity);
 
@@ -691,23 +683,23 @@ public class Drive implements Mechanism, AutoCloseable {
 
     log("/Robot/drive/forward accel limit", skidAccelerationLimit(deltaV).norm());
 
-    ChassisVelocities newSpeeds =
+    ChassisVelocities newVelocities =
         new ChassisVelocities(limitedVelocity.get(0), limitedVelocity.get(1), desired.omega);
 
     log(
-        "/Robot/tuning/drive/changeInSpeeds",
-        newSpeeds.minus(
+        "/Robot/tuning/drive/changeInVelocities",
+        newVelocities.minus(
             new ChassisVelocities(currentVelocity.get(0), currentVelocity.get(1), desired.omega)),
         ChassisVelocities.struct);
 
-    SwerveModuleVelocity[] states = kinematics.toSwerveModuleVelocities(newSpeeds);
+    SwerveModuleVelocity[] states = kinematics.toSwerveModuleVelocities(newVelocities);
     states = SwerveDriveKinematics.desaturateWheelVelocities(states, MAX_SPEED.in(MetersPerSecond));
     setModuleStates(
         kinematics.toSwerveModuleVelocities(
             kinematics.toChassisVelocities(states).discretize(PERIOD.in(Seconds))),
         mode);
 
-    prevSpeeds = newSpeeds;
+    prevVelocities = newVelocities;
   }
 
   /**
@@ -907,16 +899,16 @@ public class Drive implements Mechanism, AutoCloseable {
   }
 
   @Logged
-  public ChassisVelocities desiredSpeeds() {
-    return desiredSpeeds;
+  public ChassisVelocities desiredVelocities() {
+    return desiredVelocities;
   }
 
-  /** Returns the robot-relative chassis speeds. */
+  /** Returns the robot-relative chassis velocities. */
   public ChassisVelocities robotRelativeChassisVelocities() {
     return kinematics.toChassisVelocities(moduleStates());
   }
 
-  /** Returns the field-relative chassis speeds. */
+  /** Returns the field-relative chassis velocities. */
   public ChassisVelocities fieldRelativeChassisVelocities() {
     return robotRelativeChassisVelocities().toFieldRelative(heading());
   }

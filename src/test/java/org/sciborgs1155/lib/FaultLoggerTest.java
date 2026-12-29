@@ -2,7 +2,6 @@ package org.sciborgs1155.lib;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.sciborgs1155.lib.UnitTestingUtil.setupTests;
-import static org.sciborgs1155.robot.Constants.DRIVE_BUS;
 import static org.sciborgs1155.robot.Constants.DRIVE_CANPORT;
 
 import com.ctre.phoenix6.hardware.TalonFX;
@@ -91,7 +90,7 @@ final class FaultLoggerTest {
 
   @Test
   void registerTalon() {
-    TalonFX talon = new TalonFX(10, DRIVE_BUS);
+    TalonFX talon = TalonFX.none();
     FaultLogger.register(talon);
     talon.close();
   }

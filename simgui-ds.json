@@ -3,13 +3,19 @@
   "Keyboard 0 Settings": {"window": {"visible": true}},
   "System Joysticks": {"window": {"visible": false}},
   "keyboardJoysticks": [{
-    "axisConfig": [{}, {}, {
-      "decayRate": 0,
-      "keyRate": 0.01
+    "axisConfig": [{
+      "decKey": 564,
+      "incKey": 568
+    }, {
+      "decKey": 546,
+      "incKey": 549
+    }, {
+      "decKey": 555,
+      "incKey": 557
     }],
     "axisCount": 6,
     "buttonCount": 4,
-    "buttonKeys": [-1, -1, -1, -1],
+    "buttonKeys": [571, 569, 548, 567],
     "povConfig": [{
       "key0": 328,
       "key135": 323,

@@ -3,7 +3,6 @@ package org.sciborgs1155.robot.led;
 import static org.sciborgs1155.robot.Ports.LEDs.LED_PORT;
 import static org.sciborgs1155.robot.led.LEDConstants.LED_LENGTH;
 import static org.sciborgs1155.robot.led.LEDConstants.LED_SPACING;
-import static org.wpilib.telemetry.Telemetry.log;
 import static org.wpilib.units.Units.MetersPerSecond;
 import static org.wpilib.units.Units.Seconds;
 
