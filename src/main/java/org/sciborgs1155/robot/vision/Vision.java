@@ -67,7 +67,7 @@ public class Vision {
   }
 
   /**
-   * Creates a new Vision subsystem with the specified camera configurations.
+   * Creates a new Vision mechanism with the specified camera configurations.
    *
    * @param configs The camera configurations to use.
    */

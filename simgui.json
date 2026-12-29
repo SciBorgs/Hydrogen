@@ -56,6 +56,18 @@
       "\/Telemetry\/Robot\/drive\/translationController\/controller": "PIDController",
       "\/Telemetry\/Robot\/systemsCheck": "Command",
       "\/Telemetry\/VisionSystemSim-main\/Sim Field": "Field2d",
+      "\/Tunables\/Auto Chooser": "Selectable",
+      "\/Tunables\/Robot\/rotation\/dynamic backward": "Command",
+      "\/Tunables\/Robot\/rotation\/dynamic forward": "Command",
+      "\/Tunables\/Robot\/rotation\/quasistatic backward": "Command",
+      "\/Tunables\/Robot\/rotation\/quasistatic forward": "Command",
+      "\/Tunables\/Robot\/translation\/dynamic backward": "Command",
+      "\/Tunables\/Robot\/translation\/dynamic forward": "Command",
+      "\/Tunables\/Robot\/translation\/quasistatic backward": "Command",
+      "\/Tunables\/Robot\/translation\/quasistatic forward": "Command",
+      "\/Tunables\/drive\/rotation": "PIDController",
+      "\/Tunables\/drive\/translation": "ProfiledPIDController",
+      "\/Tunables\/drive\/translation\/controller": "PIDController",
       "Robot\/autos": "String Chooser",
       "Robot\/drive\/rotationController": "PIDController",
       "Robot\/drive\/translationController": "ProfiledPIDController"
@@ -165,6 +177,30 @@
       },
       "Telemetry": {
         "Drive Field": {"open": true},
+        "Robot": {
+          "drive": {
+            "open": true,
+            "rotationController": {"open": true}
+          },
+          "open": true,
+          "systemsCheck": {"open": true}
+        },
+        "open": true
+      },
+      "Tracer": {"open": true},
+      "Tunables": {
+        "Robot": {
+          "rotation": {"open": true},
+          "translation": {"open": true}
+        },
+        "drive": {
+          "open": true,
+          "rotation": {"open": true},
+          "translation": {
+            "controller": {"open": true},
+            "open": true
+          }
+        },
         "open": true
       }
     }
