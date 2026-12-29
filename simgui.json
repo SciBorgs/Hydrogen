@@ -55,51 +55,28 @@
       "\/Telemetry\/Robot\/drive\/translationController": "ProfiledPIDController",
       "\/Telemetry\/Robot\/drive\/translationController\/controller": "PIDController",
       "\/Telemetry\/Robot\/systemsCheck": "Command",
-<<<<<<< HEAD
-=======
       "\/Telemetry\/VisionSystemSim-main\/Sim Field": "Field2d",
->>>>>>> 2027_beta
       "Robot\/autos": "String Chooser",
       "Robot\/drive\/rotationController": "PIDController",
       "Robot\/drive\/translationController": "ProfiledPIDController"
     },
     "windows": {
       "\/Robot\/drive\/field2d": {
-<<<<<<< HEAD
-        "bottom": 1914,
-        "height": 8.069276,
-        "left": 245,
-=======
         "bottom": 1917,
         "builtin": "2026 FRC Rebuilt Welded",
         "height": 8.069,
         "left": 254,
->>>>>>> 2027_beta
         "module- FL": {"style": "Line"},
         "module- RR": {"style": "Line"},
         "module-FR": {"style": "Line"},
         "module-RL": {"style": "Line"},
-<<<<<<< HEAD
-        "right": 3942,
-        "top": 118,
-        "width": 16.541193,
-=======
         "right": 3951,
         "top": 121,
         "width": 16.541,
->>>>>>> 2027_beta
         "window": {"visible": true}
       },
       "\/SmartDashboard\/Auto Chooser": {"window": {"visible": true}},
       "\/SmartDashboard\/Drive Field": {
-<<<<<<< HEAD
-        "bottom": 1914,
-        "height": 8.069276,
-        "left": 245,
-        "right": 3942,
-        "top": 118,
-        "width": 16.541193,
-=======
         "bottom": 1917,
         "builtin": "2026 FRC Rebuilt Welded",
         "height": 8.069,
@@ -127,7 +104,6 @@
         "right": 3951,
         "top": 121,
         "width": 16.541,
->>>>>>> 2027_beta
         "window": {"visible": true}
       }
     }

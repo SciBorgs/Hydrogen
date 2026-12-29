@@ -41,7 +41,7 @@ public final class UnitTestingUtil {
   }
 
   /**
-   * Resets CommandScheduler and closes all mechanisms. Please call in an @AfterEach method!
+   * Closes all mechanisms. Please call in an @AfterEach method!
    *
    * @param mechanisms All mechanisms that need to be closed
    */
@@ -52,9 +52,9 @@ public final class UnitTestingUtil {
   }
 
   /**
-   * Runs CommandScheduler and updates timer repeatedly to fast forward mechanisms and run commands.
+   * Runs Scheduler and updates timer repeatedly to fast forward mechanisms and run commands.
    *
-   * @param ticks The number of times CommandScheduler is run
+   * @param ticks The number of times Scheduler is run
    */
   public static void fastForward(Scheduler scheduler, int ticks) {
     for (int i = 0; i < ticks; i++) {
@@ -64,7 +64,7 @@ public final class UnitTestingUtil {
   }
 
   /**
-   * Fasts forward in time by running CommandScheduler and updating timer.
+   * Fasts forward in time by running Scheduler and updating timer.
    *
    * @param time
    */
@@ -72,10 +72,7 @@ public final class UnitTestingUtil {
     fastForward(scheduler, (int) (time.in(Seconds) / TICK_RATE.in(Seconds)));
   }
 
-  /**
-   * Runs CommandScheduler and updates timer to fast forward mechanisms by 4 seconds and run
-   * commands.
-   */
+  /** Runs Scheduler and updates timer to fast forward mechanisms by 4 seconds and run commands. */
   public static void fastForward(Scheduler scheduler) {
     fastForward(scheduler, Seconds.of(4));
   }

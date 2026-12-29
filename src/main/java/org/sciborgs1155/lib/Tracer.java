@@ -23,7 +23,6 @@ import org.wpilib.system.Timer;
  * <pre><code>
  *
  * public void robotPeriodic() {
- *   Tracer.trace("CommandScheduler", CommandScheduler.getInstance()::run); // CommandScheduler is already traced
  *   Tracer.trace("MyVendorDep", MyVendorDep::updateAll);
  * }
  * </code></pre>
@@ -315,8 +314,8 @@ public final class Tracer {
 
   /**
    * Traces a function, should be used in place of {@link #startTrace(String)} and {@link
-   * #endTrace()} for functions called by user code like {@code CommandScheduler.run()} and other
-   * expensive functions.
+   * #endTrace()} for functions called by user code like {@code scheduler.run()} and other expensive
+   * functions.
    *
    * @param name the name of the trace, should be unique to the function.
    * @param runnable the function to trace.

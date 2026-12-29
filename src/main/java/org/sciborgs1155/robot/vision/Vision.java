@@ -83,7 +83,7 @@ public class Vision {
     for (int i = 0; i < configs.length; i++) {
       PhotonCamera camera = new PhotonCamera(configs[i].name());
       // TODO: wait for later photon vendordeps to come out
-      PhotonPoseEstimator estimator = null;
+      PhotonPoseEstimator estimator = new PhotonPoseEstimator(TAG_LAYOUT, configs[i].robotToCam());
 
       cameras[i] = camera;
       estimators[i] = estimator;
@@ -96,7 +96,7 @@ public class Vision {
 
     if (Robot.isSimulation()) {
       visionSim = new VisionSystemSim("main");
-      // visionSim.addAprilTags(TAG_LAYOUT);
+      visionSim.addAprilTags(TAG_LAYOUT);
 
       for (int i = 0; i < cameras.length; i++) {
         var prop = new SimCameraProperties();
