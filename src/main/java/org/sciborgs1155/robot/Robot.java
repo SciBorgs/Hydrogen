@@ -186,7 +186,7 @@ public class Robot extends CommandRobot {
 
     utility().whileTrue(systemsCheck());
 
-    driver.b().whileTrue(drive.zeroHeading());
+    driver.dpadUp().whileTrue(drive.zeroHeading());
     driver
         .leftBumper()
         .or(driver.rightBumper())

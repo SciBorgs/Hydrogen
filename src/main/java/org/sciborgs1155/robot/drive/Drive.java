@@ -30,7 +30,6 @@ import org.sciborgs1155.lib.FaultLogger;
 import org.sciborgs1155.lib.FaultLogger.FaultType;
 import org.sciborgs1155.lib.InputStream;
 import org.sciborgs1155.lib.Tracer;
-import org.sciborgs1155.lib.Tuning;
 import org.sciborgs1155.robot.FieldConstants;
 import org.sciborgs1155.robot.Robot;
 import org.sciborgs1155.robot.drive.DriveConstants.Assisted;
@@ -68,9 +67,9 @@ import org.wpilib.math.numbers.N3;
 import org.wpilib.math.trajectory.TrapezoidProfile;
 import org.wpilib.math.util.MathUtil;
 import org.wpilib.math.util.UnitConversions;
-import org.wpilib.networktables.DoubleEntry;
 import org.wpilib.smartdashboard.Field2d;
 import org.wpilib.smartdashboard.FieldObject2d;
+import org.wpilib.tunable.TunableDouble;
 import org.wpilib.tunable.Tunables;
 import org.wpilib.units.measure.Angle;
 import org.wpilib.units.measure.Distance;
@@ -92,40 +91,18 @@ public class Drive extends SubsystemBase implements AutoCloseable {
 
   public final SwerveDriveKinematics kinematics = new SwerveDriveKinematics(MODULE_OFFSET);
 
-  // Translation PID Tuning
+  // Max accelerations
   @NotLogged
-  private final DoubleEntry translationP =
-      Tuning.entry("Robot/tuning/drive/translation p", Translation.P);
+  private static final TunableDouble TUNABLE_MAX_ACCEL =
+      Tunables.addDouble("drive/max/max accel", MAX_ACCEL.in(MetersPerSecondPerSecond));
 
   @NotLogged
-  private final DoubleEntry translationI =
-      Tuning.entry("Robot/tuning/drive/translation i", Translation.I);
+  private static final TunableDouble TUNABLE_MAX_TILT_ACCEL =
+      Tunables.addDouble("drive/max/max tilt accel", MAX_TILT_ACCEL.in(MetersPerSecondPerSecond));
 
   @NotLogged
-  private final DoubleEntry translationD =
-      Tuning.entry("Robot/tuning/drive/translation d", Translation.D);
-
-  // Rotation PID Tuning
-  @NotLogged
-  private final DoubleEntry rotationP = Tuning.entry("Robot/tuning/drive/rotation p", Rotation.P);
-
-  @NotLogged
-  private final DoubleEntry rotationI = Tuning.entry("Robot/tuning/drive/rotation i", Rotation.I);
-
-  @NotLogged
-  private final DoubleEntry rotationD = Tuning.entry("Robot/tuning/drive/rotation d", Rotation.D);
-
-  // Max acceleration and skid
-  @NotLogged
-  private final DoubleEntry maxAccel =
-      Tuning.entry("Robot/tuning/drive/Max Accel", MAX_ACCEL.in(MetersPerSecondPerSecond));
-
-  @NotLogged private final DoubleEntry maxSkidAccel;
-
-  @NotLogged
-  private final DoubleEntry maxTiltAccel =
-      Tuning.entry(
-          "Robot/tuning/drive/Max Tilt Accel", MAX_TILT_ACCEL.in(MetersPerSecondPerSecond));
+  private static final TunableDouble TUNABLE_MAX_SKID_ACCEL =
+      Tunables.addDouble("drive/max/max skid accel", MAX_SKID_ACCEL.in(MetersPerSecondPerSecond));
 
   // Odometry and pose estimation
   private final SwerveDrivePoseEstimator odometry;
@@ -146,18 +123,18 @@ public class Drive extends SubsystemBase implements AutoCloseable {
   private final SysIdRoutine rotationalCharacterization;
 
   // Movement automation
-  @Logged
+  @NotLogged
   private final ProfiledPIDController translationController =
       new ProfiledPIDController(
-          translationP.get(),
-          translationI.get(),
-          translationD.get(),
+          Translation.P,
+          Translation.I,
+          Translation.D,
           new TrapezoidProfile.Constraints(
               MAX_SPEED.in(MetersPerSecond), MAX_ACCEL.in(MetersPerSecondPerSecond)));
 
-  @Logged
+  @NotLogged
   private final PIDController rotationController =
-      new PIDController(rotationP.get(), rotationI.get(), rotationD.get());
+      new PIDController(Rotation.P, Rotation.I, Rotation.D);
 
   /**
    * A factory to create a new swerve drive based on the type of module used / real or simulation.
@@ -274,11 +251,6 @@ public class Drive extends SubsystemBase implements AutoCloseable {
     this.rearLeft = rearLeft;
     this.rearRight = rearRight;
 
-    // Max skid accleration
-    this.maxSkidAccel =
-        Tuning.entry(
-            "Robot/tuning/drive/Max Skid Accel", MAX_SKID_ACCEL.in(MetersPerSecondPerSecond));
-
     // Module lists
     modules = List.of(this.frontLeft, this.frontRight, this.rearLeft, this.rearRight);
     modules2d = new FieldObject2d[modules.size()];
@@ -377,6 +349,8 @@ public class Drive extends SubsystemBase implements AutoCloseable {
           rotationalCharacterization
               .dynamic(Direction.REVERSE)
               .withName("rotation dynamic backward"));
+      Tunables.publish("drive/translation", translationController);
+      Tunables.publish("drive/rotation", rotationController);
     }
   }
 
@@ -676,7 +650,7 @@ public class Drive extends SubsystemBase implements AutoCloseable {
         new ChassisVelocities(limitedVelocity.get(0), limitedVelocity.get(1), desired.omega);
 
     log(
-        "/Robot/tuning/drive/changeInVelocities",
+        "/Robot/drive/changeInVelocities",
         newVelocities.minus(
             new ChassisVelocities(currentVelocity.get(0), currentVelocity.get(1), desired.omega)),
         ChassisVelocities.struct);
@@ -703,7 +677,7 @@ public class Drive extends SubsystemBase implements AutoCloseable {
     Vector<N2> currVel =
         VecBuilder.fill(fieldRelativeChassisVelocities().vx, fieldRelativeChassisVelocities().vy);
     double limit =
-        maxAccel.get()
+        TUNABLE_MAX_ACCEL.get()
             * PERIOD.in(Seconds)
             * (1 - Math.min(1, currVel.norm() / MAX_SPEED.in(MetersPerSecond)));
     log("/Robot/drive/accel limit", limit);
@@ -726,7 +700,9 @@ public class Drive extends SubsystemBase implements AutoCloseable {
   private Vector<N2> skidAccelerationLimit(Vector<N2> deltaV) {
     return deltaV.norm() == 0
         ? deltaV
-        : deltaV.unit().times(Math.min(deltaV.norm(), maxSkidAccel.get() * PERIOD.in(Seconds)));
+        : deltaV
+            .unit()
+            .times(Math.min(deltaV.norm(), TUNABLE_MAX_SKID_ACCEL.get() * PERIOD.in(Seconds)));
   }
 
   /**
@@ -1008,8 +984,8 @@ public class Drive extends SubsystemBase implements AutoCloseable {
     }
 
     if (TUNING) {
-      translationController.setPID(translationP.get(), translationI.get(), translationD.get());
-      rotationController.setPID(rotationP.get(), rotationI.get(), rotationD.get());
+      translationController.updateTunable();
+      rotationController.updateTunable();
     }
 
     log(
