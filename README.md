@@ -34,3 +34,5 @@ This project currently contains drive, vision, autos, pathing, and LEDs. You are
 - Pathing
     - [PathPlannerLib](https://pathplanner.dev/home.html)
     - [ChoreoLib](https://github.com/SleipnirGroup/Choreo/tree/main/choreolib)
+
+<!-- Test change to check PR attribution. Safe to discard. -->
