@@ -1,9 +1,9 @@
 package org.sciborgs1155.robot.drive;
 
 import static org.sciborgs1155.lib.FaultLogger.*;
-import static org.sciborgs1155.lib.LoggingUtils.log;
 import static org.sciborgs1155.robot.Constants.DRIVE_CANPORT;
 import static org.sciborgs1155.robot.drive.DriveConstants.ModuleConstants.COUPLING_RATIO;
+import static org.wpilib.telemetry.Telemetry.log;
 import static org.wpilib.units.Units.*;
 
 import com.revrobotics.PersistMode;
