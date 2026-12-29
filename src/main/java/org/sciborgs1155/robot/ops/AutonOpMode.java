@@ -10,11 +10,13 @@ import java.util.function.Consumer;
 import org.sciborgs1155.robot.Robot;
 import org.wpilib.command3.Command;
 import org.wpilib.command3.Scheduler;
+import org.wpilib.opmode.Autonomous;
 import org.wpilib.opmode.OpMode;
 import org.wpilib.tunable.Selectable;
 import org.wpilib.tunable.Tunables;
 import org.wpilib.util.Alert;
 
+@Autonomous 
 public class AutonOpMode implements OpMode {
 
   protected static final Selectable<AutoRoutine> CHOOSER = new Selectable<>();
