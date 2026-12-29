@@ -245,19 +245,18 @@ public class TalonModule implements ModuleIO {
   @Override
   public void updateSetpoint(SwerveModuleVelocity setpoint, ControlMode mode) {
     Rotation2d rotation = rotation();
-    // Optimize the reference state to avoid spinning further than 90 degrees
-    SwerveModuleVelocity targetSetpoint = setpoint.optimize(rotation);
+    // Optimize the reference state to avoid spinning further than 90 degrees,
     // Scale setpoint by cos of turning error to reduce tread wear
-    targetSetpoint = targetSetpoint.cosineScale(rotation);
+    SwerveModuleVelocity refined = setpoint.optimize(rotation).cosineScale(rotation);
 
     if (mode == ControlMode.OPEN_LOOP_VELOCITY) {
-      setDriveVoltage(driveFF.calculate(targetSetpoint.velocity));
+      setDriveVoltage(driveFF.calculate(refined.velocity));
     } else {
-      setDriveSetpoint(targetSetpoint.velocity);
+      setDriveSetpoint(refined.velocity);
     }
 
-    setTurnSetpoint(targetSetpoint.angle);
-    this.setpoint = targetSetpoint;
+    setTurnSetpoint(refined.angle);
+    this.setpoint = refined;
   }
 
   @Override

@@ -14,6 +14,7 @@ import org.sciborgs1155.lib.FaultLogger.FaultType;
 import org.wpilib.networktables.NetworkTable;
 import org.wpilib.networktables.NetworkTableInstance;
 
+// TODO: this class vomits print statements think of an alternative way to test FaultLogger
 final class FaultLoggerTest {
 
   @BeforeAll

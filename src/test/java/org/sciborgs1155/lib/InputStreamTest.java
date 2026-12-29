@@ -5,6 +5,7 @@ import static org.sciborgs1155.lib.InputStream.*;
 import static org.wpilib.units.Units.Seconds;
 
 import org.junit.jupiter.api.Test;
+import org.wpilib.command3.Scheduler;
 import org.wpilib.math.util.MathSharedStore;
 
 class InputStreamTest {
@@ -74,7 +75,7 @@ class InputStreamTest {
     InputStream stream = of(() -> MathSharedStore.getTimestamp() * 2);
     InputStream limited = stream.rateLimit(1);
     double initial = limited.get();
-    UnitTestingUtil.fastForward(Seconds.of(15));
+    UnitTestingUtil.fastForward(Scheduler.createIndependentScheduler(), Seconds.of(15));
     assertEquals(30, stream.get() - initial, 0.2);
     assertEquals(15, limited.get() - initial, 0.2);
   }

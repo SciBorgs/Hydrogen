@@ -59,7 +59,7 @@ public final class Constants {
     return Rotation2d.fromRotations(alliance() == Alliance.RED ? 0 : 0.5);
   }
 
-  /** Defines the various types the robot can be. Useful for only using select subsystems. */
+  /** Defines the various types the robot can be. Useful for only using select mechanisms. */
   public enum RobotType {
     FULL,
     CHASSIS,
