@@ -18,7 +18,7 @@ import org.wpilib.math.util.UnitConversions;
 import org.wpilib.units.measure.Distance;
 
 public final class FieldConstants {
-  // Origin at corner of blue alliance side of field
+  // Origin at center of field, +X towards the blue alliance
 
   // AprilTag related constants
   public static final Field FIELD_LAYOUT = Field.loadField(Fields.DEFAULT_FIELD);
@@ -34,10 +34,8 @@ public final class FieldConstants {
 
   /** Returns whether the provided position is within the boundaries of the field. */
   public static boolean inField(Pose3d pose) {
-    return pose.getX() > 0
-        && pose.getX() < LENGTH.in(Meters)
-        && pose.getY() > 0
-        && pose.getY() < WIDTH.in(Meters);
+    return Math.abs(pose.getX()) <= LENGTH.in(Meters) / 2.0
+        && Math.abs(pose.getY()) <= WIDTH.in(Meters) / 2.0;
   }
 
   /**
@@ -64,11 +62,7 @@ public final class FieldConstants {
     return alliance() == Alliance.BLUE
         ? pose
         : new Pose2d(
-            pose.getTranslation()
-                .rotateAround(
-                    new Translation2d(LENGTH.in(Meters) / 2.0, WIDTH.in(Meters) / 2.0),
-                    Rotation2d.k180deg),
-            pose.getRotation().plus(Rotation2d.k180deg));
+            pose.getTranslation().unaryMinus(), pose.getRotation().plus(Rotation2d.k180deg));
   }
 
   /**
@@ -79,12 +73,12 @@ public final class FieldConstants {
    * @return A reflected distance, only if the alliance is red.
    */
   private static Distance reflectDistance(Distance blueDist) {
-    return alliance() == Alliance.BLUE ? blueDist : WIDTH.minus(blueDist);
+    return alliance() == Alliance.BLUE ? blueDist : blueDist.unaryMinus();
   }
 
   /** Determines which alliance the robot is on based on its pose */
   public static Alliance allianceFromPose(Pose2d pose) {
-    return pose.getX() > LENGTH.in(Meters) / 2.0 ? Alliance.RED : Alliance.BLUE;
+    return pose.getX() < 0 ? Alliance.RED : Alliance.BLUE;
   }
 
   /**

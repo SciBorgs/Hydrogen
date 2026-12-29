@@ -1,8 +1,8 @@
 package org.sciborgs1155.robot.vision;
 
-import static org.sciborgs1155.lib.LoggingUtils.*;
 import static org.sciborgs1155.robot.Constants.FIELD;
 import static org.sciborgs1155.robot.vision.VisionConstants.*;
+import static org.wpilib.telemetry.Telemetry.log;
 
 import java.util.ArrayList;
 import java.util.Arrays;

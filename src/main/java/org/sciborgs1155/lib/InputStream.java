@@ -5,8 +5,7 @@ import java.util.function.DoubleUnaryOperator;
 import org.wpilib.math.filter.LinearFilter;
 import org.wpilib.math.filter.SlewRateLimiter;
 import org.wpilib.math.util.MathUtil;
-import org.wpilib.networktables.DoublePublisher;
-import org.wpilib.networktables.NetworkTableInstance;
+import org.wpilib.telemetry.Telemetry;
 
 /**
  * A functional interface to aid in modifying double suppliers, such as from a joystick.
@@ -187,10 +186,9 @@ public interface InputStream extends DoubleSupplier {
    * @return A stream with the same output as this one.
    */
   default InputStream log(String key) {
-    DoublePublisher pub = NetworkTableInstance.getDefault().getDoubleTopic(key).publish();
     return () -> {
       double val = this.get();
-      pub.set(val);
+      Telemetry.log(key, val);
       return val;
     };
   }

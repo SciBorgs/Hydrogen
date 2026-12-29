@@ -79,7 +79,7 @@ wpi.java.runSimWithDebugJni = false
 def includeDesktopSupport = true
 
 repositories {
-    maven { url 'https://jitpack.io' }
+    maven { url = 'https://jitpack.io' }
 }
 
 // Defining my dependencies. In this case, WPILib (+ friends), and vendor libraries.
@@ -192,12 +192,41 @@ spotless {
     }
 }
 
+// Gradle 9 removed project.exec, so tasks need an injected ExecOperations
+interface InjectedExecOps {
+    @javax.inject.Inject
+    ExecOperations getExecOps()
+}
+
+// Points Git at .githooks, so everyone who builds or runs the sim gets the pre-commit hook
+tasks.register("installGitHooks") {
+    def execOps = project.objects.newInstance(InjectedExecOps).execOps
+
+    doLast {
+        try {
+            execOps.exec {
+                commandLine "git", "config", "core.hooksPath", ".githooks"
+                ignoreExitValue = true
+            }
+        } catch (Exception e) {
+            // Never fail a build or deploy because of this
+            logger.warn("Could not install Git hooks: ${e.message}")
+        }
+    }
+}
+
+tasks.named("compileJava") {
+    dependsOn "installGitHooks"
+}
+
 tasks.register("fullPush") {
     group = "git"
     description = "Runs spotless, builds, commits, and safely pushes changes."
 
     // Run formatting and build before pushing
     dependsOn("spotlessApply", "build")
+
+    def execOps = project.objects.newInstance(InjectedExecOps).execOps
 
     doLast {
         if (!project.hasProperty("m")) {
@@ -207,18 +236,18 @@ tasks.register("fullPush") {
         def commitMessage = project.getProperty("m").trim()
 
         // Fetch latest changes first
-        exec {
+        execOps.exec {
             commandLine "git", "fetch"
             ignoreExitValue = true
         }
 
         // Stage all changes
-        exec {
+        execOps.exec {
             commandLine "git", "add", "-A"
         }
 
         // Check if there’s anything to commit
-        def diffCheck = exec {
+        def diffCheck = execOps.exec {
             commandLine "git", "diff", "--cached", "--quiet"
             ignoreExitValue = true
         }
@@ -226,27 +255,27 @@ tasks.register("fullPush") {
         if (diffCheck.exitValue == 0) {
             println "\nNo changes to commit."
         } else {
-            exec {
+            execOps.exec {
                 commandLine "git", "commit", "-m", commitMessage
             }
         }
 
         // Collect hashes to check sync status
         def local = new ByteArrayOutputStream()
-        exec {
+        execOps.exec {
             commandLine "git", "rev-parse", "@"
             standardOutput = local
         }
 
         def remote = new ByteArrayOutputStream()
-        exec {
+        execOps.exec {
             commandLine "git", "rev-parse", "@{u}"
             standardOutput = remote
             ignoreExitValue = true
         }
 
         def base = new ByteArrayOutputStream()
-        exec {
+        execOps.exec {
             commandLine "git", "merge-base", "@", "@{u}"
             standardOutput = base
             ignoreExitValue = true
@@ -269,13 +298,13 @@ tasks.register("fullPush") {
         }
 
         // Push safely
-        def pushResult = exec {
+        def pushResult = execOps.exec {
             commandLine "git", "push"
             ignoreExitValue = true
         }
         if (pushResult.exitValue != 0) {
             println "\033[1;91m Push failed — rolling back commit.\033[0m"
-            exec {
+            execOps.exec {
                 commandLine "git", "reset", "--soft", "HEAD~1"
             }
             println "\033[1;93m Commit undone (changes preserved). Fix the issue and re-run fullPush.\033[0m"
