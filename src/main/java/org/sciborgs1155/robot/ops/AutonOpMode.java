@@ -16,7 +16,7 @@ import org.wpilib.tunable.Selectable;
 import org.wpilib.tunable.Tunables;
 import org.wpilib.util.Alert;
 
-@Autonomous 
+@Autonomous
 public class AutonOpMode implements OpMode {
 
   protected static final Selectable<AutoRoutine> CHOOSER = new Selectable<>();
