@@ -123,7 +123,7 @@ public class Drive extends SubsystemBase implements AutoCloseable {
   private final SysIdRoutine rotationalCharacterization;
 
   // Movement automation
-  @Logged
+  @NotLogged
   private final ProfiledPIDController translationController =
       new ProfiledPIDController(
           Translation.P,
@@ -132,7 +132,7 @@ public class Drive extends SubsystemBase implements AutoCloseable {
           new TrapezoidProfile.Constraints(
               MAX_SPEED.in(MetersPerSecond), MAX_ACCEL.in(MetersPerSecondPerSecond)));
 
-  @Logged
+  @NotLogged
   private final PIDController rotationController =
       new PIDController(Rotation.P, Rotation.I, Rotation.D);
 
