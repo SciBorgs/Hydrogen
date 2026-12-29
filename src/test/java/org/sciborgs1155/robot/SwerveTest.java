@@ -114,7 +114,8 @@ class SwerveTest {
 
     scheduler.schedule(c);
 
-    fastForward(scheduler);
+    double deltaT = 4;
+    fastForward(scheduler, Seconds.of(deltaT));
 
     assertTrue(scheduler.isRunning(c));
     assertTrue(c.requirements().contains(drive));
@@ -123,8 +124,8 @@ class SwerveTest {
 
     Pose2d pose = drive.pose();
 
-    assertEquals(xVelocitySetpoint * 4, pose.getX(), DELTA * 4);
-    assertEquals(yVelocitySetpoint * 4, pose.getY(), DELTA * 4);
+    assertEquals(xVelocitySetpoint * deltaT, pose.getX(), DELTA * 4);
+    assertEquals(yVelocitySetpoint * deltaT, pose.getY(), DELTA * 4);
   }
 
   @Disabled

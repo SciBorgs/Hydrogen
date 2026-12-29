@@ -351,7 +351,7 @@ public class Drive implements Mechanism, AutoCloseable {
           rotationalCharacterization.quasistatic(Direction.REVERSE));
       Tunables.publish(
           "Robot/rotation/dynamic backward", rotationalCharacterization.dynamic(Direction.REVERSE));
-          
+
       Tunables.publish("drive/translation", translationController);
       Tunables.publish("drive/rotation", rotationController);
     }

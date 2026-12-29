@@ -54,7 +54,7 @@ public class Robot extends OpModeRobot {
 
   private final PowerDistribution pdh = new PowerDistribution(PDH_CANPORT);
 
-  // mechanismS
+  // MECHANISMS
   private final Drive drive = Drive.create(scheduler);
   private final Vision vision = Vision.create();
 
@@ -118,6 +118,13 @@ public class Robot extends OpModeRobot {
                       .toArray(Pose3d[]::new),
                   Pose3d.struct),
           PERIOD.in(Seconds));
+
+      // Configure pose estimation updates every tick
+      addPeriodic(
+          () ->
+              drive.updateEstimates(
+                  vision.estimatedGlobalPoses(drive.gyroHeading(), disabled().getAsBoolean())),
+          PERIOD.in(Seconds));
     }
 
     RobotController.setBrownoutVoltages(6.0, 8.0); // TODO: magic numbers for now
@@ -128,6 +135,7 @@ public class Robot extends OpModeRobot {
       pdh.setSwitchableChannel(true);
     } else {
       DriverStationBackend.silenceJoystickConnectionAlert(true);
+      addPeriodic(() -> vision.simulationPeriodic(drive.pose()), PERIOD.in(Seconds));
     }
   }
 

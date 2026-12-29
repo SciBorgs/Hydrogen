@@ -48,14 +48,11 @@ public class LEDStrip implements Mechanism, AutoCloseable {
     inverted = invert;
     selfBuffer = new AddressableLEDBuffer(end - start + 1);
     setDefaultCommand(
-        run(
-                co -> {
-                  while (true) {
-                    update(
-                        LEDPattern.rainbow(225, 225)
-                            .scrollAtAbsoluteVelocity(MetersPerSecond.of(0.5), LED_SPACING));
-                    co.yield();
-                  }
+        runRepeatedly(
+                () -> {
+                  update(
+                      LEDPattern.rainbow(225, 225)
+                          .scrollAtAbsoluteVelocity(MetersPerSecond.of(0.5), LED_SPACING));
                 })
             .named("Rainbow"));
   }
