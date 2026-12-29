@@ -1,12 +1,12 @@
 package org.sciborgs1155.robot.drive;
 
 import static java.lang.Math.atan;
-import static org.sciborgs1155.lib.LoggingUtils.log;
 import static org.sciborgs1155.robot.Constants.PERIOD;
 import static org.sciborgs1155.robot.Constants.TUNING;
 import static org.sciborgs1155.robot.Constants.allianceRotation;
 import static org.sciborgs1155.robot.Ports.Drive.*;
 import static org.sciborgs1155.robot.drive.DriveConstants.*;
+import static org.wpilib.telemetry.Telemetry.log;
 import static org.wpilib.units.Units.Meters;
 import static org.wpilib.units.Units.MetersPerSecond;
 import static org.wpilib.units.Units.MetersPerSecondPerSecond;
@@ -45,6 +45,7 @@ import org.wpilib.command3.Mechanism;
 import org.wpilib.command3.Scheduler;
 import org.wpilib.command3.Trigger;
 import org.wpilib.command3.sysid.SysIdRoutine;
+import org.wpilib.command3.sysid.SysIdRoutine.Direction;
 import org.wpilib.epilogue.Logged;
 import org.wpilib.epilogue.NotLogged;
 import org.wpilib.math.controller.PIDController;
@@ -70,7 +71,7 @@ import org.wpilib.math.util.UnitConversions;
 import org.wpilib.networktables.DoubleEntry;
 import org.wpilib.smartdashboard.Field2d;
 import org.wpilib.smartdashboard.FieldObject2d;
-import org.wpilib.telemetry.Telemetry;
+import org.wpilib.tunable.Tunables;
 import org.wpilib.units.measure.Angle;
 import org.wpilib.units.measure.Distance;
 
@@ -354,6 +355,39 @@ public class Drive implements Mechanism, AutoCloseable {
 
     OdometryThread.getInstance().start();
     scheduler.addPeriodic(this::periodic);
+
+    if (TUNING) {
+      Tunables.publish(
+          "Robot/translation/quasistatic forward",
+          translationCharacterization
+              .quasistatic(Direction.FORWARD));
+      Tunables.publish(
+          "Robot/translation/dynamic forward",
+          translationCharacterization
+              .dynamic(Direction.FORWARD));
+      Tunables.publish(
+          "Robot/translation/quasistatic backward",
+          translationCharacterization.quasistatic(Direction.REVERSE));
+      Tunables.publish(
+          "Robot/translation/dynamic backward",
+          translationCharacterization
+              .dynamic(Direction.REVERSE));
+      Tunables.publish(
+          "Robot/rotation/quasistatic forward",
+          rotationalCharacterization.quasistatic(Direction.FORWARD));
+      Tunables.publish(
+          "Robot/rotation/dynamic forward",
+          rotationalCharacterization
+              .dynamic(Direction.FORWARD));
+      Tunables.publish(
+          "Robot/rotation/quasistatic backward",
+          rotationalCharacterization
+              .quasistatic(Direction.REVERSE));
+      Tunables.publish(
+          "Robot/rotation/dynamic backward",
+          rotationalCharacterization
+              .dynamic(Direction.REVERSE));
+    }
   }
 
   /**
@@ -988,8 +1022,6 @@ public class Drive implements Mechanism, AutoCloseable {
 
     // update our simulated field poses
     field2d.setRobotPose(pose());
-
-    Telemetry.log("Drive Field", field2d);
 
     for (int i = 0; i < modules2d.length; i++) {
       var module = modules.get(i);
