@@ -22,7 +22,6 @@ import org.sciborgs1155.lib.FaultLogger;
 import org.sciborgs1155.lib.InputStream;
 import org.sciborgs1155.lib.Tracer;
 import org.sciborgs1155.robot.Ports.OI;
-// import org.sciborgs1155.robot.commands.Alignment;
 import org.sciborgs1155.robot.commands.Autos;
 import org.sciborgs1155.robot.drive.Drive;
 import org.sciborgs1155.robot.vision.Vision;
@@ -40,6 +39,7 @@ import org.wpilib.math.geometry.Pose3d;
 import org.wpilib.system.DataLogManager;
 import org.wpilib.system.RobotController;
 import org.wpilib.tunable.Selectable;
+import org.wpilib.tunable.Tunables;
 
 /**
  * This class is where the bulk of the robot should be declared. Since Command-based is a
@@ -93,7 +93,7 @@ public class Robot extends CommandRobot {
     Epilogue.bind(this);
 
     FaultLogger.register(pdh);
-    // Telemetry.log("Auto Chooser", autos);
+    Tunables.publish("Auto Chooser", autos);
 
     if (TUNING) {
       addPeriodic(
