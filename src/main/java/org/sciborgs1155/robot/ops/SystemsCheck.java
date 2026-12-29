@@ -2,7 +2,7 @@ package org.sciborgs1155.robot.ops;
 
 import org.sciborgs1155.robot.Ports.OI;
 import org.sciborgs1155.robot.Robot;
-import org.wpilib.command2.button.CommandXboxController;
+import org.wpilib.command3.button.CommandXboxController;
 import org.wpilib.opmode.PeriodicOpMode;
 import org.wpilib.opmode.Utility;
 
@@ -25,6 +25,7 @@ public class SystemsCheck extends PeriodicOpMode {
    * @param sub2 add the specific subsystems to do the checks on
    */
   public void periodic(SysIdIO sub1, SysIdIO sub2) {
-    driver.a().onTrue(sub1.check().andThen(sub2.check()));
+    driver.a().onTrue(sub1.check());
+    driver.b().onTrue(sub2.check());
   }
 }

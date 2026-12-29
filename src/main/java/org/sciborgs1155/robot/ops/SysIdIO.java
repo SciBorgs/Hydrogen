@@ -1,6 +1,6 @@
 package org.sciborgs1155.robot.ops;
 
-import org.wpilib.command2.Command;
+import org.wpilib.command3.Command;
 import org.wpilib.units.measure.Voltage;
 
 public interface SysIdIO extends AutoCloseable {

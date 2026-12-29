@@ -3,12 +3,12 @@ package org.sciborgs1155.robot.ops;
 import com.ctre.phoenix6.SignalLogger;
 import org.sciborgs1155.robot.Ports.OI;
 import org.sciborgs1155.robot.Robot;
-import org.wpilib.command2.Subsystem;
-import org.wpilib.command2.button.CommandXboxController;
-import org.wpilib.command2.sysid.SysIdRoutine;
-import org.wpilib.command2.sysid.SysIdRoutine.Config;
-import org.wpilib.command2.sysid.SysIdRoutine.Direction;
-import org.wpilib.command2.sysid.SysIdRoutine.Mechanism;
+import org.wpilib.command3.Mechanism;
+import org.wpilib.command3.button.CommandXboxController;
+import org.wpilib.command3.sysid.SysIdRoutine;
+import org.wpilib.command3.sysid.SysIdRoutine.Config;
+import org.wpilib.command3.sysid.SysIdRoutine.Direction;
+import org.wpilib.command3.sysid.SysIdRoutine.SysIdMechanism;
 import org.wpilib.opmode.PeriodicOpMode;
 import org.wpilib.opmode.Utility;
 import org.wpilib.telemetry.Telemetry;
@@ -44,7 +44,7 @@ public class SysIdOps extends PeriodicOpMode {
       Time timeout,
       String state,
       SysIdIO sub,
-      Subsystem subsystem) {
+      Mechanism subsystem) {
     sysIdRoutine =
         new SysIdRoutine(
             new Config(
@@ -52,30 +52,25 @@ public class SysIdOps extends PeriodicOpMode {
                 stepVolt,
                 timeout,
                 state1 -> SignalLogger.writeString(state1 + "state", state1.toString())),
-            new Mechanism(sub::setVoltage, null, subsystem));
+            new SysIdMechanism(sub::setVoltage, null, subsystem));
     return sysIdRoutine;
   }
 
   /**
    * @param sub logged with telemetry the data
    */
-  public void logging(Subsystem sub) {
+  public void logging(Mechanism sub) {
+    String robot = "Robot/";
     Telemetry.log(
-        "Robot/" + sub.toString() + "/quasistatic forward",
-        sysIdRoutine
-            .quasistatic(Direction.FORWARD)
-            .withName(sub.toString() + "quasistatic forward"));
+        robot + sub.toString() + "/quasistatic forward",
+        sysIdRoutine.quasistatic(Direction.FORWARD));
     Telemetry.log(
-        "Robot/" + sub.toString() + "/quasistatic reverse",
-        sysIdRoutine
-            .quasistatic(Direction.REVERSE)
-            .withName(sub.toString() + "quasistatic reverse"));
+        robot + sub.toString() + "/quasistatic reverse",
+        sysIdRoutine.quasistatic(Direction.REVERSE));
     Telemetry.log(
-        "Robot/" + sub.toString() + "/dynamic forward",
-        sysIdRoutine.dynamic(Direction.FORWARD).withName(sub.toString() + "dynamic forward"));
+        robot + sub.toString() + "/dynamic forward", sysIdRoutine.dynamic(Direction.FORWARD));
     Telemetry.log(
-        "Robot/" + sub.toString() + "/dymanic reverse",
-        sysIdRoutine.dynamic(Direction.REVERSE).withName(sub.toString() + "dynamic reverse"));
+        robot + sub.toString() + "/dymanic reverse", sysIdRoutine.dynamic(Direction.REVERSE));
   }
 
   /**
@@ -83,9 +78,10 @@ public class SysIdOps extends PeriodicOpMode {
    */
   public SysIdOps(Robot robot) {
     this.robot = robot;
-    this.sysIdRoutine = sysIdRoutine;
+    // this.sysIdRoutine = null;
   }
 
+  @Override
   public void periodic() {
     driver.leftBumper().onTrue(sysIdRoutine.quasistatic(Direction.FORWARD));
     driver.rightBumper().onTrue(sysIdRoutine.quasistatic(Direction.REVERSE));
