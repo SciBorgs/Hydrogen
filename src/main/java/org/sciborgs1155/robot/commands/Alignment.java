@@ -1,7 +1,7 @@
 package org.sciborgs1155.robot.commands;
 
-import static org.sciborgs1155.lib.LoggingUtils.log;
 import static org.sciborgs1155.robot.FieldConstants.allianceFromPose;
+import static org.wpilib.telemetry.Telemetry.log;
 import static org.wpilib.units.Units.Meters;
 import static org.wpilib.units.Units.MetersPerSecond;
 

@@ -1,7 +1,7 @@
 package org.sciborgs1155.lib.pathfinding;
 
-import static org.sciborgs1155.lib.LoggingUtils.*;
 import static org.sciborgs1155.robot.Constants.FIELD;
+import static org.wpilib.telemetry.Telemetry.log;
 import static org.wpilib.units.Units.Meters;
 import static org.wpilib.units.Units.Seconds;
 
