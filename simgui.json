@@ -1,184 +1,173 @@
 {
   "HALProvider": {
-    "Other Devices": {
-      "window": {
-        "visible": false
-      }
+    "Other Devices": {"window": {"visible": false}},
+    "PowerDistributions": {"0": {"PowerDistribution[0]": {"open": true}}},
+    "Systemcore": {
+      "3.3V Rail": {"open": true},
+      "Brownout Thresholds": {"open": true},
+      "CAN Bus Modes": {"open": true},
+      "Systemcore Input": {"open": true}
     }
   },
   "NTProvider": {
     "types": {
-      "/FMSInfo": "FMSInfo",
-      "/Faults/Active Faults": "Alerts",
-      "/Faults/Total Faults": "Alerts",
-      "/Robot/autos": "String Chooser",
-      "/Robot/drive/field2d": "Field2d",
-      "/Robot/drive/frontLeft/driveFeedback": "PIDController",
-      "/Robot/drive/frontLeft/turnFeedback": "PIDController",
-      "/Robot/drive/frontRight/driveFeedback": "PIDController",
-      "/Robot/drive/frontRight/turnFeedback": "PIDController",
-      "/Robot/drive/rearLeft/driveFeedback": "PIDController",
-      "/Robot/drive/rearLeft/turnFeedback": "PIDController",
-      "/Robot/drive/rearRight/driveFeedback": "PIDController",
-      "/Robot/drive/rearRight/turnFeedback": "PIDController",
-      "/Robot/drive/rotationController": "PIDController",
-      "/Robot/drive/translationController": "ProfiledPIDController",
-      "/SmartDashboard/Auto Chooser": "String Chooser",
-      "/SmartDashboard/Drive Field": "Field2d",
-      "/SmartDashboard/PathPlanner": "Alerts",
-      "/SmartDashboard/PhotonAlerts": "Alerts",
-      "/SmartDashboard/Scheduler": "Scheduler",
-      "/SmartDashboard/VisionSystemSim-main/Sim Field": "Field2d",
-      "/SmartDashboard/drive dynamic backward": "Command",
-      "/SmartDashboard/drive dynamic forward": "Command",
-      "/SmartDashboard/drive quasistatic backward": "Command",
-      "/SmartDashboard/drive quasistatic forward": "Command",
-      "/SmartDashboard/rotation dynamic backward": "Command",
-      "/SmartDashboard/rotation dynamic forward": "Command",
-      "/SmartDashboard/rotation quasistatic backward": "Command",
-      "/SmartDashboard/rotation quasistatic forward": "Command",
-      "/SmartDashboard/translation dynamic backward": "Command",
-      "/SmartDashboard/translation dynamic forward": "Command",
-      "/SmartDashboard/translation quasistatic backward": "Command",
-      "/SmartDashboard/translation quasistatic forward": "Command",
-      "/SmartDashboard/turn dynamic backward": "Command",
-      "/SmartDashboard/turn dynamic forward": "Command",
-      "/SmartDashboard/turn quasistatic backward": "Command",
-      "/SmartDashboard/turn quasistatic forward": "Command",
-      "Robot/autos": "String Chooser",
-      "Robot/drive/rotationController": "PIDController",
-      "Robot/drive/translationController": "ProfiledPIDController"
+      "\/DriverStation": "DriverStation",
+      "\/FMSInfo": "FMSInfo",
+      "\/Faults\/Active Faults": "Alerts",
+      "\/Faults\/Total Faults": "Alerts",
+      "\/Robot\/autos": "String Chooser",
+      "\/Robot\/drive\/field2d": "Field2d",
+      "\/Robot\/drive\/frontLeft\/driveFeedback": "PIDController",
+      "\/Robot\/drive\/frontLeft\/turnFeedback": "PIDController",
+      "\/Robot\/drive\/frontRight\/driveFeedback": "PIDController",
+      "\/Robot\/drive\/frontRight\/turnFeedback": "PIDController",
+      "\/Robot\/drive\/rearLeft\/driveFeedback": "PIDController",
+      "\/Robot\/drive\/rearLeft\/turnFeedback": "PIDController",
+      "\/Robot\/drive\/rearRight\/driveFeedback": "PIDController",
+      "\/Robot\/drive\/rearRight\/turnFeedback": "PIDController",
+      "\/Robot\/drive\/rotationController": "PIDController",
+      "\/Robot\/drive\/translationController": "ProfiledPIDController",
+      "\/SmartDashboard\/Auto Chooser": "String Chooser",
+      "\/SmartDashboard\/Drive Field": "Field2d",
+      "\/SmartDashboard\/PathPlanner": "Alerts",
+      "\/SmartDashboard\/PhotonAlerts": "Alerts",
+      "\/SmartDashboard\/Scheduler": "Scheduler",
+      "\/SmartDashboard\/VisionSystemSim-main\/Sim Field": "Field2d",
+      "\/SmartDashboard\/drive dynamic backward": "Command",
+      "\/SmartDashboard\/drive dynamic forward": "Command",
+      "\/SmartDashboard\/drive quasistatic backward": "Command",
+      "\/SmartDashboard\/drive quasistatic forward": "Command",
+      "\/SmartDashboard\/rotation dynamic backward": "Command",
+      "\/SmartDashboard\/rotation dynamic forward": "Command",
+      "\/SmartDashboard\/rotation quasistatic backward": "Command",
+      "\/SmartDashboard\/rotation quasistatic forward": "Command",
+      "\/SmartDashboard\/translation dynamic backward": "Command",
+      "\/SmartDashboard\/translation dynamic forward": "Command",
+      "\/SmartDashboard\/translation quasistatic backward": "Command",
+      "\/SmartDashboard\/translation quasistatic forward": "Command",
+      "\/SmartDashboard\/turn dynamic backward": "Command",
+      "\/SmartDashboard\/turn dynamic forward": "Command",
+      "\/SmartDashboard\/turn quasistatic backward": "Command",
+      "\/SmartDashboard\/turn quasistatic forward": "Command",
+      "\/Telemetry\/Drive Field": "Field2d",
+      "\/Telemetry\/Robot\/drive\/field2d": "Field2d",
+      "\/Telemetry\/Robot\/drive\/rotationController": "PIDController",
+      "\/Telemetry\/Robot\/drive\/translationController": "ProfiledPIDController",
+      "\/Telemetry\/Robot\/drive\/translationController\/controller": "PIDController",
+      "\/Telemetry\/Robot\/systemsCheck": "Command",
+      "\/Telemetry\/VisionSystemSim-main\/Sim Field": "Field2d",
+      "Robot\/autos": "String Chooser",
+      "Robot\/drive\/rotationController": "PIDController",
+      "Robot\/drive\/translationController": "ProfiledPIDController"
     },
     "windows": {
-      "/Robot/drive/field2d": {
-        "bottom": 1914,
-        "height": 8.069275856018066,
-        "left": 245,
-        "module- FL": {
-          "style": "Line"
-        },
-        "module- RR": {
-          "style": "Line"
-        },
-        "module-FR": {
-          "style": "Line"
-        },
-        "module-RL": {
-          "style": "Line"
-        },
-        "right": 3942,
-        "top": 118,
-        "width": 16.54119300842285,
-        "window": {
-          "visible": true
-        }
+      "\/Robot\/drive\/field2d": {
+        "bottom": 1917,
+        "builtin": "2026 FRC Rebuilt Welded",
+        "height": 8.069,
+        "left": 254,
+        "module- FL": {"style": "Line"},
+        "module- RR": {"style": "Line"},
+        "module-FR": {"style": "Line"},
+        "module-RL": {"style": "Line"},
+        "right": 3951,
+        "top": 121,
+        "width": 16.541,
+        "window": {"visible": true}
       },
-      "/SmartDashboard/Auto Chooser": {
-        "window": {
-          "visible": true
-        }
+      "\/SmartDashboard\/Auto Chooser": {"window": {"visible": true}},
+      "\/SmartDashboard\/Drive Field": {
+        "bottom": 1917,
+        "builtin": "2026 FRC Rebuilt Welded",
+        "height": 8.069,
+        "left": 254,
+        "right": 3951,
+        "top": 121,
+        "width": 16.541,
+        "window": {"visible": true}
       },
-      "/SmartDashboard/Drive Field": {
-        "bottom": 1914,
-        "height": 8.069275856018066,
-        "left": 245,
-        "right": 3942,
-        "top": 118,
-        "width": 16.54119300842285,
-        "window": {
-          "visible": true
-        }
+      "\/Telemetry\/Drive Field": {
+        "bottom": 1917,
+        "builtin": "2026 FRC Rebuilt Welded",
+        "height": 8.069,
+        "left": 254,
+        "right": 3951,
+        "top": 121,
+        "width": 16.541,
+        "window": {"visible": true}
+      },
+      "\/Telemetry\/Robot\/drive\/field2d": {
+        "bottom": 1917,
+        "builtin": "2026 FRC Rebuilt Welded",
+        "height": 8.069,
+        "left": 254,
+        "right": 3951,
+        "top": 121,
+        "width": 16.541,
+        "window": {"visible": true}
       }
     }
   },
   "NetworkTables": {
-    "Retained Values": {
-      "open": false
-    },
+    "Retained Values": {"open": false},
     "transitory": {
-      "Epilogue": {
-        "Stats": {
-          "open": true
-        }
-      },
+      "Epilogue": {"Stats": {"open": true}},
       "Robot": {
         "drive": {
-          "Pose2d##v_/Robot/drive/getPose": {
-            "Rotation2d##v_rotation": {
-              "open": true
-            },
+          "Pose2d##v_\/Robot\/drive\/getPose": {
+            "Rotation2d##v_rotation": {"open": true},
             "open": true
           },
-          "Pose2d##v_/Robot/drive/pose": {
-            "Rotation2d##v_rotation": {
-              "open": true
-            },
-            "Translation2d##v_translation": {
-              "open": true
-            },
+          "Pose2d##v_\/Robot\/drive\/pose": {
+            "Rotation2d##v_rotation": {"open": true},
+            "Translation2d##v_translation": {"open": true},
             "open": true
           },
-          "SwerveModulePosition[]##v_/Robot/drive/getModulePositions": {
-            "SwerveModulePosition##v_[1]": {
-              "Rotation2d##v_angle": {
-                "open": true
-              }
-            }
-          },
-          "SwerveModuleState[]##v_/Robot/drive/getModuleSetpoints": {
-            "SwerveModuleState##v_[0]": {
-              "Rotation2d##v_angle": {
-                "open": true
-              }
-            },
-            "SwerveModuleState##v_[1]": {
-              "open": true
-            },
+          "SwerveModulePosition[]##v_\/Robot\/drive\/getModulePositions": {"SwerveModulePosition##v_[1]": {"Rotation2d##v_angle": {"open": true}}},
+          "SwerveModuleState[]##v_\/Robot\/drive\/getModuleSetpoints": {
+            "SwerveModuleState##v_[0]": {"Rotation2d##v_angle": {"open": true}},
+            "SwerveModuleState##v_[1]": {"open": true},
             "SwerveModuleState##v_[2]": {
-              "Rotation2d##v_angle": {
-                "open": true
-              },
+              "Rotation2d##v_angle": {"open": true},
               "open": true
             },
             "SwerveModuleState##v_[3]": {
-              "Rotation2d##v_angle": {
-                "open": true
-              },
+              "Rotation2d##v_angle": {"open": true},
               "open": true
             },
             "open": true
           },
-          "SwerveModuleState[]##v_/Robot/drive/getModuleStates": {
+          "SwerveModuleState[]##v_\/Robot\/drive\/getModuleStates": {
             "SwerveModuleState##v_[0]": {
-              "Rotation2d##v_angle": {
-                "open": true
-              },
+              "Rotation2d##v_angle": {"open": true},
               "open": true
             },
             "open": true
           },
           "frontRight": {
-            "SwerveModulePosition##v_/Robot/drive/frontRight/position": {
-              "Rotation2d##v_angle": {
-                "open": true
-              },
+            "SwerveModulePosition##v_\/Robot\/drive\/frontRight\/position": {
+              "Rotation2d##v_angle": {"open": true},
               "open": true
             },
-            "SwerveModuleState##v_/Robot/drive/frontRight/state": {
-              "Rotation2d##v_angle": {
-                "open": true
-              },
+            "SwerveModuleState##v_\/Robot\/drive\/frontRight\/state": {
+              "Rotation2d##v_angle": {"open": true},
               "open": true
             },
             "open": true
           },
           "open": true
         },
+        "open": true,
+        "tuning": {
+          "drive": {"open": true},
+          "open": true
+        }
+      },
+      "Telemetry": {
+        "Drive Field": {"open": true},
         "open": true
       }
     }
   },
-  "NetworkTables Info": {
-    "visible": true
-  }
+  "NetworkTables Info": {"visible": true}
 }
