@@ -60,8 +60,14 @@ class SwerveTest {
 
     ChassisVelocities chassisSpeed = drive.fieldRelativeChassisVelocities();
 
-    assertEquals(xVelocitySetpoint, chassisSpeed.vx, DELTA);
-    assertEquals(yVelocitySetpoint, chassisSpeed.vy, DELTA);
+    // drive is alliance-relative, while fieldRelativeChassisVelocities() is field-relative, so it
+    // needs to be rotated
+    Translation2d expectedVelocity =
+        new Translation2d(xVelocitySetpoint, yVelocitySetpoint)
+            .rotateBy(Constants.allianceRotation());
+
+    assertEquals(expectedVelocity.getX(), chassisSpeed.vx, DELTA);
+    assertEquals(expectedVelocity.getY(), chassisSpeed.vy, DELTA);
   }
 
   @RepeatedTest(5)

@@ -56,7 +56,7 @@ public final class Constants {
 
   /** Returns the rotation of the robot's alliance with respect to the origin. */
   public static Rotation2d allianceRotation() {
-    return Rotation2d.fromRotations(alliance() == Alliance.BLUE ? 0 : 0.5);
+    return Rotation2d.fromRotations(alliance() == Alliance.RED ? 0 : 0.5);
   }
 
   /** Defines the various types the robot can be. Useful for only using select subsystems. */
