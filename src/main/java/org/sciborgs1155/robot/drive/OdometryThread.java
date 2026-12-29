@@ -28,7 +28,7 @@ public class OdometryThread implements Runnable {
   private final List<Queue<Double>> otherQueues = new ArrayList<>();
   private final List<Queue<Double>> timestampQueues = new ArrayList<>();
 
-  private static boolean isCANFD = DRIVE_BUS.isNetworkFD();
+  private static final boolean IS_CAN_FD = DRIVE_BUS.isNetworkFD();
   private static OdometryThread instance;
 
   private Thread thread;
@@ -108,7 +108,7 @@ public class OdometryThread implements Runnable {
   public void run() {
     while (true) {
       try {
-        if (isCANFD && talonSignals.length > 0) {
+        if (IS_CAN_FD && talonSignals.length > 0) {
           // reports errors if real, supresses in sim
           BaseStatusSignal.waitForAll(
               2.0 * ODOMETRY_PERIOD.in(Seconds), Robot.isReal(), talonSignals);
