@@ -23,7 +23,7 @@ public class SystemsCheck extends PeriodicOpMode {
     driver.a().ifTrue(checks(sub1, sub2));
   }
 
-  /** puts the subsystem checks together */
+  /** puts the subsystem checks together, add more as you go along, this is just a placeholder */
   public Command checks(SysIdIO sub1, SysIdIO sub2) {
     return sub1.check().andThen(sub2.check()).named("checks");
   }

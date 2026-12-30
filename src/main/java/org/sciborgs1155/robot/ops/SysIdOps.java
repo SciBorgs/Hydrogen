@@ -79,16 +79,8 @@ public class SysIdOps extends PeriodicOpMode {
   }
 
   /** get the sysid routine specific to a subsystem */
-  public SysIdRoutine specSysID(SysIdIO sub) {
+  public SysIdRoutine subSysID(SysIdIO sub) {
     return sysid(
         sub.getRampRate(), sub.getStepVolt(), sub.getTimeout(), sub.getState(), sub, sub.getSub());
-  }
-
-  /** self explanatory */
-  public void configBindings(SysIdIO sub) {
-    driver.leftBumper().onTrue(specSysID(sub).quasistatic(Direction.FORWARD));
-    driver.rightBumper().onTrue(specSysID(sub).quasistatic(Direction.REVERSE));
-    driver.leftTrigger().onTrue(specSysID(sub).dynamic(Direction.FORWARD));
-    driver.rightTrigger().onTrue(specSysID(sub).dynamic(Direction.REVERSE));
   }
 }
