@@ -97,7 +97,8 @@ class SwerveTest {
   void testModuleDistance() throws Exception {
     assertEquals(0, drive.pose().getX());
     assertEquals(0, drive.pose().getY());
-    assertEquals(0, drive.pose().getRotation().getRadians());
+    assertEquals(
+        Constants.allianceRotation().getRadians(), drive.pose().getRotation().getRadians());
     double xVelocitySetpoint = Math.random() * 2 * 2.265 - 2.265;
     double yVelocitySetpoint = Math.random() * 2 * 2.265 - 2.265;
 

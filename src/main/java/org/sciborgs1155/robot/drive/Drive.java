@@ -88,7 +88,7 @@ public class Drive implements Mechanism, AutoCloseable {
 
   // Gyro, navX2-MXP
   private final GyroIO gyro;
-  @Logged private static Rotation2d simRotation = Rotation2d.ZERO;
+  @Logged private Rotation2d simRotation = Rotation2d.ZERO;
 
   public final SwerveDriveKinematics kinematics = new SwerveDriveKinematics(MODULE_OFFSET);
 
@@ -314,6 +314,7 @@ public class Drive implements Mechanism, AutoCloseable {
 
     Rotation2d startHeading = allianceRotation();
     gyro.reset(startHeading);
+    simRotation = startHeading;
     lastHeading = startHeading;
     odometry =
         new SwerveDrivePoseEstimator(
@@ -840,12 +841,23 @@ public class Drive implements Mechanism, AutoCloseable {
 
   /** Zeroes the heading of the robot. */
   public Command zeroHeading() {
-    return run(co -> gyro.reset(allianceRotation())).named("zero heading");
+    return run(
+            co -> {
+              Rotation2d heading = allianceRotation();
+              gyro.reset(heading);
+              simRotation = heading;
+            })
+        .named("zero heading");
   }
 
   /** Sets the gyro reading of the robot to a specified rotation. */
   public Command resetGyro(Rotation2d rotation) {
-    return run(co -> gyro.reset(rotation)).named("gyro reset");
+    return run(
+            co -> {
+              gyro.reset(rotation);
+              simRotation = rotation;
+            })
+        .named("gyro reset");
   }
 
   /** Returns the module states. */
