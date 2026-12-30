@@ -1004,7 +1004,9 @@ public class Drive implements Mechanism, AutoCloseable {
     }
 
     Optional<Alliance> current = MatchState.getAlliance();
-    if (RobotState.isDisabled() && current.isPresent() && !current.equals(headingAlliance)) {
+    if ((RobotState.isDisabled() || headingAlliance.isEmpty())
+        && current.isPresent()
+        && !current.equals(headingAlliance)) {
       resetHeading(allianceRotation());
       headingAlliance = current;
     }
