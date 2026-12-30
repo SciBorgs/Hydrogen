@@ -20,6 +20,7 @@ import com.ctre.phoenix6.SignalLogger;
 import java.util.Arrays;
 import java.util.DoubleSummaryStatistics;
 import java.util.List;
+import java.util.Optional;
 import java.util.concurrent.locks.ReentrantLock;
 import java.util.function.BooleanSupplier;
 import java.util.function.DoubleSupplier;
@@ -45,6 +46,9 @@ import org.wpilib.command3.Scheduler;
 import org.wpilib.command3.Trigger;
 import org.wpilib.command3.sysid.SysIdRoutine;
 import org.wpilib.command3.sysid.SysIdRoutine.Direction;
+import org.wpilib.driverstation.Alliance;
+import org.wpilib.driverstation.MatchState;
+import org.wpilib.driverstation.RobotState;
 import org.wpilib.epilogue.Logged;
 import org.wpilib.epilogue.NotLogged;
 import org.wpilib.math.controller.PIDController;
@@ -89,6 +93,7 @@ public class Drive implements Mechanism, AutoCloseable {
   // Gyro, navX2-MXP
   private final GyroIO gyro;
   @Logged private Rotation2d simRotation = Rotation2d.ZERO;
+  private Optional<Alliance> headingAlliance = MatchState.getAlliance();
 
   public final SwerveDriveKinematics kinematics = new SwerveDriveKinematics(MODULE_OFFSET);
 
@@ -839,25 +844,21 @@ public class Drive implements Mechanism, AutoCloseable {
     modules.forEach(ModuleIO::resetEncoders);
   }
 
+  private void resetHeading(Rotation2d heading) {
+    gyro.reset(heading);
+    simRotation = heading;
+    lastHeading = heading;
+    odometry.resetPosition(heading, lastPositions, new Pose2d(pose().getTranslation(), heading));
+  }
+
   /** Zeroes the heading of the robot. */
   public Command zeroHeading() {
-    return run(
-            co -> {
-              Rotation2d heading = allianceRotation();
-              gyro.reset(heading);
-              simRotation = heading;
-            })
-        .named("zero heading");
+    return run(co -> resetHeading(allianceRotation())).named("zero heading");
   }
 
   /** Sets the gyro reading of the robot to a specified rotation. */
   public Command resetGyro(Rotation2d rotation) {
-    return run(
-            co -> {
-              gyro.reset(rotation);
-              simRotation = rotation;
-            })
-        .named("gyro reset");
+    return run(co -> resetHeading(rotation)).named("gyro reset");
   }
 
   /** Returns the module states. */
@@ -1000,6 +1001,12 @@ public class Drive implements Mechanism, AutoCloseable {
     } else {
       odometry.update(simRotation, modulePositions());
       lastPositions = modulePositions();
+    }
+
+    Optional<Alliance> current = MatchState.getAlliance();
+    if (RobotState.isDisabled() && current.isPresent() && !current.equals(headingAlliance)) {
+      resetHeading(allianceRotation());
+      headingAlliance = current;
     }
 
     gyro.periodic();

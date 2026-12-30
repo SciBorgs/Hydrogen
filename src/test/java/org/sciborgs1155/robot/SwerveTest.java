@@ -11,6 +11,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.RepeatedTest;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.sciborgs1155.robot.drive.Drive;
 import org.sciborgs1155.robot.drive.DriveConstants.ControlMode;
 import org.sciborgs1155.robot.drive.DriveConstants.Translation;
@@ -18,10 +20,12 @@ import org.sciborgs1155.robot.drive.NoGyro;
 import org.sciborgs1155.robot.drive.SimModule;
 import org.wpilib.command3.Command;
 import org.wpilib.command3.Scheduler;
+import org.wpilib.hardware.hal.AllianceStationID;
 import org.wpilib.math.geometry.Pose2d;
 import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.math.geometry.Translation2d;
 import org.wpilib.math.kinematics.ChassisVelocities;
+import org.wpilib.simulation.DriverStationSim;
 
 /** Swerve test. Currently incomplete and does nothing. */
 class SwerveTest {
@@ -176,5 +180,20 @@ class SwerveTest {
             > 0);
 
     assertEquals(drive.pose().getRotation().getSin(), target.getRotation().getSin(), 0.05);
+  }
+
+  @ParameterizedTest
+  @EnumSource(
+      value = AllianceStationID.class,
+      names = {"RED_1", "BLUE_1"})
+  void zeroHeadingFacesAwayFromAlliance(AllianceStationID station) {
+    DriverStationSim.setAllianceStationId(station);
+    DriverStationSim.notifyNewData();
+
+    runToCompletion(scheduler, drive.resetGyro(Rotation2d.fromDegrees(90)));
+    runToCompletion(scheduler, drive.zeroHeading());
+    fastForward(scheduler, 2);
+
+    assertEquals(0, drive.heading().minus(Constants.allianceRotation()).getRadians(), 1e-6);
   }
 }
