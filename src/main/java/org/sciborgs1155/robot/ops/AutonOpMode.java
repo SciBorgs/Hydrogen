@@ -11,16 +11,18 @@ import org.sciborgs1155.robot.Robot;
 import org.wpilib.command3.Command;
 import org.wpilib.command3.Scheduler;
 import org.wpilib.opmode.Autonomous;
-import org.wpilib.opmode.OpMode;
+import org.wpilib.opmode.PeriodicOpMode;
 import org.wpilib.tunable.Selectable;
 import org.wpilib.tunable.Tunables;
 import org.wpilib.util.Alert;
 
 @Autonomous
-public class AutonOpMode implements OpMode {
+public class AutonOpMode extends PeriodicOpMode {
 
-  protected static final Selectable<AutoRoutine> CHOOSER = new Selectable<>();
-  public final Scheduler defaultScheduler;
+  private static final Selectable<AutoRoutine> CHOOSER = new Selectable<>();
+
+  private static final Selectable<AutoRoutine> AUTOS = new Selectable<>();
+  private final Scheduler defaultScheduler;
 
   private static final Alert SELECTABLE_PUBLISH_ERROR =
       new Alert(
@@ -28,43 +30,28 @@ public class AutonOpMode implements OpMode {
           "Could not publish the auton chooser Selectable to the backend",
           Alert.Level.HIGH);
 
-  static {
-    if (!Tunables.publish("Auton", CHOOSER)) {
-      SELECTABLE_PUBLISH_ERROR.set(true);
-    }
-  }
-
-  protected final Robot robot;
-  protected AutoRoutine auto;
+  private final Robot robot;
+  private AutoRoutine auto;
 
   private Command auton;
 
-  /** add the default */
-  public static void addDefaultAuton(String name, AutoRoutine auton) {
-    CHOOSER.addDefault(name, auton);
-  }
-
-  /** add a specific auto */
-  public static void addAuton(String name, AutoRoutine auton) {
-    CHOOSER.add(name, auton);
-  }
-
-  /** ref roobt, default scheduler */
+  /** ref robot, default scheduler */
   public AutonOpMode(Robot robot) {
     this.robot = robot;
 
     defaultScheduler = Scheduler.getDefault();
 
     setAuto(CHOOSER.getSelectedName(), CHOOSER.getSelected());
-    CHOOSER.onChange(this::setAuto);
+
+    // autos
+
+    Tunables.publish("Auto Chooser", AUTOS);
   }
 
   private void setAuto(String name, AutoRoutine auton) {
     auto = auton;
     CHOOSER.getSelected();
     CHOOSER.add(name, auton);
-    // ifNotNull(auto::displayPaths); // displayPaths is an empty method
-
   }
 
   /** ref the auto command */
@@ -81,9 +68,9 @@ public class AutonOpMode implements OpMode {
   @Override
   public final void start() {
 
-    auto = CHOOSER.getSelected();
+    auto = AUTOS.getSelected();
 
-    // ifNotNull(a -> defaultScheduler.schedule(a.getCommand()));
+    ifNotNull(a -> defaultScheduler.schedule(getCommand()));
     this.startCallback();
   }
 
@@ -92,19 +79,18 @@ public class AutonOpMode implements OpMode {
    *
    * <p>Will run after the command is scheduled and auto paths cleared from the display
    */
-  protected void startCallback() {}
+  private void startCallback() {}
 
   @Override
   public final void end() {
-    // ifNotNull(a -> defaultScheduler.cancel(a.getCommand()));
+    ifNotNull(a -> defaultScheduler.cancel(getCommand()));
     this.endCallback();
   }
 
   @Override
   public final void close() {
-    // ifNotNull(a -> defaultScheduler.cancel(a.getCommand()));
+    ifNotNull(a -> defaultScheduler.cancel(getCommand()));
     // ifNotNull(Auton::clearPaths);
-    CHOOSER.onChange(null);
     this.closeCallback();
   }
 

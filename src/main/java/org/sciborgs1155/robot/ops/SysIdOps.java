@@ -27,8 +27,6 @@ public class SysIdOps extends PeriodicOpMode {
   private final CommandXboxController operator = new CommandXboxController(OI.OPERATOR);
   private final CommandXboxController driver = new CommandXboxController(OI.DRIVER);
 
-  //   private final NetworkTable table;
-
   /**
    * @param RAMP_RATE
    * @param STEP_VOLTAGE
@@ -78,14 +76,19 @@ public class SysIdOps extends PeriodicOpMode {
    */
   public SysIdOps(Robot robot) {
     this.robot = robot;
-    // this.sysIdRoutine = null;
   }
 
-  @Override
-  public void periodic() {
-    driver.leftBumper().onTrue(sysIdRoutine.quasistatic(Direction.FORWARD));
-    driver.rightBumper().onTrue(sysIdRoutine.quasistatic(Direction.REVERSE));
-    driver.leftTrigger().onTrue(sysIdRoutine.dynamic(Direction.FORWARD));
-    driver.rightTrigger().onTrue(sysIdRoutine.dynamic(Direction.REVERSE));
+  /** get the sysid routine specific to a subsystem */
+  public SysIdRoutine specSysID(SysIdIO sub) {
+    return sysid(
+        sub.getRampRate(), sub.getStepVolt(), sub.getTimeout(), sub.getState(), sub, sub.getSub());
+  }
+
+  /** self explanatory */
+  public void configBindings(SysIdIO sub) {
+    driver.leftBumper().onTrue(specSysID(sub).quasistatic(Direction.FORWARD));
+    driver.rightBumper().onTrue(specSysID(sub).quasistatic(Direction.REVERSE));
+    driver.leftTrigger().onTrue(specSysID(sub).dynamic(Direction.FORWARD));
+    driver.rightTrigger().onTrue(specSysID(sub).dynamic(Direction.REVERSE));
   }
 }
