@@ -41,6 +41,7 @@ import org.wpilib.system.Timer;
  *
  * @see https://github.com/wpilibsuite/allwpilib/pull/7099
  */
+@SuppressWarnings("PMD.CommentedOutCode") // The Javadoc has example code
 public final class Tracer {
   private static final AtomicBoolean SINGLE_THREADED_MODE = new AtomicBoolean(false);
   private static final AtomicBoolean ANY_TRACES_STARTED = new AtomicBoolean(false);

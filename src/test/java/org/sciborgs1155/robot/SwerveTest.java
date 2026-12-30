@@ -132,10 +132,10 @@ class SwerveTest {
   @RepeatedTest(20)
   void assistedDrivingTest() {
     Pose2d target =
-        // new Pose2d(
+        // NOPMD new Pose2d(
         //     Math.random() * 10 + 2,
         //     Math.random() * 10 + 2,
-        //     Rotation2d.fromRotations(Math.random()));
+        // NOPMD Rotation2d.fromRotations(Math.random()));
         new Pose2d(5, 5, Rotation2d.k180deg);
 
     Rotation2d offset = Rotation2d.fromRadians(/*Math.random() * 0.2 - 0.1*/ -0.05);

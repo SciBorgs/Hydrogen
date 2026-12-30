@@ -110,6 +110,29 @@
     <exclude name="UncommentedEmptyMethodBody" /> <!-- Not necessary -->
   </rule>
 
+  <!-- Finds commented-out code. Please delete old code instead of commenting
+    it out, since Git keeps the history. If a comment has to stay, start it with
+    `// NOPMD`. For example code in Javadoc, put `@SuppressWarnings("PMD.CommentedOutCode")`
+    on the class. -->
+  <rule name="CommentedOutCode" language="java"
+    message="Delete commented-out code"
+    class="net.sourceforge.pmd.lang.java.rule.documentation.CommentContentRule">
+    <description>
+      Reports comment lines that look like Java code. That means they end
+      with a semicolon or an opening bracket, start with a closing brace or a
+      method call like .foo(), or are only an annotation.
+    </description>
+    <priority>3</priority>
+    <properties>
+      <property name="forbiddenRegex"
+        value=";\s*((//|TODO|FIXME).*)?$|[{(]$|^\}|^\.\w+\(|^@[A-Z]\w*(\(.*\))?$" />
+      <!-- Autos.java is fully commented out for now. This stops applying once
+        the file has a class again. -->
+      <property name="violationSuppressXPath"
+        value="self::CompilationUnit[pmd:fileName() = 'Autos.java' and not(ClassDeclaration)]" />
+    </properties>
+  </rule>
+
   <rule ref="category/java/errorprone.xml">
     <exclude name="AvoidCatchingGenericException" /> <!-- Used a lot in lock context. I'll stay far away -->
     <exclude name="AvoidFieldNameMatchingMethodName" /> <!-- Violated often -->

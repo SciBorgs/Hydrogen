@@ -61,7 +61,7 @@ public class Robot extends OpModeRobot {
   // COMMANDS
   private final Alignment align = new Alignment(drive);
 
-  // @NotLogged private final Selectable<Command> autos = Autos.configureAutos(drive);
+  // NOPMD @NotLogged private final Selectable<Command> autos = Autos.configureAutos(drive);
 
   @Logged private double speedMultiplier = Constants.FULL_SPEED_MULTIPLIER;
 
@@ -100,7 +100,7 @@ public class Robot extends OpModeRobot {
     log("Scheduler", scheduler);
 
     FaultLogger.register(pdh);
-    // Tunables.publish("Auto Chooser", autos);
+    // NOPMD Tunables.publish("Auto Chooser", autos);
 
     if (TUNING) {
       addPeriodic(
@@ -162,10 +162,10 @@ public class Robot extends OpModeRobot {
     // Split x and y components of translation input
     InputStream x =
         r.scale(theta.map(Math::cos))
-            .log("/Robot/final x"); // .rateLimit(MAX_ACCEL.in(MetersPerSecondPerSecond));
+            .log("/Robot/final x"); // NOPMD .rateLimit(MAX_ACCEL.in(MetersPerSecondPerSecond));
     InputStream y =
         r.scale(theta.map(Math::sin))
-            .log("/Robot/final y"); // .rateLimit(MAX_ACCEL.in(MetersPerSecondPerSecond));
+            .log("/Robot/final y"); // NOPMD .rateLimit(MAX_ACCEL.in(MetersPerSecondPerSecond));
 
     // Apply speed multiplier, deadband, square inputs, and scale rotation to max teleop speed
     InputStream omega =
@@ -188,8 +188,8 @@ public class Robot extends OpModeRobot {
       disabled().onTrue(Command.noRequirements(co -> SignalLogger.stop()).named(""));
     }
 
-    // autonomous().whileTrue(Commands.defer(autos::getSelected, Set.of(drive)).asProxy()); TODO:
-    // Make our own AutoOpMode or use Choreo's
+    // NOPMD autonomous().whileTrue(Commands.defer(autos::getSelected, Set.of(drive)).asProxy());
+    // TODO: Make our own AutoOpMode or use Choreo's
 
     utility().whileTrue(systemsCheck());
 

@@ -397,7 +397,7 @@ public class RepulsorFieldPlanner {
    */
   public void setGoal(Translation2d goal) {
     this.goalOpt = Optional.of(goal);
-    // updateArrows();
+    // NOPMD updateArrows();
   }
 
   /**
@@ -484,7 +484,7 @@ public class RepulsorFieldPlanner {
   public List<Translation2d> getTrajectory(
       Translation2d current, Translation2d goalTranslation, double stepSizeM) {
     pathLength = 0;
-    // goalTranslation = goalOpt.orElse(goalTranslation);
+    // NOPMD goalTranslation = goalOpt.orElse(goalTranslation);
     List<Translation2d> traj = new ArrayList<>();
     Translation2d robot = current;
     for (int i = 0; i < 400; i++) {
