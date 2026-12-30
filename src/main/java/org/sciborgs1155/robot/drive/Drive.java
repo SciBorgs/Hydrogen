@@ -94,7 +94,7 @@ public class Drive implements Mechanism, AutoCloseable {
   private final GyroIO gyro;
   @Logged private Rotation2d simRotation = Rotation2d.ZERO;
   private Optional<Alliance> headingAlliance = MatchState.getAlliance();
-
+  private boolean poseSet;
   public final SwerveDriveKinematics kinematics = new SwerveDriveKinematics(MODULE_OFFSET);
 
   // Max accelerations
@@ -434,6 +434,7 @@ public class Drive implements Mechanism, AutoCloseable {
    */
   public void resetOdometry(Pose2d pose) {
     odometry.resetPosition(lastHeading, lastPositions, pose);
+    poseSet = true;
   }
 
   /**
@@ -1004,7 +1005,7 @@ public class Drive implements Mechanism, AutoCloseable {
     }
 
     Optional<Alliance> current = MatchState.getAlliance();
-    if ((RobotState.isDisabled() || headingAlliance.isEmpty())
+    if ((RobotState.isDisabled() || (headingAlliance.isEmpty() && !poseSet))
         && current.isPresent()
         && !current.equals(headingAlliance)) {
       resetHeading(allianceRotation());

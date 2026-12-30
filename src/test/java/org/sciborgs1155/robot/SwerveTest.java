@@ -196,4 +196,43 @@ class SwerveTest {
 
     assertEquals(0, drive.heading().minus(Constants.allianceRotation()).getRadians(), 1e-6);
   }
+
+  @Test
+  void headingFollowsAlliance() {
+    DriverStationSim.setEnabled(false);
+    DriverStationSim.setAllianceStationId(AllianceStationID.BLUE_1);
+    DriverStationSim.notifyNewData();
+    fastForward(scheduler, 2);
+    assertEquals(0, drive.heading().minus(Constants.allianceRotation()).getRadians(), 1e-6);
+
+    DriverStationSim.setAllianceStationId(AllianceStationID.RED_1);
+    DriverStationSim.notifyNewData();
+    fastForward(scheduler, 2);
+    assertEquals(0, drive.heading().minus(Constants.allianceRotation()).getRadians(), 1e-6);
+
+    // swiching while enabled should not change heading
+    DriverStationSim.setEnabled(true);
+    DriverStationSim.setAllianceStationId(AllianceStationID.BLUE_1);
+    DriverStationSim.notifyNewData();
+    fastForward(scheduler, 2);
+    assertEquals(0, drive.heading().getRadians(), 1e-6);
+  }
+
+  @Test
+  void initialAllianceHeading() throws Exception {
+    // since no alliance is set, the heading should be 180 right now
+    DriverStationSim.setEnabled(true);
+    DriverStationSim.setAllianceStationId(AllianceStationID.UNKNOWN);
+    DriverStationSim.notifyNewData();
+
+    Drive rebootedDrive = Drive.create(scheduler);
+    DriverStationSim.setAllianceStationId(AllianceStationID.RED_1); // heading should be 0
+    DriverStationSim.notifyNewData();
+    fastForward(scheduler, 2);
+
+    Rotation2d heading = rebootedDrive.heading();
+    rebootedDrive.close();
+
+    assertEquals(0, heading.minus(Constants.allianceRotation()).getRadians(), 1e-6);
+  }
 }
