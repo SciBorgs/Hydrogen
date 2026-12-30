@@ -72,7 +72,6 @@ final class FaultLoggerTest {
     FaultLogger.update();
     FaultLogger.update();
 
-    // NOPMD System.out.println(totalErrors.get().toString());
     for (var e : totalErrors.get()) {
       System.out.println(e);
     }
