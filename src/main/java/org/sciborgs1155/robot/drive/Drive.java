@@ -273,7 +273,6 @@ public class Drive implements Mechanism, AutoCloseable {
 
     // Faster odometry
     lastPositions = modulePositions();
-    lastHeading = gyro.rotation2d();
 
     for (int i = 0; i < modules.size(); i++) {
       ModuleIO m = modules.get(i);
@@ -313,8 +312,12 @@ public class Drive implements Mechanism, AutoCloseable {
                 this,
                 "drive"));
 
-    gyro.reset(Rotation2d.ZERO);
-    odometry = new SwerveDrivePoseEstimator(kinematics, lastHeading, lastPositions, Pose2d.ZERO);
+    Rotation2d startHeading = allianceRotation();
+    gyro.reset(startHeading);
+    lastHeading = startHeading;
+    odometry =
+        new SwerveDrivePoseEstimator(
+            kinematics, lastHeading, lastPositions, new Pose2d(0, 0, startHeading));
 
     for (int i = 0; i < modules.size(); i++) {
       var module = modules.get(i);
@@ -837,7 +840,7 @@ public class Drive implements Mechanism, AutoCloseable {
 
   /** Zeroes the heading of the robot. */
   public Command zeroHeading() {
-    return resetGyro(Rotation2d.ZERO);
+    return run(co -> gyro.reset(allianceRotation())).named("zero heading");
   }
 
   /** Sets the gyro reading of the robot to a specified rotation. */
