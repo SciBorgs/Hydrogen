@@ -126,10 +126,6 @@
     <properties>
       <property name="forbiddenRegex"
         value=";\s*((//|TODO|FIXME).*)?$|[{(]$|^\}|^\.\w+\(|^@[A-Z]\w*(\(.*\))?$" />
-      <!-- Autos.java is fully commented out for now. This stops applying once
-        the file has a class again. -->
-      <property name="violationSuppressXPath"
-        value="self::CompilationUnit[pmd:fileName() = 'Autos.java' and not(ClassDeclaration)]" />
     </properties>
   </rule>
 
