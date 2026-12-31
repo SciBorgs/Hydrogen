@@ -8,7 +8,7 @@ package org.sciborgs1155.robot.ops;
 import choreo.auto.AutoRoutine;
 import java.util.function.Consumer;
 import org.sciborgs1155.robot.Robot;
-import org.wpilib.command3.Command;
+import org.wpilib.command3.Mechanism;
 import org.wpilib.command3.Scheduler;
 import org.wpilib.opmode.Autonomous;
 import org.wpilib.opmode.PeriodicOpMode;
@@ -19,7 +19,7 @@ import org.wpilib.util.Alert;
 @Autonomous
 public class AutonOpMode extends PeriodicOpMode {
 
-  private static final Selectable<AutoRoutine> AUTOS = new Selectable<>();
+  public static final Selectable<AutoRoutine> AUTOS = new Selectable<>();
   private final Scheduler defaultScheduler;
 
   private static final Alert SELECTABLE_PUBLISH_ERROR =
@@ -31,11 +31,12 @@ public class AutonOpMode extends PeriodicOpMode {
   private final Robot robot;
   private AutoRoutine auto;
 
-  private Command auton;
+  private final Mechanism sub1;
 
   /** ref robot, default scheduler */
-  public AutonOpMode(Robot robot) {
+  public AutonOpMode(Robot robot, Mechanism sub1) {
     this.robot = robot;
+    this.sub1 = sub1;
 
     defaultScheduler = Scheduler.getDefault();
 
@@ -54,14 +55,9 @@ public class AutonOpMode extends PeriodicOpMode {
 
   @Override
   public final void start() {
-
     auto = AUTOS.getSelected();
-
-    ifNotNull(a -> defaultScheduler.schedule(this.auton));
   }
 
   @Override
-  public final void close() {
-    ifNotNull(a -> defaultScheduler.cancel(this.auton));
-  }
+  public final void close() {}
 }
