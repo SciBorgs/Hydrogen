@@ -22,7 +22,6 @@ This project currently contains drive, vision, autos, pathing, and LEDs. You are
 - General
     - [WPILib](https://docs.wpilib.org/)
     - [Spotless](https://github.com/diffplug/spotless/blob/main/plugin-gradle/README.md)
-    - [URCL](https://github.com/Mechanical-Advantage/URCL)
 - Gyro
     - [ReduxLib](https://docs.reduxrobotics.com/canandgyro/getting-started)
     - [Studica](https://pdocs.kauailabs.com/navx-mxp/software/roborio-libraries/java/)

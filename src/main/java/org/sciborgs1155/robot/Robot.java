@@ -17,7 +17,6 @@ import static org.wpilib.units.Units.Seconds;
 
 import com.ctre.phoenix6.SignalLogger;
 import java.util.Arrays;
-import org.littletonrobotics.urcl.URCL;
 import org.sciborgs1155.lib.FaultLogger;
 import org.sciborgs1155.lib.InputStream;
 import org.sciborgs1155.lib.Tracer;
@@ -127,7 +126,6 @@ public class Robot extends OpModeRobot {
     RobotController.setBrownoutVoltages(6.0, 8.0); // TODO: magic numbers for now
 
     if (isReal()) {
-      URCL.start();
       pdh.clearStickyFaults();
       pdh.setSwitchableChannel(true);
     } else {
