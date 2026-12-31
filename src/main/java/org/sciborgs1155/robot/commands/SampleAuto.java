@@ -1,3 +1,4 @@
+@SuppressWarnings ("PMD.CommentedOutCode")
 // package org.sciborgs1155.robot.commands;
 
 // import choreo.auto.AutoFactory;
