@@ -653,8 +653,6 @@ public class Drive implements Mechanism, AutoCloseable {
     Vector<N2> deltaV = VecBuilder.fill(desired.vx, desired.vy).minus(currentVelocity);
 
     Vector<N2> limitedVelocity = currentVelocity.plus(skidAccelerationLimit(deltaV));
-    // currentVelocity.plus(currentVelocity.norm() > 1e-6 ?
-    // skidAccelerationLimit(desiredAcceleration) : desiredAcceleration);
 
     log("/Robot/drive/forward accel limit", skidAccelerationLimit(deltaV).norm());
 

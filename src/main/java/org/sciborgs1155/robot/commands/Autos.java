@@ -1,4 +1,4 @@
-// package org.sciborgs1155.robot.commands;
+package org.sciborgs1155.robot.commands;
 
 // import static org.sciborgs1155.robot.Constants.Robot.MASS;
 // import static org.sciborgs1155.robot.Constants.Robot.MOI;
@@ -25,40 +25,42 @@
 // import org.wpilib.math.system.DCMotor;
 // import org.wpilib.tunable.Selectable;
 
-// public final class Autos {
+// The autos are commented out until they are rewritten. Once that code is gone, PMD fails the build
+// until this annotation is removed too.
+@SuppressWarnings("PMD.CommentedOutCode")
+public final class Autos {
+  // // Prevents instantiation
+  // private Autos() {}
 
-//   // Prevents instantiation
-//   private Autos() {}
+  // /** Configures autos with auto chooser and AutoBuilder */
+  // @NotLogged
+  // public static Selectable<Command> configureAutos(Drive drive) {
+  //   AutoBuilder.configure(
+  //       drive::pose,
+  //       drive::resetOdometry,
+  //       drive::robotRelativeChassisVelocities,
+  //       (s, g) -> drive.setChassisVelocities(s, ControlMode.OPEN_LOOP_VELOCITY),
+  //       new PPHolonomicDriveController(
+  //           new PIDConstants(Translation.P, Translation.I, Translation.D),
+  //           new PIDConstants(Rotation.P, Rotation.I, Rotation.D)),
+  //       new RobotConfig(
+  //           MASS,
+  //           MOI,
+  //           new ModuleConfig(
+  //               WHEEL_RADIUS,
+  //               MAX_SPEED,
+  //               WHEEL_COF,
+  //               DCMotor.getKrakenX60(1).withReduction(Driving.GEARING),
+  //               Driving.STATOR_LIMIT,
+  //               1),
+  //           MODULE_OFFSET),
+  //       () -> alliance() == Alliance.RED,
+  //       drive);
 
-//   /** Configures autos with auto chooser and AutoBuilder */
-//   @NotLogged
-//   public static Selectable<Command> configureAutos(Drive drive) {
-//     AutoBuilder.configure(
-//         drive::pose,
-//         drive::resetOdometry,
-//         drive::robotRelativeChassisVelocities,
-//         (s, g) -> drive.setChassisVelocities(s, ControlMode.OPEN_LOOP_VELOCITY),
-//         new PPHolonomicDriveController(
-//             new PIDConstants(Translation.P, Translation.I, Translation.D),
-//             new PIDConstants(Rotation.P, Rotation.I, Rotation.D)),
-//         new RobotConfig(
-//             MASS,
-//             MOI,
-//             new ModuleConfig(
-//                 WHEEL_RADIUS,
-//                 MAX_SPEED,
-//                 WHEEL_COF,
-//                 DCMotor.getKrakenX60(1).withReduction(Driving.GEARING),
-//                 Driving.STATOR_LIMIT,
-//                 1),
-//             MODULE_OFFSET),
-//         () -> alliance() == Alliance.RED,
-//         drive);
+  //   NamedCommands.registerCommand("example", Command.noRequirements((co) -> {}));
 
-//     NamedCommands.registerCommand("example", Command.noRequirements((co) -> {}));
-
-//     Selectable<Command> chooser = AutoBuilder.buildAutoChooser();
-//     chooser.add("no auto", Commands.none());
-//     return chooser;
-//   }
-// }
+  //   Selectable<Command> chooser = AutoBuilder.buildAutoChooser();
+  //   chooser.add("no auto", Commands.none());
+  //   return chooser;
+  // }
+}

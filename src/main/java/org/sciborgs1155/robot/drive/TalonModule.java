@@ -290,18 +290,19 @@ public class TalonModule implements ModuleIO {
   public SwerveModulePosition[] odometryData() {
     SwerveModulePosition[] positions = new SwerveModulePosition[20];
     Drive.LOCK.lock();
+    try {
+      var data = moduleOdometryData();
 
-    var data = moduleOdometryData();
+      for (int i = 0; i < data[0].length; i++) {
+        positions[i] = new SwerveModulePosition(data[0][i], Rotation2d.fromRotations(data[1][i]));
+      }
 
-    for (int i = 0; i < data[0].length; i++) {
-      positions[i] = new SwerveModulePosition(data[0][i], Rotation2d.fromRotations(data[1][i]));
+      position.clear();
+      rotation.clear();
+      timestamp.clear();
+    } finally {
+      Drive.LOCK.unlock();
     }
-
-    position.clear();
-    rotation.clear();
-    timestamp.clear();
-
-    Drive.LOCK.unlock();
     return positions;
   }
 

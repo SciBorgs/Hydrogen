@@ -25,7 +25,7 @@ public final class UnitTestingUtil {
   /** Sets up DS and initializes HAL with default values and asserts that it doesn't fail. */
   public static void setupTests() {
     WPIUtilJNI.Helper.setExtractOnStaticLoad(true);
-    assert HAL.initialize();
+    assert HAL.initialize() : "HAL failed to initialize";
     TelemetryRegistry.registerBackend("/", new MockTelemetryBackend());
     // TODO: this supresses non-immutable and non-cloneable struct
     TelemetryRegistry.setReportWarning((path, message) -> {

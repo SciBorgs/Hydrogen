@@ -11,9 +11,11 @@
     If we are suppressing many violations of the same rule, we should
     probably exclude it.
     If you exclude a rule, please list the reason you excluded it.
+    New rules turn on automatically when we upgrade PMD, except style rules.
   </description>
 
   <rule ref="category/java/bestpractices.xml">
+    <exclude name="OnDemandImport" /> <!-- Defined and configured below, so we should not duplicate it here. -->
     <exclude name="AvoidPrintStackTrace" /> <!-- Violated a lot. Should probably fix with better logging -->
     <exclude name="SystemPrintln" /> <!-- We currently use print statements for logging instead of loggers. We
       should change this. -->
@@ -25,24 +27,45 @@
     <exclude name="UseVarargs" /> <!-- Does not fit our use cases -->
   </rule>
 
-  <rule ref="category/java/codestyle.xml">
-    <exclude name="AtLeastOneConstructor" /> <!-- Unnecessary code if only default needed -->
-    <exclude name="BooleanGetMethodName" /> <!-- Unnecessarily strict with method names -->
-    <exclude name="CallSuperInConstructor" /> <!-- Compiler will catch this automatically if needed -->
-    <exclude name="CommentDefaultAccessModifier" /> <!-- Annoying and confusing -->
-    <exclude name="ControlStatementBraces" /> <!-- Violated a lot -->
-    <exclude name="LambdaCanBeMethodReference" /> <!-- I like doing this but some people can find this confusing -->
-    <exclude name="LocalVariableCouldBeFinal" /> <!-- Too verbose -->
-    <exclude name="LongVariable" /> <!-- Too sensitive -->
-    <exclude name="MethodArgumentCouldBeFinal" /> <!-- Too verbose -->
-    <exclude name="OnlyOneReturn" /> <!-- I disagree with this style -->
-    <exclude name="ShortClassName" /> <!-- Too sensitive -->
-    <exclude name="ShortMethodName" /> <!-- Too sensitive -->
-    <exclude name="ShortVariable" /> <!-- Too sensitive -->
-    <exclude name="TooManyStaticImports" /> <!-- Welcome to FRC... -->
-    <exclude name="UseExplicitTypes" /> <!-- Seems to be pretty standard in the project -->
-    <exclude name="UseUnderscoresInNumericLiterals" /> <!-- Not necessary -->
+  <rule ref="category/java/bestpractices.xml/OnDemandImport">
+    <properties>
+      <property name="allowStaticImportsFrom" value="*" /> <!-- We use static wildcard imports for units and constants -->
+    </properties>
   </rule>
+
+  <!-- Style rules are listed one by one, so a PMD upgrade cannot add style
+    rules we did not choose. These are the ones from PMD's quickstart ruleset,
+    plus FieldNamingConventions. -->
+  <rule ref="category/java/codestyle.xml/AvoidDollarSigns" />
+  <rule ref="category/java/codestyle.xml/ClassNamingConventions" />
+  <rule ref="category/java/codestyle.xml/EmptyControlStatement" />
+  <rule ref="category/java/codestyle.xml/ExtendsObject" />
+  <rule ref="category/java/codestyle.xml/FieldNamingConventions" />
+  <rule
+    ref="category/java/codestyle.xml/FinalParameterInAbstractMethod" />
+  <rule ref="category/java/codestyle.xml/ForLoopShouldBeWhileLoop" />
+  <rule
+    ref="category/java/codestyle.xml/FormalParameterNamingConventions" />
+  <rule ref="category/java/codestyle.xml/IdenticalCatchBranches" />
+  <rule
+    ref="category/java/codestyle.xml/LocalVariableNamingConventions" />
+  <rule ref="category/java/codestyle.xml/MethodNamingConventions" />
+  <rule ref="category/java/codestyle.xml/NoPackage" />
+  <rule ref="category/java/codestyle.xml/PackageCase" />
+  <rule
+    ref="category/java/codestyle.xml/TypeParameterNamingConventions" />
+  <rule
+    ref="category/java/codestyle.xml/UnnecessaryAnnotationValueElement" />
+  <rule ref="category/java/codestyle.xml/UnnecessaryConstructor" />
+  <rule
+    ref="category/java/codestyle.xml/UnnecessaryFullyQualifiedName" />
+  <rule ref="category/java/codestyle.xml/UnnecessaryImport" />
+  <rule ref="category/java/codestyle.xml/UnnecessaryModifier" />
+  <rule ref="category/java/codestyle.xml/UnnecessaryReturn" />
+  <rule ref="category/java/codestyle.xml/UnnecessarySemicolon" />
+  <rule ref="category/java/codestyle.xml/UselessParentheses" />
+  <rule ref="category/java/codestyle.xml/UselessQualifiedThis" />
+  <rule ref="category/java/codestyle.xml/VariableCanBeInlined" />
 
   <rule ref="category/java/design.xml">
     <exclude name="CognitiveComplexity" /> <!-- Violated a lot -->
@@ -64,16 +87,14 @@
   <rule ref="category/java/documentation.xml/CommentRequired"> <!-- This is listed separately so that we can configure it. We must list
       it BEFORE the full `documentation` suite or else defaults are applied. -->
     <properties>
+      <property name="minimumVisibility" value="public" />
+      <property name="methodCommentRequirement"
+        value="whenVisible" />
       <property name="methodWithOverrideCommentRequirement"
         value="ignored" />
       <property name="accessorCommentRequirement" value="ignored" />
-      <property name="classCommentRequirement" value="ignored" />
+      <property name="typeCommentRequirement" value="ignored" />
       <property name="fieldCommentRequirement" value="ignored" />
-      <property name="publicMethodCommentRequirement"
-        value="required" />
-      <property name="protectedMethodCommentRequirement"
-        value="ignored" />
-      <property name="enumCommentRequirement" value="ignored" />
       <property name="serialVersionUIDCommentRequired"
         value="ignored" />
       <property name="serialPersistentFieldsCommentRequired"
@@ -87,6 +108,25 @@
     <exclude name="CommentSize" /> <!-- I'm fine with long comments as long as they maintain good information. -->
     <exclude name="UncommentedEmptyConstructor" /> <!-- Not necessary -->
     <exclude name="UncommentedEmptyMethodBody" /> <!-- Not necessary -->
+  </rule>
+
+  <!-- Finds commented-out code. Please delete old code instead of commenting
+    it out, since Git keeps the history. If a comment has to stay, start it with
+    `// NOPMD`. For example code in Javadoc, put `@SuppressWarnings("PMD.CommentedOutCode")`
+    on the class. -->
+  <rule name="CommentedOutCode" language="java"
+    message="Delete commented-out code"
+    class="net.sourceforge.pmd.lang.java.rule.documentation.CommentContentRule">
+    <description>
+      Reports comment lines that look like Java code. That means they end
+      with a semicolon or an opening bracket, start with a closing brace or a
+      method call like .foo(), or are only an annotation.
+    </description>
+    <priority>3</priority>
+    <properties>
+      <property name="forbiddenRegex"
+        value=";\s*((//|TODO|FIXME).*)?$|[{(]$|^\}|^\.\w+\(|^@[A-Z]\w*(\(.*\))?$" />
+    </properties>
   </rule>
 
   <rule ref="category/java/errorprone.xml">
