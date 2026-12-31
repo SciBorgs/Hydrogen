@@ -37,6 +37,7 @@ import org.wpilib.networktables.StringArrayPublisher;
  * FaultLogger.check(spark); // checks that the previous set call did not encounter an error.
  * </pre>
  */
+@SuppressWarnings("PMD.CommentedOutCode") // The Javadoc has example code
 public final class FaultLogger {
 
   // DATA

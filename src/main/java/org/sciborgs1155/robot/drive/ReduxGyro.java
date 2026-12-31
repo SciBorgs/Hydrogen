@@ -80,12 +80,10 @@ public class ReduxGyro implements GyroIO {
 
   @Override
   public Vector<N2> acceleration() {
-    return VecBuilder.fill(
-        canandgyro.getAccelerationX(),
-        canandgyro.getAccelerationY()); // .rotateBy(canandgyro.getRotation2d());
+    return VecBuilder.fill(canandgyro.getAccelerationX(), canandgyro.getAccelerationY());
 
-    // TODO We don't know if this is field relative or robot relative. if robot relative add in the
-    // commented code.
+    // TODO We don't know if this is field relative or robot relative. If robot relative, rotate it
+    // by canandgyro.getRotation2d().
   }
 
   @Override
