@@ -1,12 +1,9 @@
 package org.sciborgs1155.robot.ops;
 
-import com.ctre.phoenix6.SignalLogger;
 import org.sciborgs1155.robot.Robot;
 import org.wpilib.command3.Mechanism;
 import org.wpilib.command3.sysid.SysIdRoutine;
-import org.wpilib.command3.sysid.SysIdRoutine.Config;
 import org.wpilib.command3.sysid.SysIdRoutine.Direction;
-import org.wpilib.command3.sysid.SysIdRoutine.SysIdMechanism;
 import org.wpilib.opmode.PeriodicOpMode;
 import org.wpilib.opmode.Utility;
 import org.wpilib.telemetry.Telemetry;
@@ -41,13 +38,6 @@ public class SysIdOps extends PeriodicOpMode {
   public SysIdOps(Robot robot, SysIdIO sub) {
     this.robot = robot;
 
-    sysIdRoutine =
-        new SysIdRoutine(
-            new Config(
-                sub.getRampRate(),
-                sub.getStepVolt(),
-                sub.getTimeout(),
-                state -> SignalLogger.writeString(state + "state", state.toString())),
-            new SysIdMechanism(sub::setVoltage, null, sub.getSub()));
+    sysIdRoutine = sub.getSysIdRoutine();
   }
 }
