@@ -39,16 +39,11 @@ public class AutonOpMode extends PeriodicOpMode {
 
     defaultScheduler = Scheduler.getDefault();
 
-    setAuto(AUTOS.getSelectedName(), AUTOS.getSelected());
+    AUTOS.add(AUTOS.getSelectedName(), AUTOS.getSelected());
 
     // autos
 
     Tunables.publish("Auto Chooser", AUTOS);
-  }
-
-  private void setAuto(String name, AutoRoutine auton) {
-    auto = auton;
-    AUTOS.add(name, auton);
   }
 
   private void ifNotNull(Consumer<AutoRoutine> consumer) {
