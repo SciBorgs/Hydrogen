@@ -5,10 +5,8 @@ import org.wpilib.command3.Mechanism;
 import org.wpilib.command3.sysid.SysIdRoutine;
 import org.wpilib.command3.sysid.SysIdRoutine.Direction;
 import org.wpilib.opmode.PeriodicOpMode;
-import org.wpilib.opmode.Utility;
-import org.wpilib.telemetry.Telemetry;
+import org.wpilib.tunable.Tunables;
 
-@Utility
 public class SysIdOps extends PeriodicOpMode {
 
   private final Robot robot;
@@ -20,24 +18,26 @@ public class SysIdOps extends PeriodicOpMode {
    */
   public void logging(Mechanism sub) {
     String robot = "Robot/";
-    Telemetry.log(
+    Tunables.publish(
         robot + sub.toString() + "/quasistatic forward",
         sysIdRoutine.quasistatic(Direction.FORWARD));
-    Telemetry.log(
+    Tunables.publish(
         robot + sub.toString() + "/quasistatic reverse",
         sysIdRoutine.quasistatic(Direction.REVERSE));
-    Telemetry.log(
+    Tunables.publish(
         robot + sub.toString() + "/dynamic forward", sysIdRoutine.dynamic(Direction.FORWARD));
-    Telemetry.log(
+    Tunables.publish(
         robot + sub.toString() + "/dymanic reverse", sysIdRoutine.dynamic(Direction.REVERSE));
   }
 
   /**
    * @param robot refs robot, sysid
    */
-  public SysIdOps(Robot robot, SysIdIO sub) {
+  public SysIdOps(Robot robot, SysIdIO sub, Mechanism sub1) {
     this.robot = robot;
 
     sysIdRoutine = sub.getSysIdRoutine();
+
+    logging(sub1);
   }
 }
