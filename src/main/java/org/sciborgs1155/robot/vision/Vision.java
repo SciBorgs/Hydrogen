@@ -123,12 +123,13 @@ public class Vision {
    * @return An array of camera enabled states.
    */
   @Logged
-  public Object[] logCamEnabled() {    
-    ArrayList <Boolean> booleanArrayList = new ArrayList<Boolean>();
+  public boolean[] logCamEnabled() {
+    boolean[] booleanArray = new boolean[camerasEnabled.values().size()];
+    int i = 0;
     for (Boolean value : camerasEnabled.values()) {
-      booleanArrayList.add(value != null);
+      booleanArray[i] = value != null && value;
+      i++;
     }
-    Object[] booleanArray = booleanArrayList.toArray();
     return booleanArray;
   }
 
@@ -196,7 +197,7 @@ public class Vision {
                             && Math.abs(f.estimatedPose.getRotation().getX()) < MAX_ANGLE
                             && Math.abs(f.estimatedPose.getRotation().getY()) < MAX_ANGLE;
                     if (!valid)filteredEstimates.add(f.estimatedPose);
-                    log("Robot/vision/" + (valid ? "valid poses" : "filtered poses") + name, f.estimatedPose, Pose3d.struct);
+                    log("Robot/vision/" + (valid ? "valid poses/ " : "filtered poses/ ") + name, f.estimatedPose, Pose3d.struct);
                     return valid;
                   })
               .ifPresent(
@@ -315,6 +316,7 @@ public class Vision {
             tagPose.get().toPose2d().getTranslation().getDistance(estPose);
         avgWeight += TAG_WEIGHTS[tgt.getFiducialId() - 1];
       }
+      if (targets.isEmpty()) return estStdDevs;
       else return estStdDevs;
     }
 
