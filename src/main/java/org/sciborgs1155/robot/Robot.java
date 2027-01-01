@@ -60,6 +60,13 @@ public class Robot extends OpModeRobot {
   // COMMANDS
   private final Alignment align = new Alignment(drive);
 
+  /**
+   * @return system checks, add in the checks for more subsystems when they're made
+   */
+  public Command sysChecks() {
+    return drive.systemsCheck();
+  }
+
   @Logged private double speedMultiplier = Constants.FULL_SPEED_MULTIPLIER;
 
   /** The robot contains mechanisms, OI devices, and commands. */

@@ -57,6 +57,7 @@
       "\/Telemetry\/Robot\/systemsCheck": "Command",
       "\/Telemetry\/VisionSystemSim-main\/Sim Field": "Field2d",
       "\/Tunables\/Auto Chooser": "Selectable",
+      "\/Tunables\/Auton": "Selectable",
       "\/Tunables\/Robot\/rotation\/dynamic backward": "Command",
       "\/Tunables\/Robot\/rotation\/dynamic forward": "Command",
       "\/Tunables\/Robot\/rotation\/quasistatic backward": "Command",
