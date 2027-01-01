@@ -20,6 +20,7 @@ import com.ctre.phoenix6.SignalLogger;
 import java.util.Arrays;
 import java.util.DoubleSummaryStatistics;
 import java.util.List;
+import java.util.Optional;
 import java.util.concurrent.locks.ReentrantLock;
 import java.util.function.BooleanSupplier;
 import java.util.function.DoubleSupplier;
@@ -45,6 +46,9 @@ import org.wpilib.command3.Scheduler;
 import org.wpilib.command3.Trigger;
 import org.wpilib.command3.sysid.SysIdRoutine;
 import org.wpilib.command3.sysid.SysIdRoutine.Direction;
+import org.wpilib.driverstation.Alliance;
+import org.wpilib.driverstation.MatchState;
+import org.wpilib.driverstation.RobotState;
 import org.wpilib.epilogue.Logged;
 import org.wpilib.epilogue.NotLogged;
 import org.wpilib.math.controller.PIDController;
@@ -88,8 +92,9 @@ public class Drive implements Mechanism, AutoCloseable {
 
   // Gyro, navX2-MXP
   private final GyroIO gyro;
-  @Logged private static Rotation2d simRotation = Rotation2d.ZERO;
-
+  @Logged private Rotation2d simRotation = Rotation2d.ZERO;
+  private Optional<Alliance> headingAlliance = MatchState.getAlliance();
+  private boolean poseSet;
   public final SwerveDriveKinematics kinematics = new SwerveDriveKinematics(MODULE_OFFSET);
 
   // Max accelerations
@@ -273,7 +278,6 @@ public class Drive implements Mechanism, AutoCloseable {
 
     // Faster odometry
     lastPositions = modulePositions();
-    lastHeading = gyro.rotation2d();
 
     for (int i = 0; i < modules.size(); i++) {
       ModuleIO m = modules.get(i);
@@ -313,8 +317,13 @@ public class Drive implements Mechanism, AutoCloseable {
                 this,
                 "drive"));
 
-    gyro.reset(Rotation2d.ZERO);
-    odometry = new SwerveDrivePoseEstimator(kinematics, lastHeading, lastPositions, Pose2d.ZERO);
+    Rotation2d startHeading = allianceRotation();
+    gyro.reset(startHeading);
+    simRotation = startHeading;
+    lastHeading = startHeading;
+    odometry =
+        new SwerveDrivePoseEstimator(
+            kinematics, lastHeading, lastPositions, new Pose2d(0, 0, startHeading));
 
     for (int i = 0; i < modules.size(); i++) {
       var module = modules.get(i);
@@ -425,6 +434,7 @@ public class Drive implements Mechanism, AutoCloseable {
    */
   public void resetOdometry(Pose2d pose) {
     odometry.resetPosition(lastHeading, lastPositions, pose);
+    poseSet = true;
   }
 
   /**
@@ -833,14 +843,21 @@ public class Drive implements Mechanism, AutoCloseable {
     modules.forEach(ModuleIO::resetEncoders);
   }
 
+  private void resetHeading(Rotation2d heading) {
+    gyro.reset(heading);
+    simRotation = heading;
+    lastHeading = heading;
+    odometry.resetPosition(heading, lastPositions, new Pose2d(pose().getTranslation(), heading));
+  }
+
   /** Zeroes the heading of the robot. */
   public Command zeroHeading() {
-    return resetGyro(Rotation2d.ZERO);
+    return run(co -> resetHeading(allianceRotation())).named("zero heading");
   }
 
   /** Sets the gyro reading of the robot to a specified rotation. */
   public Command resetGyro(Rotation2d rotation) {
-    return run(co -> gyro.reset(rotation)).named("gyro reset");
+    return run(co -> resetHeading(rotation)).named("gyro reset");
   }
 
   /** Returns the module states. */
@@ -983,6 +1000,14 @@ public class Drive implements Mechanism, AutoCloseable {
     } else {
       odometry.update(simRotation, modulePositions());
       lastPositions = modulePositions();
+    }
+
+    Optional<Alliance> current = MatchState.getAlliance();
+    if ((RobotState.isDisabled() || (headingAlliance.isEmpty() && !poseSet))
+        && current.isPresent()
+        && !current.equals(headingAlliance)) {
+      resetHeading(allianceRotation());
+      headingAlliance = current;
     }
 
     gyro.periodic();

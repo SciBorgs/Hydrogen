@@ -11,6 +11,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.RepeatedTest;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.sciborgs1155.robot.drive.Drive;
 import org.sciborgs1155.robot.drive.DriveConstants.ControlMode;
 import org.sciborgs1155.robot.drive.DriveConstants.Translation;
@@ -18,10 +20,12 @@ import org.sciborgs1155.robot.drive.NoGyro;
 import org.sciborgs1155.robot.drive.SimModule;
 import org.wpilib.command3.Command;
 import org.wpilib.command3.Scheduler;
+import org.wpilib.hardware.hal.AllianceStationID;
 import org.wpilib.math.geometry.Pose2d;
 import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.math.geometry.Translation2d;
 import org.wpilib.math.kinematics.ChassisVelocities;
+import org.wpilib.simulation.DriverStationSim;
 
 /** Swerve test. Currently incomplete and does nothing. */
 class SwerveTest {
@@ -97,7 +101,8 @@ class SwerveTest {
   void testModuleDistance() throws Exception {
     assertEquals(0, drive.pose().getX());
     assertEquals(0, drive.pose().getY());
-    assertEquals(0, drive.pose().getRotation().getRadians());
+    assertEquals(
+        Constants.allianceRotation().getRadians(), drive.pose().getRotation().getRadians());
     double xVelocitySetpoint = Math.random() * 2 * 2.265 - 2.265;
     double yVelocitySetpoint = Math.random() * 2 * 2.265 - 2.265;
 
@@ -170,5 +175,59 @@ class SwerveTest {
             > 0);
 
     assertEquals(drive.pose().getRotation().getSin(), target.getRotation().getSin(), 0.05);
+  }
+
+  @ParameterizedTest
+  @EnumSource(
+      value = AllianceStationID.class,
+      names = {"RED_1", "BLUE_1"})
+  void zeroHeadingFacesAwayFromAlliance(AllianceStationID station) {
+    DriverStationSim.setAllianceStationId(station);
+    DriverStationSim.notifyNewData();
+
+    runToCompletion(scheduler, drive.resetGyro(Rotation2d.fromDegrees(90)));
+    runToCompletion(scheduler, drive.zeroHeading());
+    fastForward(scheduler, 2);
+
+    assertEquals(0, drive.heading().minus(Constants.allianceRotation()).getRadians(), 1e-6);
+  }
+
+  @Test
+  void headingFollowsAlliance() {
+    DriverStationSim.setEnabled(false);
+    DriverStationSim.setAllianceStationId(AllianceStationID.BLUE_1);
+    DriverStationSim.notifyNewData();
+    fastForward(scheduler, 2);
+    assertEquals(0, drive.heading().minus(Constants.allianceRotation()).getRadians(), 1e-6);
+
+    DriverStationSim.setAllianceStationId(AllianceStationID.RED_1);
+    DriverStationSim.notifyNewData();
+    fastForward(scheduler, 2);
+    assertEquals(0, drive.heading().minus(Constants.allianceRotation()).getRadians(), 1e-6);
+
+    // swiching while enabled should not change heading
+    DriverStationSim.setEnabled(true);
+    DriverStationSim.setAllianceStationId(AllianceStationID.BLUE_1);
+    DriverStationSim.notifyNewData();
+    fastForward(scheduler, 2);
+    assertEquals(0, drive.heading().getRadians(), 1e-6);
+  }
+
+  @Test
+  void initialAllianceHeading() throws Exception {
+    // since no alliance is set, the heading should be 180 right now
+    DriverStationSim.setEnabled(true);
+    DriverStationSim.setAllianceStationId(AllianceStationID.UNKNOWN);
+    DriverStationSim.notifyNewData();
+
+    Drive rebootedDrive = Drive.create(scheduler);
+    DriverStationSim.setAllianceStationId(AllianceStationID.RED_1); // heading should be 0
+    DriverStationSim.notifyNewData();
+    fastForward(scheduler, 2);
+
+    Rotation2d heading = rebootedDrive.heading();
+    rebootedDrive.close();
+
+    assertEquals(0, heading.minus(Constants.allianceRotation()).getRadians(), 1e-6);
   }
 }
